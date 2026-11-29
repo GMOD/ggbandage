@@ -141,7 +141,7 @@ if (!globalThis.AbortController) {
 }
 
 // a bgzip reader's inlined WASM loads through fetch on a data: URL
-globalThis.fetch ??= url => {
+function fetchDataUrl(url) {
   const m = /^data:[^,]*;base64,(.*)$/.exec(url)
   if (!m) {
     return Promise.reject(new Error(`V8 has no network: cannot fetch ${url}`))
@@ -152,6 +152,7 @@ globalThis.fetch ??= url => {
     arrayBuffer: () => Promise.resolve(bytes.buffer),
   })
 }
+Object.assign(globalThis, { fetch: globalThis.fetch ?? fetchDataUrl })
 
 // A file handle whose bytes come from `rangeFunction`, such as
 // 'ggbandage:::fetch_range', called through console.r.call with the

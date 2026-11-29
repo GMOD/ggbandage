@@ -1,6 +1,7 @@
 # inst/js/bandage.js is committed, built from the releases package.json and
-# the lockfile pin. `pinned` checks the committed bundle is that build. The
-# update-deps workflow moves the pins.
+# the lockfile pin. `pinned` checks the committed bundle is that build, and
+# `lint` holds the build scripts to oxlint and oxfmt. The update-deps workflow
+# moves the pins.
 on:
   push:
     branches: [main]
@@ -25,3 +26,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: git diff --exit-code inst/js/bandage.js
+
+  lint:
+    name: the build scripts pass oxlint and oxfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
