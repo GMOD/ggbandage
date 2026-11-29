@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@jbrowse/graph-fmmm-layout': 1.0.2
+
 importers:
 
   .:
@@ -213,8 +216,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@jbrowse/graph-fmmm-layout@1.1.0':
-    resolution: {integrity: sha512-lCrMFwpqBmolL0Tb/WDNuyvMNAUx5nUINCYdhcQUFNOZHxMEZiqIZ+XI3vVmMMu0uZxBzwnEkN/LkvWuBfBvDA==}
+  '@jbrowse/graph-fmmm-layout@1.0.2':
+    resolution: {integrity: sha512-/wIO50DsK87me7qTlo1D6h65Onjk2LMxaWSP19jk220kJp8bic8hL6ITz1+NTi+CttKm0CyzNWJ/eDwgSayGJw==}
     engines: {node: '>=20'}
 
   '@jbrowse/graph-fold@2.0.0':
@@ -689,12 +692,12 @@ snapshots:
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/tabix': 3.13.1
-      '@jbrowse/graph-fmmm-layout': 1.1.0
+      '@jbrowse/graph-fmmm-layout': 1.0.2
       '@jbrowse/graph-fold': 2.0.0
       '@jbrowse/graph-stress-layout': 1.1.0
       '@jbrowse/tubemap-core': 2.2.0
 
-  '@jbrowse/graph-fmmm-layout@1.1.0': {}
+  '@jbrowse/graph-fmmm-layout@1.0.2': {}
 
   '@jbrowse/graph-fold@2.0.0': {}
 
