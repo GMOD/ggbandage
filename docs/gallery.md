@@ -136,20 +136,14 @@ graph with [impg](https://github.com/pangenome/impg). ggbandage ships it in
 
 - The Rhesus boxes either side of RHD share many of their nodes, so GRCh38
   walks them twice
-- `color = list(field = "pass")` colours HG01106#1 wherever it steps a node
-  again, by the trip it is on. A pass starts where the walk comes back to a node
-  it stepped earlier, and HG01106#1's walk row takes the same colours
-- HG01106#1 walks the RHD loop twice, on passes 1 and 2 of about 70 kb each, so
-  it has a second RHD. Pass 2 is close to the 69 kb by which HG01106#1 is
-  longer than grch38
-- Pass 3 is a short third trip through the Rhesus box
-- A pass is a trip round nodes the graph shares between copies, so three passes
-  do not mean three copies of a gene
+- HG01106#1 walks the RHD loop twice, so it has a second RHD; it is 69 kb
+  longer than grch38. A walk that steps a node again draws a thread for each
+  time through it, so the loop carries two blue threads
 - Six of the 18 other haplotypes span about 132 kb. They walk the boxes once and
   skip RHD, the deletion that most often makes blood RhD-negative. HG01258#2, in
   purple, is one
 
-![Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01258#2 in purple, and HG01106#1 in blue, coloured by pass wherever it steps a node again, pass 1 orange, pass 2 indigo and pass 3 olive, with arrowheads along its lane pointing the way it runs. The key gives the bp each pass steps again: 54.9 kb, 57.5 kb and 7.6 kb. Round the loop at the top, labelled RHD, run a grey grch38 thread and HG01106#1's orange pass 1 and indigo pass 2 threads side by side. Pass 1 is labelled where the loop meets the threads to RHCE, pass 2 at the left where the walks come in, and pass 3, a short olive thread, beside it. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb and HG01258#2 132 kb, and HG01106#1's row takes its threads' colours: blue, orange from 10 to 80 kb, indigo to 150 kb, a short olive stretch after it, and blue for the rest](../gallery/syng_rhd.png)
+![Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb (+69 kb) and HG01258#2 132 kb (−70 kb)](../gallery/syng_rhd.png)
 
 ```r
 library(ggbandage)
@@ -162,7 +156,7 @@ dup <- "HG01106#1"
 del <- "HG01258#2"
 lifted <- list(
   list(walk = "grch38", color = list(field = "walk", scheme = "grey")),
-  list(walk = dup, color = list(field = "pass")),
+  list(walk = dup, color = list(field = "walk", scheme = "blue")),
   list(walk = del, color = list(field = "walk", scheme = "purple"))
 )
 g <- bandage_layout(rhd_syng, walks = lifted, genes = genes, width = 650, height = 330)
