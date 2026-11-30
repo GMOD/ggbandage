@@ -12,14 +12,14 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@gmod/tabix':
         specifier: 3.13.1
         version: 3.13.1
       '@jbrowse/bandage-core':
-        specifier: ^17.0.0
-        version: 17.0.0
+        specifier: ^17.1.0
+        version: 17.1.0
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -201,8 +201,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@10.1.0':
-    resolution: {integrity: sha512-nRwa6MCvnHEYsA4o59PHAZOADcB8BLMQ72d1+TByoOHz0PYnoZPvzWBrQ2jloBbhEV7hcnjFvWNpIlcR7B7Elw==}
+  '@gmod/gfa-tabix@10.2.0':
+    resolution: {integrity: sha512-mmnb17gNXmYG2Cb9sg8rjBgFFFpAOot6jE6hG4bJx9X+E6oFOERUZXxTs9aXGpsYkiH2eYRslh7D3gsxPIgn9Q==}
     engines: {node: '>=20'}
 
   '@gmod/shared-read-cache@2.1.0':
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@17.0.0':
-    resolution: {integrity: sha512-zi2E8mvqzGSp+ae85HcdBFKrTyldUx/GK1hdMSIFP19ZFfLK0o8bVfks9cb4pYKjpPllJTAeoHghhOeBE0we5Q==}
+  '@jbrowse/bandage-core@17.1.0':
+    resolution: {integrity: sha512-Cliv+MELrzFrVs7EJZ3nWJof8UeyucfEQaod9fcyy9NxokkdVuOcpQ+xM71dkigvx8DNIaJi1PSCn48omMgBNQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -674,7 +674,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.5.1
 
-  '@gmod/gfa-tabix@10.1.0':
+  '@gmod/gfa-tabix@10.2.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       generic-filehandle2: 2.5.1
@@ -688,7 +688,7 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.5.1
 
-  '@jbrowse/bandage-core@17.0.0':
+  '@jbrowse/bandage-core@17.1.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/tabix': 3.13.1
