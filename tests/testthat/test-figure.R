@@ -64,18 +64,17 @@ test_that("under compress the key says node lengths are not to scale", {
   expect_true(note %in% drawn_keys(ggplot2::autoplot(unlifted), 8)$labels)
 })
 
-test_that("the key ends with what the drawing leaves out as too small, bare or faceted, and with small sites drawn still counts the skip too short on screen to arch", {
-  line <- "18 nodes and 1 skip under 14 bp not drawn"
+test_that("no key line says what the drawing leaves out as too small, bare or faceted; the layout's meta says it", {
   bare <- thumbnail(walks = lifted)
-  expect_equal(bare$graph_key$text[bare$graph_key$section == "too-small"], line)
-  expect_equal(utils::tail(drawn_keys(ggplot2::autoplot(bare), 8)$labels, 1), line)
+  expect_equal(bare$meta$notDrawn, "18 nodes and 1 skip under 14 bp not drawn")
+  expect_false(any(grepl("not drawn", bare$graph_key$text)))
+  expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(bare), 8)$labels)))
   faceted <- thumbnail(walks = lifted, facet = "walk")
-  expect_equal(utils::tail(drawn_keys(ggplot2::autoplot(faceted), 8, "bottom")$labels, 1), line)
+  expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(faceted), 8, "bottom")$labels)))
   drawn <- thumbnail(walks = lifted, small_sites = "nodes")
-  expect_equal(drawn$graph_key$text[drawn$graph_key$section == "too-small"], "1 skip under 2 bp not drawn")
-  expect_equal(utils::tail(drawn_keys(ggplot2::autoplot(drawn), 8)$labels, 1), "1 skip under 2 bp not drawn")
+  expect_equal(drawn$meta$notDrawn, "1 skip under 2 bp not drawn")
   full <- bandage_layout(pggb, walks = lifted)
-  expect_equal(full$graph_key$text[full$graph_key$section == "too-small"], "1 node and 1 skip under 2 bp not drawn")
+  expect_equal(full$meta$notDrawn, "1 node and 1 skip under 2 bp not drawn")
   expect_equal(nrow(full$sites), 2)
 })
 

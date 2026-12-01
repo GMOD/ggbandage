@@ -399,7 +399,7 @@ print.bandage_layout <- function(x, ...) {
     length(unique(x$nodes$node)), length(unique(x$edges$edge)),
     nrow(x$panels), x$meta$generator
   ))
-  folded <- x$graph_key$text[x$graph_key$section == "too-small"]
+  folded <- x$meta$notDrawn
   if (length(folded)) {
     cat(folded, if (any(nzchar(x$sites$nodes))) '; small_sites = "nodes" draws the nodes', "\n", sep = "")
   }
