@@ -517,9 +517,9 @@ test_that("figure data's turn puts a link turning strand against the reference o
 })
 
 # bandage-core paints a plain link over the nodes where their ink would hide
-# it: on the rGFA slice's stress layout, link 201's ends lie apart along them
+# it: on the rGFA slice's auto layout, link 201's ends lie apart along them
 test_that("a plain link figure data marks along is painted over the nodes, and figure data must say which", {
-  g <- bandage_layout(rgfa, layout = "stress")
+  g <- bandage_layout(rgfa, layout = "auto")
   expect_equal(unique(g$edges$edge[g$edges$along]), 201)
   expect_false(any(with(g$edges[g$edges$edge == 201, ], deletion | turn)))
   painted <- function(g, over) {
@@ -1288,6 +1288,19 @@ test_that("a block's nodes are those off the reference under its stretch of the 
   steps_past$start[steps_past$walk == "h1#1#c:100-140"] <- steps_past$start[steps_past$walk == "h1#1#c:100-140"] + 50
   steps_past$end[steps_past$walk == "h1#1#c:100-140"] <- steps_past$end[steps_past$walk == "h1#1#c:100-140"] + 50
   expect_equal(block_nodes(broken, steps_past), data.frame(letter = "A", node = c("b1", "b2")))
+})
+
+test_that("a row keeps its breaks where its walk's stated span, which its steps do not fill, gives it no contig", {
+  segment <- function(id, bp) paste0("S\t", id, "\t", strrep("A", bp))
+  gfa <- tempfile(fileext = ".gfa")
+  writeLines(c(
+    segment("f0", 50), segment("a", 100), segment("b", 100), segment("f1", 50), segment("far", 5000), segment("g", 50),
+    "W\tREF\t0\tchr1\t0\t5350\t>f0>a>b>f1>far>g",
+    "W\tH\t1\tctg\t0\t9999\t>f0>a>f1>far>g>a>b>f1"
+  ), gfa)
+  rows <- bandage_walk_rows(gfa, region = "chr1:51-250")
+  expect_true(is.na(rows$rows$contig[2]))
+  expect_equal(rows$breaks, data.frame(row = 1L, at = 100L, bp = 5100L, drawn = 3L))
 })
 
 test_that("a row's contig positions are drawn past its breaks, and inside one in proportion", {

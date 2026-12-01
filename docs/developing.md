@@ -28,8 +28,9 @@ fetches every byte it reads.
   for the bp a cut trimmed off a walk, which walk rows and the layout's walk
   keys read. `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`,
   which drops both
-- bandage-core's `laidOutGraph` takes GFA text only, so `scripts/figure.mjs`
-  lays out the loaded graph with the same calls
+- `bandage.figure` hands the text or the tables to bandage-core's
+  `laidOutGraph`, which refuses a `layout` that draws no nodes and an `engine`
+  it has none of
 - `bandage_layout()` and `bandage_gfa()` pass their `links` argument to the
   cut as gfa-tabix's option of the same name and values. Links drawn:
   `"walked"`, the default, walked by the haplotypes shown, or `"between"`,

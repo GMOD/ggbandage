@@ -8,6 +8,12 @@ test_that("a force layout lays every node out, with its node table", {
   expect_true(all(c("depth", "length", "backbone") %in% names(g$nodes)))
 })
 
+test_that("a layout that draws no nodes, a misspelt one and an unknown engine are errors", {
+  expect_error(bandage_layout(pggb, layout = "tubemap"), 'a figure draws no "tubemap" layout')
+  expect_error(bandage_layout(pggb, layout = "forse"), 'a figure draws no "forse" layout')
+  expect_error(bandage_layout(pggb, engine = "nope"), 'no "nope" layout engine')
+})
+
 test_that("the node table places backbone nodes on the reference", {
   g <- bandage_layout(pggb)
   backbone <- g$nodes[g$nodes$backbone, ]

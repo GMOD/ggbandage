@@ -1,5 +1,8 @@
-import { figureData, walkLayers } from '@jbrowse/bandage-core/figureData'
-import { figureFit } from '@jbrowse/bandage-core/figureSettings'
+import {
+  figureData,
+  laidOutGraph,
+  walkLayers,
+} from '@jbrowse/bandage-core/figureData'
 
 export { walkRowInks } from '@jbrowse/bandage-core/figureData'
 export { EXON_COLOR } from '@jbrowse/bandage-core/genes/exonOutline'
@@ -24,9 +27,6 @@ import {
   walkRowLinks,
 } from '@jbrowse/bandage-core/layout/walkRowLinks'
 import { walkRows as cutRows } from '@jbrowse/bandage-core/layout/walkRows'
-import { layoutEngine } from '@jbrowse/bandage-core/layoutEngines'
-import { layoutModeByValue } from '@jbrowse/bandage-core/layoutModes'
-import { withFrequencies } from '@jbrowse/bandage-core/nodeWidths'
 import { abgrHex } from '@jbrowse/bandage-core/renderer/colorBits'
 import {
   NOT_LOADED_COLOR,
@@ -34,9 +34,7 @@ import {
 } from '@jbrowse/bandage-core/renderer/GeometryBuilder'
 import {
   drawingBounds,
-  engineSettingsOf,
   fitTransform,
-  forceLayout,
   loadGraph,
 } from '@jbrowse/bandage-core/pipeline'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
@@ -44,20 +42,17 @@ import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 import { openIndexed } from './tabix-cut.mjs'
 import { walkCut } from './walks-cut.mjs'
 
-// The graph a source holds and the region it is read under: GFA text, with
-// the region R names, or a walk file's cut as tables, which keep the
-// departures and trimmed bp GFA text has no line for, under the region on the
-// sequence the cut anchored to
-async function loaded(source, name, spec) {
-  const options = { referencePath: spec.referencePath }
-  if (source.walks) {
-    const { tables, region } = await walkCut(source.walks)
-    return { graph: loadGraph(tables, name, options), region }
-  }
-  return {
-    graph: loadGraph(source.text, name, options),
-    region: spec.region ? parseRegion(spec.region) : undefined,
-  }
+// What a source holds and the region it is read under: GFA text, with the
+// region R names, or a walk file's cut as tables, which keep the departures
+// and trimmed bp GFA text has no line for, under the region on the sequence
+// the cut anchored to
+async function held(source, spec) {
+  return source.walks
+    ? walkCut(source.walks)
+    : {
+        graph: source.text,
+        region: spec.region ? parseRegion(spec.region) : undefined,
+      }
 }
 
 // R sends NULL as {}
@@ -91,23 +86,6 @@ function liftedWalks(graph, walks = []) {
   }
 }
 
-// bandage-core's laidOutGraph, over a loaded graph, since it takes text only
-async function laidOut(source, name, spec) {
-  const { graph: plain, region } = await loaded(source, name, spec)
-  const graph = withFrequencies(plain, spec.frequencies)
-  const layout =
-    layoutModeByValue(spec.layout ?? 'force').run(graph, region) ??
-    (
-      await forceLayout(
-        graph,
-        engineSettingsOf(spec),
-        layoutEngine,
-        figureFit(spec),
-      )
-    ).result
-  return { graph, layout, region }
-}
-
 // The width by height px pane figureData fits the drawing and its labels to,
 // in layout units
 function paneOf(layout, region, { width, height, fitToDrawing }) {
@@ -120,20 +98,21 @@ function paneOf(layout, region, { width, height, fitToDrawing }) {
 }
 
 export async function figure(source, name, spec, genes) {
-  const { graph, layout, region } = await laidOut(source, name, spec)
+  const { graph: read, region } = await held(source, spec)
+  const { graph, layout } = await laidOutGraph(read, name, region, spec)
   const pins = geneSource(genes)
-  const read = pins ? await backboneGenes(graph, pins) : { genes: [] }
+  const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
   const { walks, unmatched } = liftedWalks(graph, spec.walks)
   return {
     ...figureData(graph, layout, {
       ...spec,
       region,
       walks,
-      genes: read.genes,
+      genes: pinned.genes,
     }),
     pane: paneOf(layout, region, spec),
     unmatched,
-    unbound: read.unbound,
+    unbound: pinned.unbound,
   }
 }
 
@@ -144,7 +123,8 @@ function columns(records, keys) {
 // cutRows' rows and runs, with ribbons joining the nodes neighbouring rows
 // share and blocks lettering the stretches off the reference several rows walk
 export async function walkRows(source, name, spec) {
-  const { graph, region } = await loaded(source, name, spec)
+  const { graph: read, region } = await held(source, spec)
+  const graph = loadGraph(read, name, { referencePath: spec.referencePath })
   const cut = cutRows(graph, region, undefined, { visits: true })
   if (!cut) {
     throw new Error(
@@ -176,7 +156,7 @@ export async function walkRows(source, name, spec) {
     })),
   )
   const breaks = all.flatMap((row, i) =>
-    (row.axis?.breaks ?? []).map(b => ({ row: i, ...b })),
+    (row.along?.breaks ?? []).map(b => ({ row: i, ...b })),
   )
   return {
     origin: cut.origin,
