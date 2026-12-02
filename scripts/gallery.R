@@ -269,6 +269,27 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
     )
   ),
   figure(
+    "syng_copies", "C4 copy number as counts of threads", "chr6:31,972,047-32,055,647",
+    "The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey, all three blue and one purple side by side, and the green innermost, closing to a point inside the purple. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb",
+    r"(haps <- c("HG01978#2", "HG02622#1", "HG00438#2", "HG01952#1")
+schemes <- c(grch38 = "grey", setNames(c("blue", "purple", "green", "orange"), haps))
+lifted <- lapply(names(schemes), function(w) list(walk = w, color = list(field = "walk", scheme = schemes[[w]])))
+g <- bandage_layout(syng, walks = lifted, width = 750, height = 550)
+rows <- bandage_walk_rows(syng, haplotypes = haps)
+autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1.3)))",
+    width = 9, height = 10.5,
+    note = c(
+      "- A walk's count of threads round the ring is its count of C4 copies: one for",
+      "  HG00438#2, two for grch38 and HG01952#1, and three for HG01978#2 and HG02622#1",
+      "- A thread that goes round the loop at the left is a long C4, one that carries",
+      "  the HERV-K insertion. All three of HG01978#2's copies are long, and one of",
+      "  HG02622#1's three, so HG02622#1's row is 13 kb shorter than HG01978#2's with",
+      "  the same count of threads",
+      "- Both of HG01952#1's copies are short, so its row is 13 kb shorter than",
+      "  grch38's, whose two copies are long. Each 13 kb gap is two HERV-K insertions"
+    )
+  ),
+  figure(
     "own_colours", "Your own colours: GSTM1 and the edge most haplotypes take past it", "chr1:109,665,000-109,715,000",
     "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop.",
     r"(gstm1 <- "chr1:109,665,000-109,715,000"

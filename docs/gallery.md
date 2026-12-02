@@ -336,6 +336,35 @@ rows <- bandage_walk_rows(syng, haplotypes = haps)
 autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1))
 ```
 
+### C4 copy number as counts of threads
+
+`chr6:31,972,047-32,055,647`
+
+- A walk's count of threads round the ring is its count of C4 copies: one for
+  HG00438#2, two for grch38 and HG01952#1, and three for HG01978#2 and HG02622#1
+- A thread that goes round the loop at the left is a long C4, one that carries
+  the HERV-K insertion. All three of HG01978#2's copies are long, and one of
+  HG02622#1's three, so HG02622#1's row is 13 kb shorter than HG01978#2's with
+  the same count of threads
+- Both of HG01952#1's copies are short, so its row is 13 kb shorter than
+  grch38's, whose two copies are long. Each 13 kb gap is two HERV-K insertions
+
+![The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey, all three blue and one purple side by side, and the green innermost, closing to a point inside the purple. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb](../gallery/syng_copies.png)
+
+```r
+library(ggbandage)
+library(patchwork)
+
+syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/test_data/syng/c4.syng.gfa.gz"
+
+haps <- c("HG01978#2", "HG02622#1", "HG00438#2", "HG01952#1")
+schemes <- c(grch38 = "grey", setNames(c("blue", "purple", "green", "orange"), haps))
+lifted <- lapply(names(schemes), function(w) list(walk = w, color = list(field = "walk", scheme = schemes[[w]])))
+g <- bandage_layout(syng, walks = lifted, width = 750, height = 550)
+rows <- bandage_walk_rows(syng, haplotypes = haps)
+autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1.3))
+```
+
 ### Your own colours: GSTM1 and the edge most haplotypes take past it
 
 `chr1:109,665,000-109,715,000`
