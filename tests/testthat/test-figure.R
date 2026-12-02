@@ -535,29 +535,6 @@ test_that("a plain link figure data marks along is painted over the nodes, and f
   expect_error(painted(g, TRUE), "along")
 })
 
-tails <- test_path("testdata", "tails.GRCh38.walks.gz")
-
-# HG002 leaves the reference after node 1 for 30 and 31 and comes back at 8,
-# past the cut chr1:1-1000, so no drawn link meets 31's far end
-test_that("a tail's free end no drawn link meets ends in a dark tab with no notch, keyed, and figure data must say which", {
-  g <- bandage_layout(tails, region = "chr1:1-1000", context = 0)
-  expect_equal(g$arrows$node[g$arrows$runsOn], "31+")
-  expect_equal(toupper(g$arrows$color[g$arrows$runsOn]), "#18181C")
-  keys <- key_rows(g)
-  expect_equal(keys$swatch[keys$text == "graph runs on past what is drawn"], "overhang")
-  built <- function(g) ggplot2::ggplot_build(ggplot2::ggplot(g) + geom_bandage_arrows())$data[[1]]
-  d <- built(g)
-  off <- head_outline(d)
-  tab <- which(d$runs_on)
-  expect_length(tab, 1)
-  expect_equal(off$dx[3, tab], (off$dx[2, tab] + off$dx[4, tab]) / 2)
-  expect_equal(off$dy[3, tab], (off$dy[2, tab] + off$dy[4, tab]) / 2)
-  heads <- head_outline(transform(d, runs_on = FALSE))
-  expect_false(isTRUE(all.equal(heads$dx[3, tab], (heads$dx[2, tab] + heads$dx[4, tab]) / 2)))
-  g$arrows$runsOn <- NULL
-  expect_error(built(g), "runsOn")
-})
-
 # A lift fades what is off its walks. bandage-core paints those rows opaque
 # into one layer under everything else and lays the layer down once at its
 # alpha: over the background, each faded row opaque in its colour mixed with

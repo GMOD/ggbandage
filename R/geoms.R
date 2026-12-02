@@ -210,7 +210,7 @@ path_layer <- function(mapping, data, pick, ...) {
 
 GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
   required_aes = c("x", "y", "angle", "length", "halfwidth"),
-  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE, runs_on = FALSE),
+  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE),
   draw_key = ggplot2::draw_key_polygon,
   draw_panel = function(data, panel_params, coord) {
     if (!nrow(data)) {
@@ -240,11 +240,11 @@ GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
 HEAD_HALO_PX <- 1.5
 
 # Each head's tip, left barb, notch and right barb, a column each, in px off
-# the tip; a tab past a free end has its notch at its base, a plain triangle
+# the tip
 head_outline <- function(d) {
   ux <- cos(d$angle)
   uy <- sin(d$angle)
-  notch <- ifelse(d$runs_on, d$length, d$length * 0.75)
+  notch <- d$length * 0.75
   list(
     dx = rbind(0, -ux * d$length - uy * d$halfwidth, -ux * notch, -ux * d$length + uy * d$halfwidth),
     dy = rbind(0, -uy * d$length + ux * d$halfwidth, -uy * notch, -uy * d$length - ux * d$halfwidth)
@@ -551,10 +551,6 @@ swatch_grob <- function(k, at, mid) {
       x(0), mid, x(c(9, 18)), mid,
       arrow = grid::arrow(angle = 25, length = px(5), type = "closed"),
       gp = grid::gpar(col = ink(), fill = ink(), lwd = lwd(1.5), lineend = "butt", linejoin = "mitre")
-    ),
-    overhang = grid::polygonGrob(
-      x = x(c(0, 8, 8, 18, 10, 10)), y = mid + px(c(0, 5, -5, 0, 5, -5)), id = rep(1:2, each = 3),
-      gp = grid::gpar(col = NA, fill = SIZE_INK)
     )
   )
 }
@@ -666,11 +662,9 @@ geom_bandage_keys <- function(data = NULL, text = TRUE) {
 #' Strand arrowheads, a fixed size at any zoom
 #'
 #' A head wider than its lane stands on a white halo, as the Bandage view
-#' draws it, where the layout's `arrows` table marks it `halo`. A row marked
-#' `runsOn` is the dark tab past a node's free end that no drawn link meets,
-#' where the graph runs on past what is drawn: a triangle with no notch. A
-#' faded head is filled opaque in its colour mixed with the background, as the
-#' faded nodes and links are.
+#' draws it, where the layout's `arrows` table marks it `halo`. A faded head is
+#' filled opaque in its colour mixed with the background, as the faded nodes
+#' and links are.
 #' @inheritParams geom_bandage_nodes
 #' @export
 geom_bandage_arrows <- function(mapping = NULL, data = NULL,
@@ -680,7 +674,7 @@ geom_bandage_arrows <- function(mapping = NULL, data = NULL,
     data = table_from(data, function(m) heads_of(m, background, faded)),
     mapping = with_defaults(mapping, ggplot2::aes(
       x = x, y = y, angle = angle, length = length, halfwidth = halfWidth,
-      fill = I(color), alpha = I(alpha), halo = halo, runs_on = runsOn
+      fill = I(color), alpha = I(alpha), halo = halo
     )),
     inherit.aes = FALSE, show.legend = FALSE,
     params = list(...)
