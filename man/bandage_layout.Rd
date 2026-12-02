@@ -19,6 +19,7 @@ bandage_layout(
   frequencies = NULL,
   small_sites = c("hidden", "nodes"),
   links = c("walked", "between"),
+  line_ends = c("tip", "stop"),
   ...
 )
 }
@@ -106,6 +107,13 @@ those walked by the haplotypes shown, which are the reference and the
 between the nodes shown, which adds, say, a deletion or a turn round a
 repeat that only a haplotype left out of \code{haplotypes} has. The nodes are
 the same either way. A GFA file or an index takes no notice of it}
+
+\item{line_ends}{\code{"tip"}, the default, ends each line whose sequence leads
+on outside the loaded region in a small open arrow tip in its own colour,
+keyed "leads to sequence outside the loaded region". A tip is drawn only
+where the loaded data shows the sequence goes on, a haplotype that leaves
+or rejoins the reference outside the region or the reference itself, and
+the layout's \code{tips} table lists each one. \code{"stop"} draws none}
 
 \item{...}{other figure spec fields, such as \code{referencePath},
 \code{colorScheme}, \code{contigThickness}, \code{quality}, \code{engine}

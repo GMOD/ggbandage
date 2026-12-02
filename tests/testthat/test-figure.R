@@ -552,8 +552,8 @@ test_that("what a lift fades is drawn first, one layer under the rest, opaque in
   )
   expect_equal(faded_rows[2], 174)
   expect_equal(vapply(1:3, layer_rows, 1), faded_rows)
-  expect_equal(layer_rows(5), nrow(geom_bandage_edges(data = g, over_nodes = FALSE, faded = FALSE)$data))
-  expect_equal(layer_rows(6), nrow(geom_bandage_nodes(data = g, faded = FALSE)$data))
+  expect_equal(layer_rows(6), nrow(geom_bandage_edges(data = g, over_nodes = FALSE, faded = FALSE)$data))
+  expect_equal(layer_rows(7), nrow(geom_bandage_nodes(data = g, faded = FALSE)$data))
   n <- ggplot2::layer_data(p, 2)
   expect_equal(unique(n$colour), ink("#a0a0a0", 0.3, "white"))
   heads <- g
@@ -1569,4 +1569,29 @@ test_that("walk rows title their axis by what it is, sum each row's breaks in it
   expect_gt(length(forward), 0)
   expect_length(intersect(nrow(w$rows) - forward, rows_with), 0)
   expect_no_error(ggplot2::ggplot_gtable(built))
+})
+
+test_that("a line end's tip has its apex on the line's tip and its arms back along the line, one each side", {
+  d <- data.frame(angle = 0, back = 4, side = 3)
+  o <- tip_outline(d)
+  expect_equal(o$dx[, 1], c(-4, 0, -4))
+  expect_equal(o$dy[, 1], c(3, 0, -3))
+  turned <- tip_outline(data.frame(angle = pi / 2, back = 4, side = 3))
+  expect_equal(round(turned$dy[, 1], 9), c(-4, 0, -4))
+})
+
+test_that("a tip is drawn in its line's colour, a faded one opaque in that colour mixed with the background", {
+  g <- bandage_layout(pggb, walks = lifted)
+  g$tips <- data.frame(
+    panel = g$nodes$panel[1], node = "1", x = 0, y = 0, angle = 0, back = 4,
+    side = 3, width = 1, color = "#336699", alpha = 0.3, faded = TRUE
+  )
+  t <- geom_bandage_tips(data = g, faded = TRUE)$data
+  expect_equal(c(t$color, t$alpha), c(ink("#336699", 0.3, "white"), 1))
+  expect_equal(nrow(geom_bandage_tips(data = g, faded = FALSE)$data), 0)
+})
+
+test_that("line_ends = \"stop\" leaves the tips table empty, and takes no other word", {
+  expect_equal(nrow(bandage_layout(pggb, line_ends = "stop")$tips), 0)
+  expect_error(bandage_layout(pggb, line_ends = "chevron"), "should be one of")
 })

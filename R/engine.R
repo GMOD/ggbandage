@@ -209,6 +209,12 @@ walk_origin <- function(walk) {
 #'   at any size. Either way, in a graph with walks, a skip whose span on
 #'   screen is too short to arch is drawn as its plain link, and the key's
 #'   last line counts it
+#' @param line_ends `"tip"`, the default, ends each line whose sequence leads
+#'   on outside the loaded region in a small open arrow tip in its own colour,
+#'   keyed "leads to sequence outside the loaded region". A tip is drawn only
+#'   where the loaded data shows the sequence goes on, a haplotype that leaves
+#'   or rejoins the reference outside the region or the reference itself, and
+#'   the layout's `tips` table lists each one. `"stop"` draws none
 #' @param ... other figure spec fields, such as `referencePath`,
 #'   `colorScheme`, `contigThickness`, `quality`, `engine`
 #'   (`"fmmm"`, the default, or `"stress"`), and `bubbleSpread` (`"auto"`, the
@@ -229,12 +235,17 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
                            genes = NULL, gene_names = NULL, haplotypes = NULL,
                            context = NULL, frequencies = NULL,
                            small_sites = c("hidden", "nodes"),
-                           links = c("walked", "between"), ...) {
+                           links = c("walked", "between"),
+                           line_ends = c("tip", "stop"), ...) {
   small_sites <- match.arg(small_sites)
+  line_ends <- match.arg(line_ends)
   links <- match.arg(links)
   src <- graph_source(gfa, region, haplotypes, context, links)
   spec <- c(
-    list(layout = layout, width = width, height = height, smallSites = small_sites),
+    list(
+      layout = layout, width = width, height = height, smallSites = small_sites,
+      lineEnds = line_ends
+    ),
     if (!is.null(src$region)) list(region = src$region),
     if (length(walks)) list(walks = walk_layers(walks)),
     if (!is.null(facet)) list(facet = facet),
@@ -352,6 +363,12 @@ no_sites <- sapply(
   function(column) NULL
 )
 
+# The columns of the tips table, for a core that states none
+no_tips <- sapply(
+  c("panel", "node", "x", "y", "angle", "back", "side", "width", "color", "alpha", "faded"),
+  function(column) NULL
+)
+
 # y down, as on screen, becomes y up, and the panels become a factor in the
 # order the core placed them
 as_bandage_layout <- function(d) {
@@ -369,6 +386,7 @@ as_bandage_layout <- function(d) {
 
   edges <- upright(frame(d$edges), c("y0", "cy0", "cy1", "y1", "ny", "ny1"))
   arrows <- upright(frame(d$arrows), c("y", "angle"))
+  tips <- upright(frame(if (is.null(d$tips)) no_tips else d$tips), c("y", "angle"))
   rows <- upright(frame(d$rowLabels))
   keys <- frame(d$keys)
   genes <- upright(frame(d$pins))
@@ -383,7 +401,7 @@ as_bandage_layout <- function(d) {
 
   structure(
     list(
-      nodes = nodes, edges = edges, arrows = arrows, rows = rows,
+      nodes = nodes, edges = edges, arrows = arrows, tips = tips, rows = rows,
       panels = panels, keys = keys, genes = genes, exons = exons,
       labels = labels, passes = passes, pass_runs = pass_runs, pass_bars = pass_bars,
       sites = sites, graph_key = graph_key, pane = pane, meta = d$meta

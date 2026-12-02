@@ -27,11 +27,13 @@ autoplot.bandage_layout <- function(object, ..., ncol = NULL) {
     geom_bandage_nodes(faded = TRUE) +
     geom_bandage_edges(over_nodes = TRUE, faded = TRUE) +
     geom_bandage_arrows(faded = TRUE) +
+    geom_bandage_tips(faded = TRUE) +
     geom_bandage_edges(over_nodes = FALSE, faded = FALSE) +
     genes[1] +
     geom_bandage_nodes(faded = FALSE) +
     geom_bandage_edges(over_nodes = TRUE, faded = FALSE) +
     geom_bandage_arrows(faded = FALSE) +
+    geom_bandage_tips(faded = FALSE) +
     genes[2:3] +
     geom_bandage_labels()
   if (faceted) {

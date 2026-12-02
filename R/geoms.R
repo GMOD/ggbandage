@@ -239,6 +239,78 @@ GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
 # px of white each side of a head's outline, under a head wider than its lane
 HEAD_HALO_PX <- 1.5
 
+GeomBandageTip <- ggplot2::ggproto("GeomBandageTip", ggplot2::Geom,
+  required_aes = c("x", "y", "angle", "back", "side", "width"),
+  default_aes = ggplot2::aes(colour = "grey30", alpha = 1),
+  draw_key = ggplot2::draw_key_path,
+  draw_panel = function(data, panel_params, coord) {
+    if (!nrow(data)) {
+      return(grid::nullGrob())
+    }
+    d <- coord$transform(data, panel_params)
+    off <- tip_outline(d)
+    grid::polylineGrob(
+      x = grid::unit(rep(d$x, each = 3), "native") + px(as.vector(off$dx)),
+      y = grid::unit(rep(d$y, each = 3), "native") + px(as.vector(off$dy)),
+      id = rep(seq_len(nrow(d)), each = 3),
+      gp = grid::gpar(
+        col = ggplot2::alpha(d$colour, d$alpha), lwd = px_linewidth(d$width) * ggplot2::.pt,
+        lineend = "round", linejoin = "round"
+      )
+    )
+  }
+)
+
+# Each tip's arm, apex and other arm, a column each, in px off the apex
+tip_outline <- function(d) {
+  ux <- cos(d$angle)
+  uy <- sin(d$angle)
+  list(
+    dx = rbind(-ux * d$back - uy * d$side, 0, -ux * d$back + uy * d$side),
+    dy = rbind(-uy * d$back + ux * d$side, 0, -uy * d$back - ux * d$side)
+  )
+}
+
+#' Tips at the ends of lines that lead on outside the loaded region
+#'
+#' A small open arrow tip in the line's colour, its apex on the line's tip,
+#' drawn where the loaded data shows the line's sequence goes on: a haplotype
+#' that leaves or rejoins the reference outside the region, or the reference
+#' itself. A faded tip is stroked opaque in its colour mixed with the
+#' background, as the faded nodes are. `line_ends = "stop"` in
+#' [bandage_layout()] leaves the layout's `tips` table empty.
+#' @inheritParams geom_bandage_nodes
+#' @export
+geom_bandage_tips <- function(mapping = NULL, data = NULL,
+                              background = "white", faded = NULL, ...) {
+  ggplot2::layer(
+    geom = GeomBandageTip, stat = "identity", position = "identity",
+    data = table_from(data, function(m) tips_of(m, background, faded)),
+    mapping = with_defaults(mapping, ggplot2::aes(
+      x = x, y = y, angle = angle, back = back, side = side, width = width,
+      colour = I(color), alpha = I(alpha)
+    )),
+    inherit.aes = FALSE, show.legend = FALSE,
+    params = list(...)
+  )
+}
+
+tips_of <- function(model, background, faded) {
+  t <- in_layer(model$tips, faded)
+  laid <- which(as.logical(t$faded))
+  t$color[laid] <- ink(t$color[laid], t$alpha[laid], background)
+  t$alpha[laid] <- 1
+  t
+}
+
+# How far a tip's arms run back along a line `half` px wide each side and out
+# from it, as bandage-core's tipSize gives them
+tip_size <- function(half) {
+  angle <- 32.5 * pi / 180
+  side <- max(5 * sin(angle), half + 2.15)
+  list(back = side / tan(angle), side = side)
+}
+
 # Each head's tip, left barb, notch and right barb, a column each, in px off
 # the tip
 head_outline <- function(d) {
@@ -547,6 +619,16 @@ swatch_grob <- function(k, at, mid) {
       x(0), mid + px(c(3, 0, -3)), x(18), mid + px(c(3, 0, -3)),
       gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")
     ),
+    lineEnd = {
+      tip <- tip_size(0.75)
+      grid::gList(
+        grid::segmentsGrob(x(0.75), mid, x(17), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "round")),
+        grid::linesGrob(
+          x(17 - c(tip$back, 0, tip$back)), mid + px(c(tip$side, 0, -tip$side)),
+          gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "round", linejoin = "round")
+        )
+      )
+    },
     heads = grid::segmentsGrob(
       x(0), mid, x(c(9, 18)), mid,
       arrow = grid::arrow(angle = 25, length = px(5), type = "closed"),
