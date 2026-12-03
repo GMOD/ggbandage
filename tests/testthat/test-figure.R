@@ -986,20 +986,20 @@ test_that("a gene dropped from the layout's genes goes unnamed", {
   expect_no_error(ggplot2::ggplot_build(autoplot(g)))
 })
 
-test_that("a gene file naming the backbone otherwise warns, and the genes' refnames bind it", {
+test_that("a gene file naming the backbone otherwise warns, and the genes' contigs bind it", {
   bed <- tempfile(fileext = ".bed")
   on.exit(unlink(bed))
   writeLines("NC_000913.3\t994000\t998000\tgeneA\t0\t+", bed)
   expect_warning(
     g <- bandage_layout(rgfa, genes = bed),
-    'names chr; it has NC_000913.3. Give the genes. data refnames .* c\\("chr" = "NC_000913.3"\\)'
+    'names chr; it has NC_000913.3. Give the genes. data contigs .* c\\("chr" = "NC_000913.3"\\)'
   )
   expect_equal(nrow(g$genes), 0)
   g <- expect_no_warning(
-    bandage_layout(rgfa, genes = list(data = list(url = bed, refnames = c(chr = "NC_000913.3"))))
+    bandage_layout(rgfa, genes = list(data = list(url = bed, contigs = c(chr = "NC_000913.3"))))
   )
   expect_equal(g$genes$gene, "geneA")
-  expect_equal(g$spec$genes$data$refnames, list(chr = "NC_000913.3"))
+  expect_equal(g$spec$genes$data$contigs, list(chr = "NC_000913.3"))
 })
 
 test_that("the genes' names keep only those genes, and genes.show = FALSE pins none", {

@@ -198,8 +198,8 @@ walk_origin <- function(walk) {
 #' @param genes the spec's `genes`: path or URL of a GFF3 or BED file of genes
 #'   on the reference, plain, gzipped, or bgzipped with a `.tbi` or `.csi`
 #'   index beside it, to pin on the backbone; or the part whole, as
-#'   `list(data = list(url = , refnames = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))`,
-#'   whose `refnames` give the name the file gives each backbone contig it
+#'   `list(data = list(url = , contigs = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))`,
+#'   whose `contigs` give the name the file gives each backbone contig it
 #'   names otherwise (a name differing only by a `chr` prefix needs none) and
 #'   whose `names` keep only those genes. [geom_bandage_genes()] draws them
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
@@ -293,10 +293,10 @@ genes_spec <- function(genes) {
   data <- part$data
   if (!is.null(data$url)) {
     if (is.null(data$format)) {
-      data$format <- if (grepl("\\.bed(\\.gz)?$", bare_name(data$url), ignore.case = TRUE)) "bed" else "gff3"
+      data$format <- list(type = if (grepl("\\.bed(\\.gz)?$", bare_name(data$url), ignore.case = TRUE)) "bed" else "gff3")
     }
     if (is.null(data$index)) data$index <- index_of(data$url)
-    if (!is.null(data$refnames)) data$refnames <- as.list(data$refnames)
+    if (!is.null(data$contigs)) data$contigs <- as.list(data$contigs)
     if (!is.null(data$names)) data$names <- as.list(data$names)
   }
   part$data <- data
@@ -346,17 +346,18 @@ gene_source <- function(data) {
   if (is.null(data$url)) {
     return(NULL)
   }
-  names <- if (length(data$refnames)) list(refNames = data$refnames)
+  names <- if (length(data$contigs)) list(refNames = data$contigs)
+  format <- data$format$type
   if (!is.null(data$index)) {
-    return(c(list(file = data$url, index = data$index, format = data$format), names))
+    return(c(list(file = data$url, index = data$index, format = format), names))
   }
-  c(list(text = read_text(data$url), format = data$format), names)
+  c(list(text = read_text(data$url), format = format), names)
 }
 
 unbound_genes <- function(genes, unbound) {
   has <- unbound$names
   sprintf(
-    "no sequence in %s names %s%s. Give the genes' data refnames the file's name for each, as list(data = list(url = , refnames = c(\"%s\" = \"%s\")))",
+    "no sequence in %s names %s%s. Give the genes' data contigs the file's name for each, as list(data = list(url = , contigs = c(\"%s\" = \"%s\")))",
     genes,
     paste(unbound$contigs, collapse = ", "),
     if (length(has)) paste("; it has", listed(has, 4)) else "",
