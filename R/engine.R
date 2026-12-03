@@ -311,6 +311,7 @@ walk_specs <- function(walks) {
     if (!is.list(walk)) {
       return(list(name = walk))
     }
+    walk <- Filter(Negate(is.null), walk)
     if (is.data.frame(walk$passes)) {
       passes <- walk$passes
       walk$passes <- lapply(seq_len(nrow(passes)), function(i) as.list(passes[i, , drop = FALSE]))

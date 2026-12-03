@@ -32,9 +32,9 @@ g <- bandage_layout(
   walks,
   region = kiv2, haplotypes = "HG00097#1",
   walks = c("GRCh38", "HG00097#1"),
-  facet = "walk"
+  facet = "walk", ncol = 2
 )
-autoplot(g, ncol = 2)
+autoplot(g)
 ```
 
 ![GRCh38 and HG00097#1 at LPA's KIV-2 repeat, a panel each, shaded yellow to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips](gallery/kiv2_walks.png)
@@ -53,8 +53,10 @@ That writes `hprc-v2.1-mc-grch38.GRCh38.walks.gz` and its directory
 departure. ggbandage reads format 8 only; rebuild an older walk file with
 gfa-to-tabix 5.0 or later.
 
-[Layout options](vignettes/layout-options.Rmd) covers `walks`, `facet`, `engine`
-and `genes`.
+[Layout options](vignettes/layout-options.Rmd) covers `walks`, `facet`,
+`layout`, `genes`, and how the graph spec's fields map with `aes()` and
+`scale_*_bandage_*()` scales, and `bandage_spec()` writes a plot back as a spec
+for BandageJS and JBrowse.
 
 ## Region-specific pangenomes
 

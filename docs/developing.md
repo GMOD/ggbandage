@@ -28,11 +28,23 @@ fetches every byte it reads.
   for the bp a cut trimmed off a walk, which walk rows and the layout's walk
   keys read. `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`,
   which drops both
-- `bandage.figure` hands the text or the tables to bandage-core's
-  `laidOutGraph`, which refuses a `layout` that draws no nodes and an `engine`
-  it has none of
-- `bandage_layout()` and `bandage_gfa()` pass their `links` argument to the
-  cut as gfa-tabix's option of the same name and values. Links drawn:
+- `bandage.figure` reads the spec R built through bandage-core's
+  `graphSpecOf`, which refuses a key the grammar does not have, sets
+  `data.region` to the region the cut anchored to, and hands the text or the
+  tables to `laidOutGraph`, which runs the spec's `transform` and refuses a
+  layout mode that draws no nodes. `figureData` then resolves the spec on the
+  graph and draws it as tables. The bundle adds what R maps with `aes()` and
+  the tables leave out: links' `depth` and `skipped` from core's
+  `LINK_ACCESSORS`, a `mark` naming what paints each row, each ramp piece's
+  `position`, and the resolved spec as JSON, so its lists stay lists
+- `bandage.figure` expands a walk named by a prefix, such as `HG00097#1`, to
+  the walks it begins, since a spec's `walks[].name` names a walk in full
+- `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled
+  scales over values R sends, which the `scale_*_bandage_*()` scales map with,
+  and `bandage.statedSpec` reads a spec and writes only what differs from
+  core's defaults, for `bandage_spec()`
+- `bandage_layout()`'s `data = list(links = )` and `bandage_gfa()`'s `links`
+  reach the cut as gfa-tabix's option of the same name and values. Links drawn:
   `"walked"`, the default, walked by the haplotypes shown, or `"between"`,
   taken by any haplotype between the nodes shown. `bandage_walk_rows()` and
   `bandage_walk_steps()` read walks alone, so their cuts stay on `"walked"`

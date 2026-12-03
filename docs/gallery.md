@@ -31,7 +31,7 @@ genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
 cfh <- "chr1:196,640,001-196,900,000"
 haps <- c("HG00097#1", "HG02055#1")
 schemes <- c(GRCh38 = "grey", "HG00097#1" = "blue", "HG02055#1" = "purple")
-progress <- lapply(names(schemes), function(w) list(walk = w, color = list(field = "progress", scheme = schemes[[w]])))
+progress <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "progress", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(walks, region = cfh, haplotypes = haps, walks = progress, genes = genes, width = 770, height = 190)
 rows <- bandage_walk_rows(walks, cfh, haplotypes = haps)
 autoplot(g) / autoplot(rows, hues = "walk", layout = g) + plot_layout(heights = c(2.2, 1))
@@ -117,7 +117,7 @@ walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
 kiv2 <- "chr6:160,616,004-160,646,753"
 
 haps <- c("HG00133#2", "HG00097#1")
-progress <- lapply(c("GRCh38", haps), function(w) list(walk = w, color = list(field = "progress")))
+progress <- lapply(c("GRCh38", haps), function(w) list(name = w, encoding = list(color = list(field = "progress"))))
 g <- bandage_layout(walks, region = kiv2, haplotypes = haps, walks = progress, context = 30000, width = 580, height = 240)
 rows <- bandage_walk_rows(walks, kiv2, haplotypes = haps)
 steps <- bandage_walk_steps(walks, kiv2, haplotypes = haps)
@@ -154,13 +154,10 @@ genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
 rhd_syng <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")
 dup <- "HG01106#1"
 del <- "HG01258#2"
-lifted <- list(
-  list(walk = "grch38", color = list(field = "walk", scheme = "grey")),
-  list(walk = dup, color = list(field = "walk", scheme = "blue")),
-  list(walk = del, color = list(field = "walk", scheme = "purple"))
-)
-g <- bandage_layout(rhd_syng, walks = lifted, genes = genes, width = 650, height = 330)
-g$genes <- g$genes[g$genes$gene %in% c("RHD", "TMEM50A", "RHCE"), ]
+flat <- function(walk, scheme) list(name = walk, encoding = list(color = list(field = "walk", scale = list(scheme = scheme))))
+lifted <- list(flat("grch38", "grey"), flat(dup, "blue"), flat(del, "purple"))
+named <- list(data = list(url = genes, names = c("RHD", "TMEM50A", "RHCE")))
+g <- bandage_layout(rhd_syng, walks = lifted, genes = named, width = 650, height = 330)
 g$exons <- g$exons[0, ]
 rows <- bandage_walk_rows(rhd_syng, haplotypes = c(dup, del))
 autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(4, 1.2))
@@ -173,11 +170,12 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
 - The left graph is cut from the HPRC Minigraph-Cactus walk file, and the right
   is the syng graph of [C4 copies as threads](#c4-copies-as-threads-round-an-impg-syng-graph)
 - In the syng graph each C4 copy is one pass round the ring, so
-  `color = list(field = "pass")` finds HG01978#2's three copies there, and
-  `passNames` names them
+  `encoding = list(color = list(field = "pass"))` finds HG01978#2's three
+  copies there, and `passes` states them again with a `name` each, since
+  the graph spec names a pass by its span
 - In the Minigraph-Cactus graph each copy has nodes of its own, so HG01978#2
   steps no node twice there and has no passes to find. The snippet states them
-  through `passes`, handing it the syng graph's `sy$passes` in bp along the
+  through `passes`, handing it the same `copies` it names in the syng graph, in bp along the
   walk, so the same bp of HG01978#2 take the same colour in both graphs
 - The Minigraph-Cactus cut keeps about 1 kb of flank past each end, so the
   snippet shifts the passes by that flank
@@ -201,20 +199,22 @@ syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer
 
 c4 <- "chr6:31,972,047-32,055,647"
 hap <- "HG01978#2"
-lift <- function(reference, ...) {
+lift <- function(reference, passes = NULL) {
   list(
-    list(walk = reference, color = list(field = "walk", scheme = "grey")),
-    list(walk = hap, color = list(field = "pass"), passNames = paste("copy", 1:3), ...)
+    list(name = reference, encoding = list(color = list(field = "walk", scale = list(scheme = "grey")))),
+    list(name = hap, encoding = list(color = list(field = "pass")), passes = passes)
   )
 }
-sy <- bandage_layout(syng, walks = lift("grch38"), genes = genes, width = 550, height = 500)
+c4_genes <- list(data = list(url = genes, names = c("C4A", "C4B")))
+found <- bandage_layout(syng, walks = lift("grch38"), width = 550, height = 500)
+copies <- data.frame(found$passes[c("start", "end")], name = paste("copy", 1:3))
+sy <- bandage_layout(syng, walks = lift("grch38", copies), genes = c4_genes, width = 550, height = 500)
 mc_steps <- bandage_walk_steps(walks, c4, haplotypes = hap)
 mc_bp <- max(mc_steps$end[startsWith(mc_steps$walk, paste0(hap, "#"))])
 flank <- (mc_bp - with(sy$keys[sy$keys$walk == hap, ], end - start)) / 2
-copies <- sy$passes[c("start", "end")] + flank
-mc <- bandage_layout(walks, region = c4, haplotypes = hap, walks = lift("GRCh38", passes = copies), genes = genes, width = 720, height = 500)
+copies[c("start", "end")] <- copies[c("start", "end")] + flank
+mc <- bandage_layout(walks, region = c4, haplotypes = hap, walks = lift("GRCh38", copies), genes = c4_genes, width = 720, height = 500)
 drawn <- function(g, title) {
-  g$genes <- g$genes[g$genes$gene %in% c("C4A", "C4B"), ]
   g$exons <- g$exons[0, ]
   autoplot(g) + guides(bandage_keys = "none") + ggtitle(title)
 }
@@ -231,7 +231,7 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
   `frequency`, the share of haplotypes through it
 - Cloud sequence makes up 9% of the bp, most of it the small orange loop off the
   second loop; the rest is small variants, too short to see at this size
-- `small_sites = "nodes"` draws every node, so the bar counts the bp of
+- `sites = list(small = list(show = TRUE))` draws every node, so the bar counts the bp of
   the small variants a default layout leaves out
 - The labels give the share of haplotypes on each route: 16% walk GSTM1's loop
   and 84% the grey edge past it. Most of the 19% on the second loop reach it by
@@ -255,7 +255,7 @@ walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
 genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
 
 gstm1 <- "chr1:109,665,000-109,715,000"
-g <- bandage_layout(walks, region = gstm1, genes = genes, small_sites = "nodes", width = 730, height = 340)
+g <- bandage_layout(walks, region = gstm1, genes = genes, sites = list(small = list(show = TRUE)), width = 730, height = 340)
 classes <- c("cloud, under 5%" = "#e8a33d", "shell, 5 to 95%" = "#3b8bc2", "core, 95% or more" = "grey25")
 share <- function(frequency) cut(frequency, c(-Inf, 0.05, 0.95, Inf), labels = names(classes))
 nodes <- g$nodes[!duplicated(g$nodes$name), ]
@@ -330,7 +330,7 @@ syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer
 
 haps <- c("HG01978#2", "HG01952#1")
 schemes <- c(grch38 = "grey", "HG01978#2" = "blue", "HG01952#1" = "orange")
-progress <- lapply(names(schemes), function(w) list(walk = w, color = list(field = "progress", scheme = schemes[[w]])))
+progress <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "progress", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(syng, walks = progress, width = 750, height = 550)
 rows <- bandage_walk_rows(syng, haplotypes = haps)
 autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1))
@@ -359,7 +359,7 @@ syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer
 
 haps <- c("HG01978#2", "HG02622#1", "HG00438#2", "HG01952#1")
 schemes <- c(grch38 = "grey", setNames(c("blue", "purple", "green", "orange"), haps))
-lifted <- lapply(names(schemes), function(w) list(walk = w, color = list(field = "walk", scheme = schemes[[w]])))
+lifted <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "walk", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(syng, walks = lifted, width = 750, height = 550)
 rows <- bandage_walk_rows(syng, haplotypes = haps)
 autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1.3))
@@ -425,9 +425,9 @@ g <- bandage_layout(
   walks,
   region = kiv2, haplotypes = "HG00097#1", context = 30000,
   walks = c("GRCh38", "HG00097#1"),
-  facet = "walk", width = 460, height = 210
+  facet = "walk", ncol = 2, width = 460, height = 210
 )
-autoplot(g, ncol = 2)
+autoplot(g)
 ```
 
 ### KIV-2 from the segment index, with LPA's exons
@@ -487,7 +487,8 @@ walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
 genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
 
 ugt2b17 <- "chr4:68,500,000-68,680,000"
-g <- bandage_layout(walks, region = ugt2b17, genes = genes, nodeWidth = "frequency", contigThickness = 10, width = 740, height = 340)
+by_share <- list(strokeWidth = list(field = "frequency", scale = list(range = c(0.5, 30))))
+g <- bandage_layout(walks, region = ugt2b17, genes = genes, nodes = list(encoding = by_share), width = 740, height = 340)
 share <- median(g$nodes$frequency[g$nodes$node %in% g$exons$node[g$exons$gene == "UGT2B17"]])
 autoplot(g) +
   labs(caption = sprintf("%s of haplotypes walk the UGT2B17 loop, and %s take the grey edge past it", scales::percent(share), scales::percent(1 - share))) +

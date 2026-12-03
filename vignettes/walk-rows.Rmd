@@ -58,7 +58,7 @@ autoplot(rows)
 - Shared nodes mean similar sequence, not shared ancestry
 - `autoplot(rows, ribbons = FALSE)` drops the ribbons, as for rows that share
   almost every node
-- `order = "shared"` puts each row under the row it shares the most nodes
+- `sort = "shared"`, the spec's `rows.sort`, puts each row under the row it shares the most nodes
   with. The order is a layout aid and does not show relatedness
 - `rows$rows` has each walk's `bp`, line and readout, `rows$runs` each stretch of
   each bar, `rows$links` each ribbon and `rows$blocks` each stretch of a block
