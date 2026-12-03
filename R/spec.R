@@ -8,7 +8,12 @@
 #' `scale_*_bandage_*()` scale its scheme, type and limits; another
 #' continuous scale its colours or widths at the ends as `range`, and its
 #' limits as the domain; a discrete one its limits as an ordinal `domain` and
-#' their colours as `range`. A facet's `ncol` becomes the facet's `columns`.
+#' their colours as `range`. A colour mapped on the lanes, a layer of
+#' `lanes = TRUE` as `autoplot()` draws where `resolve.scale.color` is
+#' `shared`, becomes each lifted walk's `walks[].encoding.color`, a lane
+#' field (`progress`, `position`, `pass`, ...) and the colour scale; lanes
+#' drawn in core's colours through `I()` leave the walks' encodings as the
+#' spec states them. A facet's `ncol` becomes the facet's `columns`.
 #' What `autoplot()` drew from the spec and the plot leaves alone stays as the
 #' spec states it. Core reads the result, so a field the grammar has no column
 #' for is refused with the reason. The list is JSON-able as BandageJS, JBrowse's
@@ -31,6 +36,13 @@ bandage_spec <- function(plot) {
       spec[[part]]$encoding <- utils::modifyList(stated, encoding)
     }
   }
+  lanes <- lane_encoding(plot, model$meta$spec$walks)
+  if (!is.null(lanes)) {
+    spec$walks <- lapply(spec$walks, function(walk) {
+      walk$encoding$color <- lanes
+      walk
+    })
+  }
   if (inherits(plot$facet, "FacetWrap") && !is.null(plot$facet$params$ncol) && !is.null(spec$facet)) {
     spec$facet$columns <- plot$facet$params$ncol
   }
@@ -45,20 +57,9 @@ CHANNELS <- c(colour = "color", linewidth = "strokeWidth", alpha = "opacity")
 # aesthetic unless it is the one autoplot() made for that field
 plot_encoding <- function(plot, part, resolved) {
   geom <- if (part == "nodes") "GeomBandageNodes" else "GeomBandageEdges"
-  fields <- list()
-  for (layer in plot$layers) {
-    if (inherits(layer$geom, geom) && !isFALSE(layer$bandage_rows$encoded) && !isTRUE(layer$bandage_rows$lanes)) {
-      for (aesthetic in intersect(names(CHANNELS), names(layer$mapping))) {
-        field <- mapped_field(layer$mapping[[aesthetic]], aesthetic)
-        if (!is.null(field)) {
-          if (!is.null(fields[[aesthetic]]) && fields[[aesthetic]] != field) {
-            stop(sprintf("the %s layers map %s to both %s and %s; a spec has one field a channel", part, aesthetic, fields[[aesthetic]], field), call. = FALSE)
-          }
-          fields[[aesthetic]] <- field
-        }
-      }
-    }
-  }
+  fields <- mapped_fields(plot, part, names(CHANNELS), function(layer) {
+    inherits(layer$geom, geom) && !isFALSE(layer$bandage_rows$encoded) && !isTRUE(layer$bandage_rows$lanes)
+  })
   encoding <- list()
   for (aesthetic in names(fields)) {
     channel <- CHANNELS[[aesthetic]]
@@ -71,6 +72,40 @@ plot_encoding <- function(plot, part, resolved) {
     }
   }
   encoding
+}
+
+# The colour channel the plot's lane layers state differently from the one
+# autoplot() drew from the resolved `walks`: the lane field they map and the
+# colour scale, NULL where the lanes keep core's colours through I() or the
+# plot leaves autoplot()'s mapping and scale alone
+lane_encoding <- function(plot, walks) {
+  field <- mapped_fields(plot, "lane", "colour", function(layer) {
+    inherits(layer$geom, "GeomBandagePath") && isTRUE(layer$bandage_rows$lanes)
+  })$colour
+  sc <- plot$scales$get_scales("colour")
+  drawn <- isTRUE(sc$from_spec) && identical(field, shared_lane_channel(walks)$field)
+  if (!is.null(field) && !drawn) {
+    scale <- if (!is.null(sc)) scale_spec(sc, "colour")
+    c(list(field = field), if (length(scale)) list(scale = scale))
+  }
+}
+
+# The field each aesthetic of `aesthetics` maps on the layers `picked` keeps,
+# refused where two of them map it to different fields
+mapped_fields <- function(plot, part, aesthetics, picked) {
+  fields <- list()
+  for (layer in Filter(picked, plot$layers)) {
+    for (aesthetic in intersect(aesthetics, names(layer$mapping))) {
+      field <- mapped_field(layer$mapping[[aesthetic]], aesthetic)
+      if (!is.null(field)) {
+        if (!is.null(fields[[aesthetic]]) && fields[[aesthetic]] != field) {
+          stop(sprintf("the %s layers map %s to both %s and %s; a spec has one field a channel", part, aesthetic, fields[[aesthetic]], field), call. = FALSE)
+        }
+        fields[[aesthetic]] <- field
+      }
+    }
+  }
+  fields
 }
 
 # The field a mapping names, NULL for a constant through I(), refused for an

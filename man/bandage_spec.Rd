@@ -22,7 +22,12 @@ scale \code{+} gives that aesthetic becomes the channel's \code{scale}: a
 \verb{scale_*_bandage_*()} scale its scheme, type and limits; another
 continuous scale its colours or widths at the ends as \code{range}, and its
 limits as the domain; a discrete one its limits as an ordinal \code{domain} and
-their colours as \code{range}. A facet's \code{ncol} becomes the facet's \code{columns}.
+their colours as \code{range}. A colour mapped on the lanes, a layer of
+\code{lanes = TRUE} as \code{autoplot()} draws where \code{resolve.scale.color} is
+\code{shared}, becomes each lifted walk's \verb{walks[].encoding.color}, a lane
+field (\code{progress}, \code{position}, \code{pass}, ...) and the colour scale; lanes
+drawn in core's colours through \code{I()} leave the walks' encodings as the
+spec states them. A facet's \code{ncol} becomes the facet's \code{columns}.
 What \code{autoplot()} drew from the spec and the plot leaves alone stays as the
 spec states it. Core reads the result, so a field the grammar has no column
 for is refused with the reason. The list is JSON-able as BandageJS, JBrowse's

@@ -1287,6 +1287,36 @@ test_that("where resolve.scale.color is shared, a lifted walk's lanes map their 
   expect_null(p$scales$get_scales("colour"))
 })
 
+test_that("bandage_spec writes a lane colour mapped with aes() and its scale into walks[].encoding.color, and the spec round-trips", {
+  shared <- list(scale = list(color = "shared"))
+  walk <- list(name = "K12", encoding = list(color = list(field = "progress", scale = list(scheme = "green"))))
+  g <- bandage_layout(pggb, walks = list(walk), resolve = shared)
+  expect_equal(bandage_spec(ggplot2::autoplot(g))$walks, list(walk))
+  blue <- bandage_spec(ggplot2::autoplot(g) + scale_colour_bandage_blue())
+  expect_equal(
+    blue$walks[[1]]$encoding$color,
+    list(field = "progress", scale = list(type = "linear", scheme = "blue"))
+  )
+  by_position <- ggplot2::ggplot(g) +
+    geom_bandage_nodes(ggplot2::aes(colour = position), lanes = TRUE) +
+    scale_colour_bandage_rainbow()
+  expect_equal(bandage_spec(by_position)$walks[[1]]$encoding$color$field, "position")
+  again <- bandage_layout(pggb, walks = blue$walks, resolve = blue$resolve)
+  expect_equal(bandage_spec(ggplot2::autoplot(again)), blue)
+  p <- ggplot2::autoplot(again)
+  b <- ggplot2::ggplot_build(p)
+  lanes <- which(vapply(p$layers, function(l) isTRUE(l$bandage_rows$lanes) && inherits(l$geom, "GeomBandageNodes"), TRUE))
+  drawn <- unlist(lapply(lanes, function(i) toupper(b$data[[i]]$colour)))
+  expect_setequal(drawn, toupper(again$nodes$color[again$nodes$mark == "lane"]))
+  apart <- bandage_layout(pggb, walks = list(walk))
+  expect_equal(bandage_spec(ggplot2::autoplot(apart))$walks, list(walk))
+  expect_equal(bandage_spec(ggplot2::ggplot(apart) + geom_bandage_nodes(lanes = TRUE))$walks, list(walk))
+  expect_error(
+    bandage_spec(ggplot2::ggplot(g) + geom_bandage_nodes(ggplot2::aes(colour = depth), lanes = TRUE)),
+    "walks\\[0\\].encoding.color.field"
+  )
+})
+
 test_that("a scale + replaces takes its key entry out of the graph's key, and its guide names it", {
   g <- bandage_layout(pggb)
   expect_true("ramp" %in% g$graph_key$section)
