@@ -20,6 +20,16 @@ index.
   KIV-2 with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC walk
   file
 
+## Genome graphs
+
+- A **genome graph** stores DNA as sequence segments (nodes) joined by links
+  (edges). [GFA](https://gfa-spec.github.io/GFA-spec/GFA1.html) is its file
+  format
+- A **pangenome graph** holds many genomes, each haplotype as a **walk**: the
+  segments it passes through. HPRC names a walk `sample#haplotype#contig`, such
+  as `HG00097#1#JBIRDD010000043.1`
+- ggbandage also draws de novo assembly graphs, which have no walks
+
 ## Two kinds of index
 
 |            | Walk file                                   | Segment index                                       |

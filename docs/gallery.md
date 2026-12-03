@@ -13,7 +13,7 @@ Every snippet runs on its own. `scripts/gallery.R` draws them all.
 
 The HPRC graphs are the files behind the
 [JBrowse HPRC tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/).
-[Region-specific pangenomes](../README.md#region-specific-pangenomes) has the steps for another graph.
+[Region-specific pangenomes](../README.md#loading-data) has the steps for another graph.
 
 ## CFHR3 and CFHR1 deleted in one haplotype
 
