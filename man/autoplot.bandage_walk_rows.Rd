@@ -9,7 +9,7 @@
   ...,
   readouts = TRUE,
   ribbons = TRUE,
-  hues = c("viridis", "bandage", "walk"),
+  hues = c("viridis", "rainbow", "walk"),
   layout = NULL
 )
 }
@@ -24,8 +24,8 @@ bar is cut by whole parts at the end and closed with an ellipsis}
 
 \item{ribbons}{join the graph nodes neighbouring rows share}
 
-\item{hues}{\code{"viridis"}; \code{"bandage"} for the Bandage view's position
-hues, as \code{\link[=scale_fill_bandage_position]{scale_fill_bandage_position()}} draws them, to set walk rows under
+\item{hues}{\code{"viridis"}; \code{"rainbow"} for the Bandage view's position
+hues, as \code{\link[=scale_fill_bandage_rainbow]{scale_fill_bandage_rainbow()}} draws them, to set walk rows under
 a layout coloured by position; or \code{"walk"} for each row in the colours
 \code{layout} lifts its walk in, a flat colour or a progress ramp, to set rows
 under walks lifted together. A ramp takes each bp of the bar the colour the

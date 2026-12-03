@@ -17,27 +17,29 @@ bandage_gfa(
 index (the \code{.graph.json} manifest, a format 2 \code{.graph.bed.gz} file, a
 format 1 \code{.segs.bed.gz} file, or a local prefix of either); or of a
 gfa-to-tabix \code{--walks} file (\code{.walks.gz}, with its \code{.walks.gz.idx}
-directory beside it). An index or walk file needs \code{region}}
+directory beside it). An index or walk file needs \code{region}. The spec's
+\code{data.url}}
 
 \item{region}{a 1-based locus, as a genome browser writes it, such as
 \code{"GRCh38#0#chr6:31,000,001-31,100,000"}, \code{"chr6:31000001..31100000"} or
 one base, \code{"chr6:31,000,001"}. On an index or walk file, the
 part of the graph under it, fetched by range request; on a GFA, the region
-the core crops to}
+the core crops to. The spec's \code{data.region}, which core reads 0-based}
 
 \item{haplotypes}{on a walk file, the \code{sample#haplotype} walks to cut, every
-one when \code{NULL}}
+one when \code{NULL}. The spec's \code{data.haplotypes}}
 
 \item{context}{on a walk file, bp of reference kept past each end of
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's
-\code{WALK_CONTEXT}}
+\code{WALK_CONTEXT}. The spec's \code{data.context}}
 
 \item{links}{on a walk file, the links drawn: \code{"walked"}, the default, for
 those walked by the haplotypes shown, which are the reference and the
 \code{haplotypes} asked for; or \code{"between"} for those taken by any haplotype
 between the nodes shown, which adds, say, a deletion or a turn round a
 repeat that only a haplotype left out of \code{haplotypes} has. The nodes are
-the same either way. A GFA file or an index takes no notice of it}
+the same either way. A GFA file or an index takes no notice of it. The
+spec's \code{data.links}, which \code{\link[=bandage_layout]{bandage_layout()}} takes in its \code{data}}
 }
 \value{
 GFA text, one string

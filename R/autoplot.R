@@ -1,41 +1,45 @@
 #' The graph as the Bandage view draws it
 #'
-#' The layout's pane as the panel, so a plot whose panel is drawn at the
-#' layout's `width` by `height` draws the graph, its text and the room
-#' bandage-core left for the text at one scale, as a browser's canvas does.
-#' Edges, nodes and arrowheads at the view's colours on white, the background
-#' the geoms mix faded ink with, the node lengths the view writes, a panel per
-#' walk when faceted, the genes pinned on the backbone, the view's key at the
-#' top, and a reference bp axis under the layouts whose x is reference bp.
-#' Plain links lie under the nodes, and over them links that skip reference
-#' sequence or turn strand against it, and plain links the nodes would hide,
-#' their ends laid apart along them, so none is hidden under the nodes it
-#' meets. Under a lift, what it fades is drawn first, as one layer under the
-#' rest. Every piece is an ordinary ggplot2 layer, scale or theme, so `+`
-#' changes any of it.
+#' The layout's spec, as core resolved it on the graph, drawn as ggplot2
+#' layers: each channel of `nodes.encoding` and `links.encoding` with a field
+#' becomes an `aes()` mapping of that field's column and the
+#' `scale_*_bandage_*()` scale that paints it, over the domain core measured,
+#' so `+` another scale redraws the graph in it and [bandage_spec()] writes
+#' the plot back as a spec. Where `resolve.scale.color` keeps colours
+#' independent, a lifted walk's lanes take core's colours through `I()`, as do
+#' placeholders, collapsed sites and runs through folded sites; under a lift
+#' the lanes carry every colour and the rest fades in grey, so the node colour
+#' is not mapped. The layout's pane is the panel, so a plot whose panel is
+#' drawn at the spec's `width` by `height` draws the graph, its text and the
+#' room bandage-core left for the text at one scale, as a browser's canvas
+#' does. Plain links lie under the nodes, and over them links that skip
+#' reference sequence or turn strand against it, and plain links the nodes
+#' would hide, their ends laid apart along them, so none is hidden under the
+#' nodes it meets. Under a lift, what it fades is drawn first, as one layer
+#' under the rest, mixed with the background after scales. Faceted by the
+#' spec's `facet`, its `columns` across. The graph's key, as bandage-core
+#' writes it, is at the top; an entry a scale stands for leaves it once `+`
+#' replaces that scale, and the new scale's guide names it.
 #' @param object a `bandage_layout`
 #' @param ... unused
-#' @param ncol panels across, for a faceted layout
 #' @exportS3Method ggplot2::autoplot
-autoplot.bandage_layout <- function(object, ..., ncol = NULL) {
+autoplot.bandage_layout <- function(object, ...) {
   m <- object$meta
   faceted <- nrow(object$panels) > 1
   keyed <- !faceted && nrow(key_rows(object)) > 0
   genes <- if (nrow(object$genes)) geom_bandage_genes(key = NULL)
-  p <- ggplot2::ggplot(object) +
-    geom_bandage_edges(over_nodes = FALSE, faded = TRUE) +
-    geom_bandage_nodes(faded = TRUE) +
-    geom_bandage_edges(over_nodes = TRUE, faded = TRUE) +
-    geom_bandage_arrows(faded = TRUE) +
-    geom_bandage_tips(faded = TRUE) +
-    geom_bandage_edges(over_nodes = FALSE, faded = FALSE) +
-    genes[1] +
-    geom_bandage_nodes(faded = FALSE) +
-    geom_bandage_edges(over_nodes = TRUE, faded = FALSE) +
-    geom_bandage_arrows(faded = FALSE) +
-    geom_bandage_tips(faded = FALSE) +
-    genes[2:3] +
-    geom_bandage_labels()
+  enc <- encoded_channels(object)
+  drawn <- function(lifted) {
+    c(
+      split_layer(geom_bandage_edges, enc$links, over_nodes = FALSE, lifted = lifted),
+      if (lifted) genes[1],
+      split_layer(geom_bandage_nodes, enc$nodes, lifted = lifted),
+      split_layer(geom_bandage_edges, enc$links, over_nodes = TRUE, lifted = lifted),
+      list(geom_bandage_arrows(lifted = lifted), geom_bandage_tips(lifted = lifted))
+    )
+  }
+  p <- ggplot2::ggplot(object) + drawn(FALSE) + drawn(TRUE) + genes[2:3] +
+    geom_bandage_labels() + enc$scales
   if (faceted) {
     p <- p + geom_bandage_keys(text = FALSE) + facet_key_guide(object)
   } else if (keyed) {
@@ -79,7 +83,7 @@ autoplot.bandage_layout <- function(object, ..., ncol = NULL) {
     )
     p <- p + ggplot2::facet_wrap(
       ggplot2::vars(panel),
-      ncol = ncol,
+      ncol = m$spec$facet$columns,
       labeller = ggplot2::as_labeller(titles)
     )
   }
@@ -110,15 +114,90 @@ autoplot.bandage_layout <- function(object, ..., ncol = NULL) {
   }
   if (keyed) {
     class(p) <- c("bandage_plot", class(p))
+  } else if (faceted) {
+    class(p) <- c("bandage_faceted", class(p))
   }
   p
 }
 
+# A geom over the rows the spec's encoding paints, mapped as `mapping`, and a
+# second over the rows drawn in core's own inks; one over all where nothing
+# is mapped
+split_layer <- function(geom, mapping, ...) {
+  if (length(mapping)) {
+    list(geom(mapping, encoded = TRUE, ...), geom(encoded = FALSE, ...))
+  } else {
+    list(geom(...))
+  }
+}
+
+# The aesthetics the spec's channels map: a field each, the aes() of nodes
+# and of links, and the scale for each aesthetic. One scale serves an
+# aesthetic, so links map their width only where it shares the nodes' scale,
+# and the node colour only where no lift gives the lanes every colour
+encoded_channels <- function(object) {
+  spec <- object$meta$spec
+  nodes <- spec$nodes$encoding
+  links <- spec$links$encoding
+  lift <- any(object$nodes$mark == "lane")
+  same_scale <- function(a, b) {
+    identical(lapply(a[order(names(a))], unlist), lapply(b[order(names(b))], unlist))
+  }
+  colour <- if (!lift) nodes$color
+  width <- nodes$strokeWidth
+  link_width <- links$strokeWidth
+  mapped <- function(channel) !is.null(channel$field)
+  link_shared <- mapped(link_width) && mapped(width) &&
+    identical(link_width$field, width$field) && same_scale(link_width$scale, width$scale)
+  node_aes <- Filter(Negate(is.null), list(
+    colour = if (mapped(colour)) rlang::sym(colour$field),
+    linewidth = if (mapped(width)) rlang::sym(width$field)
+  ))
+  link_aes <- if (link_shared) list(linewidth = rlang::sym(link_width$field))
+  list(
+    nodes = if (length(node_aes)) do.call(ggplot2::aes, node_aes),
+    links = if (length(link_aes)) do.call(ggplot2::aes, link_aes),
+    scales = Filter(Negate(is.null), list(
+      if (mapped(colour)) channel_scale("colour", colour$scale),
+      if (mapped(width)) channel_scale("linewidth", width$scale)
+    ))
+  )
+}
+
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.bandage_plot <- function(plot, ...) {
+  model <- attr(plot$data, "bandage")
+  dropped <- replaced_sections(plot)
+  if (length(dropped) && !is.null(model)) {
+    plot <- plot + key_guide(model, keys = key_rows(model, dropped))
+  }
   built <- NextMethod()
   class(built) <- c("bandage_built", class(built))
   built
+}
+
+#' @exportS3Method ggplot2::ggplot_build
+ggplot_build.bandage_faceted <- function(plot, ...) {
+  model <- attr(plot$data, "bandage")
+  dropped <- replaced_sections(plot)
+  if (length(dropped) && !is.null(model)) {
+    plot <- plot + facet_key_guide(model, dropped)
+  }
+  NextMethod()
+}
+
+# The sections of the graph's key that a scale `+` replaced stood for, which
+# the new scale's guide names in their place
+replaced_sections <- function(plot) {
+  replaced <- function(aesthetic) {
+    sc <- plot$scales$get_scales(aesthetic)
+    !is.null(sc) && !inherits(sc, c("ScaleBandageContinuous", "ScaleBandageDiscrete"))
+  }
+  c(
+    if (replaced("colour")) "ramp",
+    if (replaced("linewidth")) c("node-width", "link-width"),
+    if (replaced("alpha")) "opacity"
+  )
 }
 
 #' @exportS3Method ggplot2::ggplot_gtable

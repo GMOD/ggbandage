@@ -5,8 +5,8 @@ format2 <- test_path("testdata", "ecoli_pggb_format2.graph.bed.gz")
 bare_nodes <- function(g) sub("[+-]$", "", unique(g$nodes$node))
 
 test_that("a window over a whole index draws the graph the GFA does", {
-  whole <- bandage_layout(pggb, small_sites = "nodes")
-  cut <- bandage_layout(index, region = "K12#1#chr:1004500-1004961", small_sites = "nodes")
+  whole <- bandage_layout(pggb, sites = list(small = list(show = TRUE)))
+  cut <- bandage_layout(index, region = "K12#1#chr:1004500-1004961", sites = list(small = list(show = TRUE)))
   expect_setequal(bare_nodes(cut), bare_nodes(whole))
   expect_equal(length(unique(cut$edges$edge)), length(unique(whole$edges$edge)))
 })
@@ -296,14 +296,14 @@ test_that("the engine loads and lays out, labels and keys a graph in a V8 with n
       await = TRUE
     )
   }
-  lifted <- drawn(list(walks = list("K12", "IAI39")))
+  lifted <- drawn(list(walks = list(list(name = "K12"), list(name = "IAI39"))))
   expect_gt(lifted[1], 0)
   expect_gt(lifted[3], 2)
   # the reference of a graph with walks carries no length, so the labels are
   # those of a graph without walks
   labelled <- ctx$call(
     "(text, spec) => bandage.figure({ text }, 'rgfa', spec).then(d => d.labels.text.length)",
-    read_text(test_path("testdata", "ecoli_rgfa_slice.gfa.gz")), list(nodeLengths = TRUE),
+    read_text(test_path("testdata", "ecoli_rgfa_slice.gfa.gz")), list(labels = list(lengths = list(show = TRUE))),
     await = TRUE
   )
   expect_gt(labelled, 0)

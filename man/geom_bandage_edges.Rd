@@ -9,7 +9,8 @@ geom_bandage_edges(
   data = NULL,
   background = "white",
   over_nodes = NULL,
-  faded = NULL,
+  lifted = NULL,
+  encoded = NULL,
   ...
 )
 }
@@ -24,9 +25,14 @@ geom_bandage_edges(
 nodes, those whose rows have \code{deletion}, \code{turn} or \code{along}, \code{FALSE} for
 only the rest, \code{NULL} for all}
 
-\item{faded}{\code{TRUE} for only the rows a lift fades, which the Bandage view
-paints as one layer under everything else, \code{FALSE} for only the rest,
+\item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
+paints as one layer under everything else, \code{TRUE} for only the rest,
 \code{NULL} for all}
+
+\item{encoded}{\code{TRUE} for only the links the spec's link encoding paints,
+\code{FALSE} for only those drawn in core's own inks: a lifted walk's lanes,
+the deletions and the links of a run through folded sites, \code{NULL} for
+all. The \code{mark} column names which each row is}
 
 \item{...}{passed to \code{\link[ggplot2:layer]{ggplot2::layer()}} params}
 }
@@ -37,5 +43,7 @@ the only mark of what it joins, and a plain link whose ends the layout lays
 apart along the nodes would be hidden under them, so draw these over the
 nodes they meet: plain links with \code{over_nodes = FALSE} before
 \code{\link[=geom_bandage_nodes]{geom_bandage_nodes()}}, and these with \code{over_nodes = TRUE} after it, as
-\link[=autoplot.bandage_layout]{autoplot()} and the Bandage view do.
+\link[=autoplot.bandage_layout]{autoplot()} and the Bandage view do. Map
+\code{colour}, \code{alpha} or \code{linewidth} to a link field, \code{from}, \code{to}, \code{depth} or
+\code{skipped}, to draw the links your own way.
 }

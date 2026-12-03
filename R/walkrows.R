@@ -9,13 +9,13 @@
 #' and no line beside its bar.
 #' @inheritParams bandage_layout
 #' @param haplotypes the walks to draw under the reference, by sample or
-#'   `sample#haplotype`, every one when `NULL`. On a walk file, also the walks
-#'   to cut
-#' @param referencePath the reference walk, when it is not the one rank-0
-#'   segments name or the first
-#' @param order `"length"` puts the longest first; `"shared"` puts each row
-#'   under the one it shares the most graph nodes with, a layout aid that says
-#'   nothing about relatedness
+#'   `sample#haplotype`, every one when `NULL`: the spec's `rows.kept`. On a
+#'   walk file, also the walks to cut, its `data.haplotypes`
+#' @param reference the reference walk, when it is not the one rank-0
+#'   segments name or the first: the spec's `data.reference`
+#' @param sort `"length"` puts the longest first; `"shared"`, the spec's
+#'   `rows.sort`, puts each row under the one it shares the most graph nodes
+#'   with, a layout aid that says nothing about relatedness
 #' @param join bp of unshared sequence a ribbon runs across; `NULL` for 1/2000
 #'   of the longest bar
 #' @return a `bandage_walk_rows`: `rows`, a row per walk with its `label`,
@@ -51,20 +51,25 @@
 #'   another row can split one.
 #' @export
 bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
-                              context = NULL, referencePath = NULL,
-                              order = c("length", "shared"), join = NULL) {
-  order <- match.arg(order)
+                              context = NULL, reference = NULL,
+                              sort = c("length", "shared"), join = NULL) {
+  sort <- match.arg(sort)
   src <- graph_source(gfa, region, haplotypes, context)
-  spec <- c(
-    list(order = order),
-    if (!is.null(src$region)) list(region = src$region),
-    if (length(haplotypes)) list(haplotypes = as.list(haplotypes)),
-    if (!is.null(referencePath)) list(referencePath = referencePath),
-    if (!is.null(join)) list(join = join)
-  )
+  rows <- Filter(Negate(is.null), list(
+    kept = if (length(haplotypes)) as.list(haplotypes),
+    sort = if (sort == "shared") sort
+  ))
+  spec <- Filter(length, list(
+    data = Filter(Negate(is.null), list(
+      region = if (!is.null(region)) core_region(region),
+      reference = reference
+    )),
+    rows = rows
+  ))
+  if (!length(spec)) spec <- stats::setNames(list(), character())
   d <- engine()$call(
-    "(source, name, spec) => bandage.walkRows(source, name, spec).then(JSON.stringify)",
-    src$source, src$name, spec,
+    "(source, name, spec, join) => bandage.walkRows(source, name, spec, join).then(JSON.stringify)",
+    src$source, src$name, spec, join,
     await = TRUE
   )
   d <- jsonlite::fromJSON(d)
@@ -319,8 +324,8 @@ bar_tiles <- function(runs, tile) {
 #'   its difference from the reference. A line longer than the room beside its
 #'   bar is cut by whole parts at the end and closed with an ellipsis
 #' @param ribbons join the graph nodes neighbouring rows share
-#' @param hues `"viridis"`; `"bandage"` for the Bandage view's position
-#'   hues, as [scale_fill_bandage_position()] draws them, to set walk rows under
+#' @param hues `"viridis"`; `"rainbow"` for the Bandage view's position
+#'   hues, as [scale_fill_bandage_rainbow()] draws them, to set walk rows under
 #'   a layout coloured by position; or `"walk"` for each row in the colours
 #'   `layout` lifts its walk in, a flat colour or a progress ramp, to set rows
 #'   under walks lifted together. A ramp takes each bp of the bar the colour the
@@ -335,7 +340,7 @@ bar_tiles <- function(runs, tile) {
 #'   row's colours from there
 #' @exportS3Method ggplot2::autoplot
 autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = TRUE,
-                                       hues = c("viridis", "bandage", "walk"), layout = NULL) {
+                                       hues = c("viridis", "rainbow", "walk"), layout = NULL) {
   hues <- match.arg(hues)
   walk_hued <- hues == "walk"
   rows <- object$rows
@@ -384,8 +389,8 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   title <- paste(reference, "position, Mb")
   position_fill <- if (walk_hued) {
     NULL
-  } else if (hues == "bandage") {
-    scale_fill_bandage_position(title)
+  } else if (hues == "rainbow") {
+    position_scale(scale_fill_bandage_rainbow, title)
   } else {
     position_scale(ggplot2::scale_fill_viridis_c, title)
   }

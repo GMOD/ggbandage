@@ -8,7 +8,7 @@ geom_bandage_arrows(
   mapping = NULL,
   data = NULL,
   background = "white",
-  faded = NULL,
+  lifted = NULL,
   ...
 )
 }
@@ -19,8 +19,8 @@ geom_bandage_arrows(
 
 \item{background}{what faded ink is mixed with, the plot's background}
 
-\item{faded}{\code{TRUE} for only the rows a lift fades, which the Bandage view
-paints as one layer under everything else, \code{FALSE} for only the rest,
+\item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
+paints as one layer under everything else, \code{TRUE} for only the rest,
 \code{NULL} for all}
 
 \item{...}{passed to \code{\link[ggplot2:layer]{ggplot2::layer()}} params}

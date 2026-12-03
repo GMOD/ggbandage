@@ -10,8 +10,8 @@ test_that("a force layout lays every node out, with its node table", {
 
 test_that("a layout that draws no nodes, a misspelt one and an unknown engine are errors", {
   expect_error(bandage_layout(pggb, layout = "tubemap"), 'a figure draws no "tubemap" layout')
-  expect_error(bandage_layout(pggb, layout = "forse"), 'a figure draws no "forse" layout')
-  expect_error(bandage_layout(pggb, engine = "nope"), 'no "nope" layout engine')
+  expect_error(bandage_layout(pggb, layout = "forse"), 'layout.mode takes one of')
+  expect_error(bandage_layout(pggb, layout = list(engine = "nope")), "layout.engine")
 })
 
 test_that("the node table places backbone nodes on the reference", {
@@ -51,7 +51,7 @@ test_that("a mapped aesthetic replaces the view's colour", {
   g <- bandage_layout(pggb)
   p <- ggplot2::ggplot(g) + geom_bandage_nodes(ggplot2::aes(colour = length))
   d <- ggplot2::layer_data(p)
-  expect_false(identical(d$colour, nodes_of(g)$ink))
+  expect_false(identical(d$colour, nodes_of(g)$color))
 })
 
 test_that("faded ink is mixed with the background, not stacked", {
@@ -73,8 +73,8 @@ test_that("a stress layout is sized for the width and height it is fit to, a com
     g$nodes[c("node", "x", "y")]
   }
   expect_identical(at(900, 800), at(1200, 100))
-  expect_false(identical(at(900, 800, engine = "stress"), at(1200, 800, engine = "stress")))
-  expect_false(identical(at(1200, 100, engine = "stress"), at(1200, 800, engine = "stress")))
-  expect_false(identical(at(900, 800, bubbleSpread = "compress"), at(1200, 800, bubbleSpread = "compress")))
-  expect_identical(at(1200, 100, bubbleSpread = "compress"), at(1200, 800, bubbleSpread = "compress"))
+  expect_false(identical(at(900, 800, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
+  expect_false(identical(at(1200, 100, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
+  expect_false(identical(at(900, 800, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress"))))
+  expect_identical(at(1200, 100, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress")))
 })

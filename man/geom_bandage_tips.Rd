@@ -8,7 +8,7 @@ geom_bandage_tips(
   mapping = NULL,
   data = NULL,
   background = "white",
-  faded = NULL,
+  lifted = NULL,
   ...
 )
 }
@@ -19,8 +19,8 @@ geom_bandage_tips(
 
 \item{background}{what faded ink is mixed with, the plot's background}
 
-\item{faded}{\code{TRUE} for only the rows a lift fades, which the Bandage view
-paints as one layer under everything else, \code{FALSE} for only the rest,
+\item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
+paints as one layer under everything else, \code{TRUE} for only the rest,
 \code{NULL} for all}
 
 \item{...}{passed to \code{\link[ggplot2:layer]{ggplot2::layer()}} params}
@@ -30,6 +30,6 @@ A small open arrow tip in the line's colour, its apex on the line's tip,
 drawn where the loaded data shows the line's sequence goes on: a haplotype
 that leaves or rejoins the reference outside the region, or the reference
 itself. A faded tip is stroked opaque in its colour mixed with the
-background, as the faded nodes are. \code{line_ends = "stop"} in
+background, as the faded nodes are. \code{ends = list(show = FALSE)} in
 \code{\link[=bandage_layout]{bandage_layout()}} leaves the layout's \code{tips} table empty.
 }

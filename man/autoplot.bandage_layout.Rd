@@ -4,27 +4,32 @@
 \alias{autoplot.bandage_layout}
 \title{The graph as the Bandage view draws it}
 \usage{
-\method{autoplot}{bandage_layout}(object, ..., ncol = NULL)
+\method{autoplot}{bandage_layout}(object, ...)
 }
 \arguments{
 \item{object}{a \code{bandage_layout}}
 
 \item{...}{unused}
-
-\item{ncol}{panels across, for a faceted layout}
 }
 \description{
-The layout's pane as the panel, so a plot whose panel is drawn at the
-layout's \code{width} by \code{height} draws the graph, its text and the room
-bandage-core left for the text at one scale, as a browser's canvas does.
-Edges, nodes and arrowheads at the view's colours on white, the background
-the geoms mix faded ink with, the node lengths the view writes, a panel per
-walk when faceted, the genes pinned on the backbone, the view's key at the
-top, and a reference bp axis under the layouts whose x is reference bp.
-Plain links lie under the nodes, and over them links that skip reference
-sequence or turn strand against it, and plain links the nodes would hide,
-their ends laid apart along them, so none is hidden under the nodes it
-meets. Under a lift, what it fades is drawn first, as one layer under the
-rest. Every piece is an ordinary ggplot2 layer, scale or theme, so \code{+}
-changes any of it.
+The layout's spec, as core resolved it on the graph, drawn as ggplot2
+layers: each channel of \code{nodes.encoding} and \code{links.encoding} with a field
+becomes an \code{aes()} mapping of that field's column and the
+\verb{scale_*_bandage_*()} scale that paints it, over the domain core measured,
+so \code{+} another scale redraws the graph in it and \code{\link[=bandage_spec]{bandage_spec()}} writes
+the plot back as a spec. Where \code{resolve.scale.color} keeps colours
+independent, a lifted walk's lanes take core's colours through \code{I()}, as do
+placeholders, collapsed sites and runs through folded sites; under a lift
+the lanes carry every colour and the rest fades in grey, so the node colour
+is not mapped. The layout's pane is the panel, so a plot whose panel is
+drawn at the spec's \code{width} by \code{height} draws the graph, its text and the
+room bandage-core left for the text at one scale, as a browser's canvas
+does. Plain links lie under the nodes, and over them links that skip
+reference sequence or turn strand against it, and plain links the nodes
+would hide, their ends laid apart along them, so none is hidden under the
+nodes it meets. Under a lift, what it fades is drawn first, as one layer
+under the rest, mixed with the background after scales. Faceted by the
+spec's \code{facet}, its \code{columns} across. The graph's key, as bandage-core
+writes it, is at the top; an entry a scale stands for leaves it once \code{+}
+replaces that scale, and the new scale's guide names it.
 }

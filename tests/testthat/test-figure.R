@@ -45,7 +45,7 @@ key_words <- function(g) {
 }
 
 test_that("the key is bandage-core's graph key: each lifted walk, what the lift fades, the thickness ends, the skip drawn", {
-  g <- bandage_layout(pggb, walks = lifted, small_sites = "nodes")
+  g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
   k <- drawn_keys(ggplot2::autoplot(g), 8)
   expect_equal(k$labels, key_words(g))
   expect_equal(utils::head(k$labels, 3), c("K12", "IAI39", "other haplotypes"))
@@ -54,13 +54,13 @@ test_that("the key is bandage-core's graph key: each lifted walk, what the lift 
 
 test_that("under compress the key says node lengths are not to scale", {
   note <- "node lengths compressed, not to scale"
-  g <- bandage_layout(pggb, walks = lifted, bubbleSpread = "compress")
+  g <- bandage_layout(pggb, walks = lifted, layout = list(spread = "compress"))
   expect_true(note %in% g$graph_key$text)
   expect_true(note %in% drawn_keys(ggplot2::autoplot(g), 8)$labels)
   plain <- bandage_layout(pggb, walks = lifted)
   expect_false(note %in% plain$graph_key$text)
   expect_false(note %in% drawn_keys(ggplot2::autoplot(plain), 8)$labels)
-  unlifted <- bandage_layout(pggb, bubbleSpread = "compress")
+  unlifted <- bandage_layout(pggb, layout = list(spread = "compress"))
   expect_true(note %in% drawn_keys(ggplot2::autoplot(unlifted), 8)$labels)
 })
 
@@ -71,14 +71,14 @@ test_that("no key line says what the drawing leaves out as too small, bare or fa
   expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(bare), 8)$labels)))
   faceted <- thumbnail(walks = lifted, facet = "walk")
   expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(faceted), 8, "bottom")$labels)))
-  drawn <- thumbnail(walks = lifted, small_sites = "nodes")
+  drawn <- thumbnail(walks = lifted, sites = list(small = list(show = TRUE)))
   expect_equal(drawn$meta$notDrawn, "1 skip under 2 bp not drawn")
   full <- bandage_layout(pggb, walks = lifted)
   expect_equal(full$meta$notDrawn, "1 node and 1 skip under 2 bp not drawn")
   expect_equal(nrow(full$sites), 2)
 })
 
-test_that("small sites are left out by default and listed in the sites table, and small_sites = \"nodes\" draws every node", {
+test_that("small sites are left out by default and listed in the sites table, and sites.small.show draws every node", {
   hidden <- thumbnail(walks = lifted)
   expect_equal(hidden$meta$smallSites$mode, "hidden")
   expect_equal(nrow(hidden$sites), 18)
@@ -87,13 +87,14 @@ test_that("small sites are left out by default and listed in the sites table, an
   expect_true(all(hidden$sites$refName == "K12#1#chr"))
   expect_false("38+" %in% hidden$nodes$node)
   expect_false(any(c(37, 50, 51) %in% hidden$edges$edge))
-  drawn <- thumbnail(walks = lifted, small_sites = "nodes")
+  drawn <- thumbnail(walks = lifted, sites = list(small = list(show = TRUE)))
   expect_null(drawn$meta$smallSites)
   expect_equal(nrow(drawn$sites), 0)
   expect_named(drawn$sites, names(hidden$sites))
   expect_true("38+" %in% drawn$nodes$node)
   expect_true(all(c(37, 50, 51) %in% drawn$edges$edge))
-  expect_error(bandage_layout(pggb, small_sites = "ticks"), "should be one of")
+  expect_error(bandage_layout(pggb, sites = list(small = list(show = "ticks"))), "sites.small.show")
+  expect_error(bandage_layout(pggb, small_sites = "nodes"), "small_sites")
 })
 
 test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or exon outline, and no exon on a node only the lanes cross", {
@@ -108,21 +109,20 @@ test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or
   # figure data gives the walk's own link there
   plain_links <- function(g) g$edges$edge[is.na(g$edges$walk)]
   for (walks in list(NULL, lifted)) {
-    g <- thumbnail(walks = walks, genes = bed, nodeLengths = TRUE)
+    g <- thumbnail(walks = walks, genes = bed, labels = list(lengths = list(show = TRUE)))
     expect_length(folded(g), 18)
     expect_true("38+" %in% folded(g))
     expect_false(any(folded(g) %in% c(g$nodes$node, g$arrows$node, g$labels$item, outlined(g))))
     expect_false(any(skips(g) %in% c(plain_links(g), g$arrows$edge)))
     p <- ggplot2::autoplot(g)
-    # after the faded layer's three path layers and the plain links under the nodes
-    exon_layer <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandagePath"), TRUE))[5]
+    exon_layer <- which(vapply(p$layers, function(l) class(l$geom)[1] == "GeomBandagePath", TRUE))
     expect_equal(nrow(ggplot2::layer_data(p, exon_layer)), nrow(exons_of(g, 3)))
   }
   expect_true(all(c("29+", "30+") %in% lanes_only(g)))
   expect_false(any(lanes_only(g) %in% g$nodes$node))
   expect_false(any(lanes_only(g) %in% outlined(g)))
   expect_true("28+" %in% outlined(g))
-  drawn <- thumbnail(walks = lifted, genes = bed, small_sites = "nodes")
+  drawn <- thumbnail(walks = lifted, genes = bed, sites = list(small = list(show = TRUE)))
   expect_true(all(c("29+", "30+") %in% outlined(drawn)))
 })
 
@@ -135,10 +135,10 @@ test_that("printed, a layout counts the nodes and links it draws and says what i
     utils::capture.output(print(hidden)),
     c(
       sprintf("<bandage_layout> 36 nodes and 35 links drawn, 1 panel(s), %s", hidden$meta$generator),
-      '18 nodes and 1 skip under 14 bp not drawn; small_sites = "nodes" draws the nodes'
+      '18 nodes and 1 skip under 14 bp not drawn; sites = list(small = list(show = TRUE)) draws the nodes'
     )
   )
-  drawn <- thumbnail(small_sites = "nodes")
+  drawn <- thumbnail(sites = list(small = list(show = TRUE)))
   expect_equal(
     utils::capture.output(print(drawn)),
     c(
@@ -206,15 +206,15 @@ repeat_gfa <- paste(
 test_that("a walk passing a node twice draws two threads there, and the key says so", {
   gfa <- tempfile(fileext = ".gfa")
   writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = c("ref#0#chr", "dup#1#chr"), engine = "stress")
+  g <- bandage_layout(gfa, walks = c("ref#0#chr", "dup#1#chr"), layout = list(engine = "stress"))
   p <- ggplot2::autoplot(g)
   v1 <- g$nodes[g$nodes$name == "v1" & !is.na(g$nodes$walk), ]
-  threads <- tapply(v1$stroke, v1$walk, function(x) length(unique(x)))
+  threads <- tapply(v1$stroke, v1$lane, function(x) length(unique(x)))
   expect_equal(as.vector(threads), c(1, 2))
   expect_true("a thread per pass through a node" %in% drawn_keys(p, 8)$labels)
 })
 
-by_pass <- function(...) list("ref#0#chr", list(walk = "dup#1#chr", color = list(field = "pass"), ...))
+by_pass <- function(...) list("ref#0#chr", list(name = "dup#1#chr", encoding = list(color = list(field = "pass")), ...))
 
 # The fills a walk-hued row draws between two offsets along its bar
 row_fill <- function(rows, layout, label) {
@@ -230,7 +230,7 @@ test_that("a walk lifted by pass has each pass named on the graph in its colour,
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), engine = "stress")
+  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
   expect_equal(g$passes$text, c("pass 1 \u00b7 6 bp", "pass 2 \u00b7 6 bp"))
   expect_equal(c(g$passes$start, g$passes$end), c(0, 6, 6, 12))
   named <- g$labels[g$labels$kind == "pass", ]
@@ -266,7 +266,7 @@ test_that("a head the layout marks halo stands on a white halo drawn under every
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), engine = "stress")
+  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
   expect_equal(nrow(g$arrows), 23)
   expect_equal(sum(g$arrows$halo), 21)
   grDevices::pdf(NULL)
@@ -295,23 +295,29 @@ test_that("a walk's passes take the names given them, one name or many, and a gr
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
-  named <- bandage_layout(gfa, walks = by_pass(passNames = c("first", "second")), engine = "stress")
+  named <- bandage_layout(
+    gfa,
+    walks = by_pass(passes = data.frame(start = c(0, 6), end = c(6, 12), name = c("first", "second"))),
+    layout = list(engine = "stress")
+  )
   expect_equal(named$labels$text[named$labels$kind == "pass"], c("first", "second"))
   expect_equal(named$passes$text, c("first \u00b7 6 bp", "second \u00b7 6 bp"))
   stated <- function(spans, names) {
-    bandage_layout(pggb, walks = list(list(walk = "K12", color = list(field = "pass"), passes = spans, passNames = names)))$passes
+    passes <- data.frame(spans, name = names)
+    bandage_layout(pggb, walks = list(list(name = "K12", encoding = list(color = list(field = "pass")), passes = passes)))$passes
   }
   named_as <- function(passes) sub(" \u00b7 .*", "", passes$text)
   expect_equal(named_as(stated(data.frame(start = c(0, 200), end = c(200, 400)), c("a", "b"))), c("a", "b"))
   expect_equal(named_as(stated(data.frame(start = 0, end = 200), "only")), "only")
   expect_equal(nrow(bandage_layout(pggb, walks = "K12")$passes), 0)
+  expect_error(bandage_layout(pggb, walks = list(list(walk = "K12"))), "use walks")
 })
 
 test_that("the pass bar runs the bp core's bar does, for a walk whose record states no start too, along the walk", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(sub("\tdup\t1\tchr\t0\t15\t", "\tdup\t1\tchr\t*\t*\t", repeat_gfa, fixed = TRUE), gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), engine = "stress")
+  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
   expect_true(is.na(g$keys$start[g$keys$walk == "dup"]))
   expect_equal(g$pass_bars$bp, 15)
   expect_true(g$pass_bars$ownLengths)
@@ -324,7 +330,7 @@ test_that("the pass bar draws the walk in its own colour, each pass's stretches 
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), engine = "stress")
+  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
   built <- ggplot2::ggplot_build(bandage_pass_bar(g))
   ground <- built$data[[1]]
   expect_equal(c(ground$xmin, ground$xmax), c(0, 15))
@@ -339,7 +345,7 @@ test_that("the pass bar draws the walk in its own colour, each pass's stretches 
   expect_equal(nrow(built$data[[3]]), 0)
   expect_equal(built$data[[5]]$label, g$passes$text)
   expect_equal(built$data[[5]]$x, c(3, 9))
-  narrow <- ggplot2::ggplot_build(bandage_pass_bar(bandage_layout(gfa, walks = by_pass(), engine = "stress", width = 150)))
+  narrow <- ggplot2::ggplot_build(bandage_pass_bar(bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"), width = 150)))
   expect_equal(narrow$data[[5]]$label, g$passes$text[1])
   expect_equal(built$plot$scales$get_scales("x")$name, "bp along dup")
   expect_error(bandage_pass_bar(bandage_layout(pggb, walks = "K12")), "lifts no walk")
@@ -369,7 +375,7 @@ test_that("a walk-hued row of a walk lifted by pass takes each pass's colour whe
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), engine = "stress")
+  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
   fill <- row_fill(bandage_walk_rows(gfa), g, "dup#1")
   expect_equal(fill(0, 6), toupper(g$passes$color[1]))
   expect_equal(fill(6, 12), toupper(g$passes$color[2]))
@@ -386,7 +392,7 @@ test_that("a row of a contig stored back to front finds its walk's passes by con
     "L\tr\t+\tu\t+\t0M", "L\tu\t+\ts5\t+\t0M",
     "P\tref#0#chr1\ts1+,s2+,r+,u+,s5+\t*", "P\thap#1#ctg\ts5-,u-,r-,r-,s2-,s1-\t*"
   ), gfa)
-  g <- bandage_layout(gfa, walks = list(list(walk = "hap#1", color = list(field = "pass"))))
+  g <- bandage_layout(gfa, walks = list(list(name = "hap#1", encoding = list(color = list(field = "pass")))))
   rows <- bandage_walk_rows(gfa, region = "chr1:1200-4500")
   # the bar reads hap's contig as stored, from contig 1000 up, so the
   # repeat's passes, contig 4000-4200 and 4200-4400, lie 3000-3400 along it
@@ -432,7 +438,7 @@ placed_keys <- function(plot, width, height) {
 test_that("the key sits at the plot's top left and wraps inside it at any size", {
   gfa <- tempfile(fileext = ".gfa")
   writeLines(paste(repeat_gfa, "W\tthird\t1\tchr\t0\t9\t>v1>v2>v3", sep = "\n"), gfa)
-  three <- bandage_layout(gfa, walks = c("ref#0#chr", "dup#1#chr", "third#1#chr"), engine = "stress")
+  three <- bandage_layout(gfa, walks = c("ref#0#chr", "dup#1#chr", "third#1#chr"), layout = list(engine = "stress"))
   one <- bandage_layout(pggb, walks = lifted[1])
   for (g in list(one, three)) {
     want <- key_words(g)
@@ -471,19 +477,22 @@ test_that("a walk row lifted in one flat colour gets a swatch of it", {
   expect_equal(nrow(row_swatches(rows$rows, NULL)), 0)
 })
 
+# The edges autoplot() paints over the nodes, or under them, which its layers
+# over or under them draw between them
+painted_edges <- function(g, over) {
+  picked <- geom_bandage_edges(data = g, over_nodes = over)$data
+  p <- ggplot2::autoplot(g)
+  at <- which(vapply(p$layers, function(l) identical(l$bandage_rows$over_nodes, over), TRUE))
+  expect_equal(sum(vapply(at, function(i) nrow(ggplot2::layer_data(p, i)), 1)), nrow(picked))
+  unique(picked$edge)
+}
+
 test_that("a link turning strand against the reference is painted over the nodes with the skips, and the rest under them", {
-  g <- bandage_layout(pggb, small_sites = "nodes")
+  g <- bandage_layout(pggb, sites = list(small = list(show = TRUE)))
   skips <- unique(g$edges$edge[g$edges$deletion])
   plain <- unique(g$edges$edge[!g$edges$deletion])
   expect_gt(length(skips), 0)
-  painted <- function(g, over) {
-    picked <- geom_bandage_edges(data = g, over_nodes = over)$data
-    p <- ggplot2::autoplot(g)
-    paths <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandagePath"), TRUE))
-    drawn <- ggplot2::layer_data(p, if (over) utils::tail(paths, 1) else paths[4])
-    expect_equal(nrow(drawn), nrow(picked))
-    unique(picked$edge)
-  }
+  painted <- function(g, over) painted_edges(g, over)
   expect_setequal(painted(g, TRUE), skips)
   expect_setequal(painted(g, FALSE), plain)
   g$edges$turn <- g$edges$edge == plain[1]
@@ -505,7 +514,7 @@ test_that("figure data's turn puts a link turning strand against the reference o
     "L\tA\t+\tB\t-\t0M", "L\tB\t-\tC\t+\t0M", "L\tA\t+\tC\t-\t0M",
     "W\tref\t0\tchr\t0\t12\t>A<B>C", "W\talt\t1\tchr\t0\t8\t>A<C"
   ), gfa)
-  g <- bandage_layout(gfa, small_sites = "nodes")
+  g <- bandage_layout(gfa, sites = list(small = list(show = TRUE)))
   expect_equal(unique(g$edges$edge[g$edges$turn]), 2)
   expect_equal(unique(g$edges$edge[g$edges$along]), c(0, 1))
   expect_equal(unique(geom_bandage_edges(data = g, over_nodes = TRUE)$data$edge), c(0, 1, 2))
@@ -521,14 +530,7 @@ test_that("a plain link figure data marks along is painted over the nodes, and f
   g <- bandage_layout(rgfa, layout = "auto")
   expect_equal(unique(g$edges$edge[g$edges$along]), 201)
   expect_false(any(with(g$edges[g$edges$edge == 201, ], deletion | turn)))
-  painted <- function(g, over) {
-    picked <- geom_bandage_edges(data = g, over_nodes = over)$data
-    p <- ggplot2::autoplot(g)
-    paths <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandagePath"), TRUE))
-    drawn <- ggplot2::layer_data(p, if (over) utils::tail(paths, 1) else paths[4])
-    expect_equal(nrow(drawn), nrow(picked))
-    unique(picked$edge)
-  }
+  painted <- function(g, over) painted_edges(g, over)
   expect_true(201 %in% painted(g, TRUE))
   expect_false(201 %in% painted(g, FALSE))
   g$edges$along <- NULL
@@ -541,33 +543,43 @@ test_that("a plain link figure data marks along is painted over the nodes, and f
 # the background, drawn before every row the lift keeps
 test_that("what a lift fades is drawn first, one layer under the rest, opaque in its colour mixed with the background", {
   g <- bandage_layout(pggb, walks = lifted)
-  expect_equal(sum(g$nodes$faded), 174)
-  expect_equal(sum(g$edges$faded), 13)
+  expect_equal(sum(!g$nodes$lifted), 174)
+  expect_equal(sum(!g$edges$lifted), 13)
+  expect_equal(unique(g$nodes$fade[!g$nodes$lifted]), 0.3)
   p <- ggplot2::autoplot(g)
+  tagged <- vapply(p$layers, function(l) if (is.null(l$bandage_rows$lifted)) NA else l$bandage_rows$lifted, TRUE)
+  expect_lt(max(which(tagged %in% FALSE)), min(which(tagged %in% TRUE)))
   layer_rows <- function(i) nrow(ggplot2::layer_data(p, i))
-  faded_rows <- c(
-    nrow(geom_bandage_edges(data = g, over_nodes = FALSE, faded = TRUE)$data),
-    nrow(geom_bandage_nodes(data = g, faded = TRUE)$data),
-    nrow(geom_bandage_edges(data = g, over_nodes = TRUE, faded = TRUE)$data)
-  )
-  expect_equal(faded_rows[2], 174)
-  expect_equal(vapply(1:3, layer_rows, 1), faded_rows)
-  expect_equal(layer_rows(6), nrow(geom_bandage_edges(data = g, over_nodes = FALSE, faded = FALSE)$data))
-  expect_equal(layer_rows(7), nrow(geom_bandage_nodes(data = g, faded = FALSE)$data))
-  n <- ggplot2::layer_data(p, 2)
-  expect_equal(unique(n$colour), ink("#a0a0a0", 0.3, "white"))
+  nodes <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandageNodes"), TRUE))
+  faded_nodes <- intersect(nodes, which(tagged %in% FALSE))
+  expect_equal(sum(vapply(faded_nodes, layer_rows, 1)), 174)
+  n <- do.call(rbind, lapply(faded_nodes, function(i) {
+    d <- ggplot2::layer_data(p, i)
+    if (nrow(d)) d[c("colour", "alpha", "fade")]
+  }))
+  expect_equal(unique(drawn_ink(n$colour, n$alpha, n$fade, "white")), ink("#a0a0a0", 0.3, "white"))
   heads <- g
-  heads$arrows$faded[1] <- TRUE
-  heads$arrows$alpha[1] <- 0.3
-  h <- geom_bandage_arrows(data = heads, faded = TRUE)$data
-  expect_equal(c(h$color, h$alpha), c(ink(g$arrows$color[1], 0.3, "white"), 1))
-  g$nodes$faded <- NULL
-  expect_error(geom_bandage_nodes(data = g)$data, "faded")
+  heads$arrows$lifted[1] <- FALSE
+  heads$arrows$fade[1] <- 0.3
+  h <- geom_bandage_arrows(data = heads, lifted = FALSE)$data
+  expect_equal(drawn_ink(h$color, h$alpha, h$fade, "white"), ink(g$arrows$color[1], 0.3 * g$arrows$alpha[1], "white"))
+})
+
+test_that("a colour mapped with aes() fades after the scale maps it, as core fades its own", {
+  g <- bandage_layout(pggb, walks = lifted)
+  p <- ggplot2::ggplot(g) + geom_bandage_nodes(ggplot2::aes(colour = depth), lifted = FALSE) + scale_colour_bandage_depth()
+  d <- ggplot2::layer_data(p)
+  expect_equal(nrow(d), 174)
+  depth <- geom_bandage_nodes(data = g, lifted = FALSE)$data$depth
+  limits <- range(g$nodes$depth[!g$nodes$lifted])
+  scaled <- core_colours(list(scheme = "depth", domainMin = limits[1], domainMax = limits[2]), depth)
+  expect_equal(toupper(d$colour), toupper(scaled))
+  expect_equal(drawn_ink(d$colour, d$alpha, d$fade, "white"), ink(scaled, 0.3, "white"))
 })
 
 test_that("a lane's link draws in its walk's colour, offset like its lane", {
   g <- bandage_layout(pggb, walks = lifted)
-  d <- ggplot2::layer_data(ggplot2::ggplot(g) + geom_bandage_edges(over_nodes = FALSE, faded = FALSE))
+  d <- ggplot2::layer_data(ggplot2::ggplot(g) + geom_bandage_edges(over_nodes = FALSE, lifted = TRUE))
   lane <- toupper(d$colour) %in% toupper(g$keys$color)
   expect_true(any(lane))
   expect_true(all(is.finite(d$slide_x[lane]) & is.finite(d$slide_y[lane])))
@@ -584,7 +596,7 @@ test_that("walk-hued rows take their walk's flat colour, and need a layout", {
 })
 
 test_that("walk-hued rows run a walk's progress ramp from the bar's start to its end", {
-  progress <- lapply(lifted, function(w) list(walk = w, color = list(field = "progress")))
+  progress <- lapply(lifted, function(w) list(name = w, encoding = list(color = list(field = "progress"))))
   g <- bandage_layout(pggb, walks = progress)
   rows <- bandage_walk_rows(pggb)
   key <- row_inks(rows$rows, g)$key
@@ -621,7 +633,7 @@ test_that("bandage-core runs a row's ramp over the stretch of contig its walk is
 test_that("a walk file cut with context starts each row's ramp where the drawing's reaches its flank", {
   region <- "chr:1004650-1004800"
   g <- bandage_layout(walk_file, region = region, context = 100, walks = list(
-    list(walk = "K12", color = list(field = "progress"))
+    list(name = "K12", encoding = list(color = list(field = "progress")))
   ))
   rows <- bandage_walk_rows(walk_file, region, context = 100)
   key <- row_inks(rows$rows, g)$key
@@ -671,8 +683,8 @@ ramp_rows <- function(walk) {
     "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t4\t+\t0M", "L\t1\t+\t4\t+\t0M",
     "P\tref#0#chr\t1+,2+,3+,4+\t*", paste0("P\ta#1#c\t", walk, "\t*")
   ), gfa)
-  progress <- lapply(c("ref#0#chr", "a#1#c"), function(w) list(walk = w, color = list(field = "progress")))
-  g <- bandage_layout(gfa, walks = progress, engine = "stress")
+  progress <- lapply(c("ref#0#chr", "a#1#c"), function(w) list(name = w, encoding = list(color = list(field = "progress"))))
+  g <- bandage_layout(gfa, walks = progress, layout = list(engine = "stress"))
   rows <- bandage_walk_rows(gfa, region = "chr:20-1000")
   unlink(gfa)
   list(rows = rows, plot = ggplot2::autoplot(rows, hues = "walk", layout = g))
@@ -705,7 +717,7 @@ test_that("walk-hued rows outline blocks and leave their fill to the walk", {
     "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t1\t+\t4\t+\t0M", "L\t4\t+\t3\t+\t0M",
     "P\tref#0#chr\t1+,2+,3+\t*", "P\ta#1#c\t1+,4+,3+\t*", "P\tb#1#c\t1+,4+,3+\t*"
   ), gfa)
-  g <- bandage_layout(gfa, walks = c("ref#0#chr", "a#1#c", "b#1#c"), engine = "stress")
+  g <- bandage_layout(gfa, walks = c("ref#0#chr", "a#1#c", "b#1#c"), layout = list(engine = "stress"))
   rows <- bandage_walk_rows(gfa)
   expect_gt(nrow(rows$blocks), 0)
   b <- expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(rows, hues = "walk", layout = g)))
@@ -797,17 +809,18 @@ test_that("walk rows draw a stretch the cut did not load hollow, key it as the g
   expect_equal(as.vector(built$plot$scales$get_scales("colour")$get_breaks()), "nodes not shown")
 })
 
-test_that("a placeholder's length is labelled as the Bandage view labels it, and with nodeLengths every node's but the reference's", {
+test_that("a placeholder's length is labelled as the Bandage view labels it, and with labels.lengths every node's but the reference's", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(unloaded_gfa, gfa)
-  g <- bandage_layout(gfa, layout = "auto", referencePath = "R", nodeLengths = FALSE)
+  g <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = FALSE)))
   expect_equal(g$labels$kind, "placeholder")
   expect_equal(g$labels$text, "75 kb")
-  drawn <- ggplot2::layer_data(ggplot2::autoplot(g), length(ggplot2::autoplot(g)$layers) - 3)
+  p <- ggplot2::autoplot(g)
+  drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "75 kb")
   expect_true("nodes not shown" %in% g$graph_key$text)
-  every <- bandage_layout(gfa, layout = "auto", referencePath = "R", nodeLengths = TRUE)
+  every <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
   expect_equal(every$labels$kind[1], "placeholder")
   expect_setequal(every$labels$text, "75 kb")
 })
@@ -880,7 +893,7 @@ drawn_labels <- function(p, g) {
 
 test_that("laid out at the size its panel is drawn at, each length and gene name is drawn the size bandage-core left room for", {
   g <- bandage_layout(
-    rgfa, genes = test_path("testdata", "ecoli_genes.bed"), nodeLengths = TRUE,
+    rgfa, genes = test_path("testdata", "ecoli_genes.bed"), labels = list(lengths = list(show = TRUE)),
     width = 400, height = 300
   )
   drawn <- drawn_labels(autoplot(g), g)
@@ -897,9 +910,10 @@ test_that("placeholders on one spot take one length, the longest, and the key co
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(one_spot_gfa, gfa)
-  g <- bandage_layout(gfa, layout = "auto", nodeLengths = FALSE)
+  g <- bandage_layout(gfa, layout = "auto", labels = list(lengths = list(show = FALSE)))
   expect_equal(g$labels$text[g$labels$kind == "placeholder"], "700 bp")
-  drawn <- ggplot2::layer_data(ggplot2::autoplot(g), length(ggplot2::autoplot(g)$layers) - 3)
+  p <- ggplot2::autoplot(g)
+  drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "700 bp")
   note <- "2 unlabelled, 500 bp or less each"
   expect_equal(g$graph_key$under[g$graph_key$text == "nodes not shown"], note)
@@ -966,19 +980,28 @@ test_that("a gene dropped from the layout's genes goes unnamed", {
   expect_no_error(ggplot2::ggplot_build(autoplot(g)))
 })
 
-test_that("a gene file naming the backbone otherwise warns, and gene_names binds it", {
+test_that("a gene file naming the backbone otherwise warns, and the genes' refnames bind it", {
   bed <- tempfile(fileext = ".bed")
   on.exit(unlink(bed))
   writeLines("NC_000913.3\t994000\t998000\tgeneA\t0\t+", bed)
   expect_warning(
     g <- bandage_layout(rgfa, genes = bed),
-    'names chr; it has NC_000913.3. Give gene_names .* c\\("chr" = "NC_000913.3"\\)'
+    'names chr; it has NC_000913.3. Give the genes. data refnames .* c\\("chr" = "NC_000913.3"\\)'
   )
   expect_equal(nrow(g$genes), 0)
   g <- expect_no_warning(
-    bandage_layout(rgfa, genes = bed, gene_names = c(chr = "NC_000913.3"))
+    bandage_layout(rgfa, genes = list(data = list(url = bed, refnames = c(chr = "NC_000913.3"))))
   )
   expect_equal(g$genes$gene, "geneA")
+  expect_equal(g$spec$genes$data$refnames, list(chr = "NC_000913.3"))
+})
+
+test_that("the genes' names keep only those genes, and genes.show = FALSE pins none", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  writeLines(c("chr\t1004520\t1004560\tgeneB\t0\t+", "chr\t1004600\t1004650\tgeneC\t0\t+"), bed)
+  expect_equal(bandage_layout(pggb, genes = list(data = list(url = bed, names = "geneC")))$genes$gene, "geneC")
+  expect_equal(nrow(bandage_layout(pggb, genes = list(show = FALSE, data = list(url = bed)))$genes), 0)
 })
 
 test_that("walk rows measure each walk on its own bp", {
@@ -1013,7 +1036,7 @@ test_that("ribbons join neighbouring rows inside both bars", {
   expect_true(all(pmin(l$b0, l$b1) >= 0))
   expect_true(all(pmax(l$b0, l$b1) <= w$rows$bp[l$row + 2] + 1e-6))
   expect_equal(w$rows$bp[-1], sort(w$rows$bp[-1], decreasing = TRUE))
-  shared <- bandage_walk_rows(pggb, order = "shared")
+  shared <- bandage_walk_rows(pggb, sort = "shared")
   expect_setequal(shared$rows$label, w$rows$label)
   expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(shared, ribbons = FALSE)))
 })
@@ -1126,14 +1149,14 @@ test_that("a reference walking a collapsed repeat twice keeps one smooth row", {
   w <- bandage_walk_rows(gfa)
   on <- w$runs[w$runs$row == 0 & w$runs$onReference, ]
   expect_equal(nrow(on), 1)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(w, hues = "bandage")))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(w, hues = "rainbow")))
 })
 
 test_that("rows with nothing off the reference's path and no ribbons draw without a warning", {
   gfa <- collapsed_repeat()
   on.exit(unlink(gfa))
   w <- bandage_walk_rows(gfa)
-  expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(w, ribbons = FALSE, hues = "bandage")))
+  expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(w, ribbons = FALSE, hues = "rainbow")))
 })
 
 test_that("a layout coloured by position keys its ramp by the reference's name and span, and no ramp while walks are lifted", {
@@ -1176,10 +1199,110 @@ test_that("autoplot draws plain links, then nodes, then the links that skip refe
   expect_equal(rle(unlist(lapply(unname(p$layers), drawn)))$values, c("link", "node", "skip", "arrow"))
 })
 
-test_that("Bandage's position hues run red to magenta at the view's saturation", {
-  hues <- bandage_hues()
-  expect_equal(hues[1], "#D92626")
-  expect_equal(grDevices::col2rgb(hues[length(hues)])[, 1], c(red = 217, green = 38, blue = 217))
+test_that("the rainbow scale runs core's reference ramp, red to magenta at the view's saturation", {
+  sc <- scale_colour_bandage_rainbow(limits = c(0, 1))
+  expect_equal(toupper(sc$map(c(0, 1))), c("#D92626", "#D926D9"))
+  expect_setequal(
+    bandage_schemes(),
+    c("rainbow", "wheel", "random", "rank", "depth", "length", "grey", "blue", "red", "purple", "green", "orange")
+  )
+  for (scheme in bandage_schemes()) {
+    expect_true(exists(paste0("scale_colour_bandage_", scheme)), info = scheme)
+    expect_true(exists(paste0("scale_fill_bandage_", scheme)), info = scheme)
+  }
+  expect_error(scale_colour_bandage("viridis"), "no scheme viridis")
+  random <- scale_colour_bandage_random()
+  expect_s3_class(random, "ScaleBandageDiscrete")
+  expect_equal(random$map(c("a", "b", "a"))[1], random$map("a"))
+})
+
+test_that("autoplot maps the spec's node colour and width with aes() and core's scales, drawing what core drew", {
+  g <- bandage_layout(pggb)
+  spec <- g$meta$spec$nodes$encoding
+  expect_equal(spec$color$field, "position")
+  expect_equal(spec$strokeWidth$field, "depth")
+  p <- ggplot2::autoplot(g)
+  nodes <- Filter(function(l) inherits(l$geom, "GeomBandageNodes") && isTRUE(l$bandage_rows$encoded) && isTRUE(l$bandage_rows$lifted), p$layers)[[1]]
+  expect_equal(rlang::as_label(nodes$mapping$colour), "position")
+  expect_equal(rlang::as_label(nodes$mapping$linewidth), "depth")
+  expect_s3_class(p$scales$get_scales("colour"), "ScaleBandageContinuous")
+  expect_equal(p$scales$get_scales("colour")$core$scheme, "rainbow")
+  b <- ggplot2::ggplot_build(p)
+  at <- which(vapply(p$layers, function(l) identical(l, nodes), TRUE))
+  drawn <- b$data[[at]]
+  core <- geom_bandage_nodes(data = g, lifted = TRUE, encoded = TRUE)$data
+  expect_gt(nrow(core), 0)
+  expect_equal(toupper(drawn$colour), toupper(core$color))
+  expect_equal(drawn$linewidth * ggplot2::.pt, core$width)
+  links <- Filter(function(l) inherits(l$geom, "GeomBandageEdges") && isTRUE(l$bandage_rows$encoded), p$layers)
+  expect_gt(length(links), 0)
+  expect_equal(rlang::as_label(links[[1]]$mapping$linewidth), "depth")
+})
+
+test_that("a reference node the position ramp paints in pieces takes each piece's position, as core paints it", {
+  g <- bandage_layout(pggb)
+  n <- g$nodes[g$nodes$mark == "node", ]
+  pieced <- tapply(n$stroke, n$node, function(s) length(unique(s)))
+  long <- names(pieced)[pieced > 1]
+  expect_gt(length(long), 0)
+  one <- n[n$node == long[1], ]
+  expect_gt(length(unique(one$position)), 1)
+  expect_equal(core_colours(g$meta$spec$nodes$encoding$color$scale, one$position), one$color)
+})
+
+test_that("under a lift the lanes keep core's colours through I() and the node colour is not mapped", {
+  g <- bandage_layout(pggb, walks = lifted)
+  p <- ggplot2::autoplot(g)
+  expect_null(p$scales$get_scales("colour"))
+  expect_s3_class(p$scales$get_scales("linewidth"), "ScaleBandageContinuous")
+  expect_true(all(g$nodes$mark[!is.na(g$nodes$walk)] == "lane"))
+})
+
+test_that("a scale + replaces takes its key entry out of the graph's key, and its guide names it", {
+  g <- bandage_layout(pggb)
+  expect_true("ramp" %in% g$graph_key$section)
+  keyed <- function(p) drawn_keys(p, 8)$labels
+  expect_match(keyed(ggplot2::autoplot(g))[1], "^position on ")
+  replaced <- ggplot2::autoplot(g) + ggplot2::scale_colour_viridis_c("where")
+  expect_false(any(grepl("^position on ", keyed(replaced))))
+  expect_true("Thickness" %in% keyed(replaced))
+})
+
+test_that("bandage_spec writes autoplot's plot back as the spec stated, and a plot's changes as the grammar spells them", {
+  g <- bandage_layout(pggb, walks = lifted[1], facet = "walk", ncol = 1, sites = list(small = list(show = TRUE)))
+  spec <- bandage_spec(ggplot2::autoplot(g))
+  expect_equal(spec$walks, list(list(name = lifted[1])))
+  expect_equal(spec$facet, list(field = "walk", columns = 1L))
+  expect_equal(spec$sites, list(small = list(show = TRUE)))
+  expect_equal(spec$data$format$type, "gfa")
+  expect_null(spec$nodes)
+  wide <- bandage_spec(ggplot2::autoplot(g) + ggplot2::facet_wrap(ggplot2::vars(panel), ncol = 2))
+  expect_equal(wide$facet$columns, 2L)
+  plain <- bandage_layout(pggb)
+  mapped <- ggplot2::ggplot(plain) +
+    geom_bandage_nodes(ggplot2::aes(colour = depth, linewidth = frequency)) +
+    scale_colour_bandage_depth(limits = c(0, 5), type = "sqrt") +
+    scale_linewidth_bandage(range = c(1, 9))
+  enc <- bandage_spec(mapped)$nodes$encoding
+  expect_equal(enc$color, list(field = "depth", scale = list(type = "sqrt", scheme = "depth", domainMin = 0L, domainMax = 5L)))
+  expect_equal(enc$strokeWidth, list(field = "frequency", scale = list(type = "linear", range = list(1L, 9L))))
+  viridis <- bandage_spec(ggplot2::autoplot(plain) + ggplot2::scale_colour_viridis_c())$nodes$encoding$color
+  expect_equal(viridis$field, "position")
+  expect_length(viridis$scale$range, 9)
+  json <- jsonlite::toJSON(bandage_spec(mapped), auto_unbox = TRUE)
+  expect_match(json, '"range":\\[1,9\\]')
+  expect_error(
+    bandage_spec(ggplot2::ggplot(plain) + geom_bandage_nodes(ggplot2::aes(colour = depth > 2))),
+    "an expression"
+  )
+  expect_error(bandage_spec(ggplot2::ggplot(plain) + geom_bandage_nodes(ggplot2::aes(colour = name))), "nodes.encoding.color.field")
+  expect_error(bandage_spec(ggplot2::ggplot(mtcars)), "bandage_layout")
+})
+
+test_that("a retired flat field is refused with the grammar's spelling named", {
+  expect_error(bandage_layout(pggb, nodeWidth = "uniform"), "nodeWidth is retired: use nodes.encoding.strokeWidth")
+  expect_error(bandage_layout(pggb, colorScheme = "depth"), "colorScheme")
+  expect_error(bandage_layout(pggb, layout = list(mode = "force", bubbleSpread = "open")), "layout.bubbleSpread")
 })
 
 test_that("a block letter marks the same off-reference nodes in every row, whatever the order", {
@@ -1191,7 +1314,7 @@ test_that("a block letter marks the same off-reference nodes in every row, whate
     k <- paste(x$rows$label[x$blocks$row + 1], x$blocks$start, x$blocks$letter)
     sort(k)
   }
-  expect_equal(key(bandage_walk_rows(pggb, order = "shared")), key(w))
+  expect_equal(key(bandage_walk_rows(pggb, sort = "shared")), key(w))
 })
 
 test_that("a bar on the reference's path is coloured by the reference position it covers", {
@@ -1329,7 +1452,7 @@ test_that("a walk the file abridged cuts in full, as from a file that did not", 
 
 test_that("a region is a 1-based locus on a GFA and a walk file alike", {
   expect_equal(
-    graph_source(pggb, "K12#1#chr:1004501-1004961", NULL, 0)$region,
+    bandage_layout(pggb, region = "K12#1#chr:1004501-1004961")$spec$data$region,
     "K12#1#chr:1004500-1004961"
   )
   expect_equal(
@@ -1338,6 +1461,8 @@ test_that("a region is a 1-based locus on a GFA and a walk file alike", {
   )
   g <- bandage_layout(walk_file, region = "chr:1004600-1004600", context = 50)
   expect_s3_class(g, "bandage_layout")
+  expect_equal(g$spec$data[c("format", "region", "context")], list(format = list(type = "walks"), region = "chr:1004599-1004600", context = 50))
+  expect_equal(g$meta$spec$data$region, "K12#1#chr:1004599-1004600")
 })
 
 records <- test_path("testdata", "records.GRCh38.walks.gz")
@@ -1379,7 +1504,7 @@ test_that("a walk file cut lists the links its haplotypes walk unless asked for 
   expect_identical(engine()$call("bandage.cutWalks", unset, await = TRUE), cut())
 })
 
-test_that("links = \"between\" adds the links another haplotype takes between the cut's nodes", {
+test_that("data.links \"between\" adds the links another haplotype takes between the cut's nodes", {
   cut <- function(links) bandage_gfa(records, "chr1:1-10000", haplotypes = "HG002#1", context = 0, links = links)
   expect_equal(graph_source(records, "chr1:1-10000", "HG002#1", 0, "between")$source$walks$links, "between")
   walked <- link_lines(cut("walked"))
@@ -1390,7 +1515,7 @@ test_that("links = \"between\" adds the links another haplotype takes between th
   drawn <- function(links) {
     bandage_layout(
       records, region = "chr1:1-10000", haplotypes = "HG002#1", context = 0,
-      small_sites = "nodes", links = links
+      sites = list(small = list(show = TRUE)), data = list(links = links)
     )
   }
   expect_setequal(drawn("between")$nodes$name, drawn("walked")$nodes$name)
@@ -1399,8 +1524,8 @@ test_that("links = \"between\" adds the links another haplotype takes between th
 
 test_that("links takes gfa-tabix's two words and no other, and walk rows and steps take none", {
   expect_error(bandage_gfa(records, "chr1:1-10000", links = "all"), "should be one of")
-  expect_error(bandage_layout(records, region = "chr1:1-10000", links = "none"), "should be one of")
-  expect_error(bandage_layout(pggb, links = "none"), "should be one of")
+  expect_error(bandage_layout(records, region = "chr1:1-10000", data = list(links = "none")), "data.links")
+  expect_error(bandage_layout(pggb, links = "walked"), "links")
   expect_false("links" %in% names(formals(bandage_walk_rows)))
   expect_false("links" %in% names(formals(bandage_walk_steps)))
 })
@@ -1497,7 +1622,7 @@ test_that("a gap in a GFA's walk is not drawn, whatever its W lines' tags", {
   plain <- bandage_walk_rows(gfa(
     "W\tHG002\t1\tchr1\t0\t2000\t>1>2",
     "W\tHG002\t1\tchr1\t3000\t5000\t>4>5"
-  ), referencePath = "GRCh38#0#chr1")
+  ), reference = "GRCh38#0#chr1")
   expect_equal(
     as.character(plain$runs$kind[plain$runs$gap]),
     "not drawn"
@@ -1506,7 +1631,7 @@ test_that("a gap in a GFA's walk is not drawn, whatever its W lines' tags", {
   tagged <- bandage_walk_rows(gfa(
     "W\tHG002\t1\tchr1\t0\t2000\t>1>2\tws:Z:end\twe:Z:break,bp=1000",
     "W\tHG002\t1\tchr1\t3000\t5000\t>4>5\tws:Z:break,bp=1000\twe:Z:end"
-  ), referencePath = "GRCh38#0#chr1")
+  ), reference = "GRCh38#0#chr1")
   expect_equal(tagged$runs, plain$runs)
 })
 
@@ -1515,7 +1640,7 @@ test_that("a walk the graph lacks warns, naming the ones it has", {
 })
 
 test_that("the stress engine lays the graph out", {
-  g <- bandage_layout(pggb, engine = "stress")
+  g <- bandage_layout(pggb, layout = list(engine = "stress"))
   expect_setequal(unique(g$nodes$node), unique(bandage_layout(pggb)$nodes$node))
 })
 
@@ -1584,14 +1709,14 @@ test_that("a tip is drawn in its line's colour, a faded one opaque in that colou
   g <- bandage_layout(pggb, walks = lifted)
   g$tips <- data.frame(
     panel = g$nodes$panel[1], node = "1", x = 0, y = 0, angle = 0, back = 4,
-    side = 3, width = 1, color = "#336699", alpha = 0.3, faded = TRUE
+    side = 3, width = 1, color = "#336699", alpha = 1, lifted = FALSE, fade = 0.3
   )
-  t <- geom_bandage_tips(data = g, faded = TRUE)$data
-  expect_equal(c(t$color, t$alpha), c(ink("#336699", 0.3, "white"), 1))
-  expect_equal(nrow(geom_bandage_tips(data = g, faded = FALSE)$data), 0)
+  t <- geom_bandage_tips(data = g, lifted = FALSE)$data
+  expect_equal(drawn_ink(t$color, t$alpha, t$fade, "white"), ink("#336699", 0.3, "white"))
+  expect_equal(nrow(geom_bandage_tips(data = g, lifted = TRUE)$data), 0)
 })
 
-test_that("line_ends = \"stop\" leaves the tips table empty, and takes no other word", {
-  expect_equal(nrow(bandage_layout(pggb, line_ends = "stop")$tips), 0)
-  expect_error(bandage_layout(pggb, line_ends = "chevron"), "should be one of")
+test_that("ends.show = FALSE leaves the tips table empty, and the retired line_ends is refused", {
+  expect_equal(nrow(bandage_layout(pggb, ends = list(show = FALSE))$tips), 0)
+  expect_error(bandage_layout(pggb, line_ends = "stop"), "line_ends")
 })

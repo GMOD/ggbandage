@@ -8,7 +8,8 @@ geom_bandage_nodes(
   mapping = NULL,
   data = NULL,
   background = "white",
-  faded = NULL,
+  lifted = NULL,
+  encoded = NULL,
   ...
 )
 }
@@ -19,18 +20,29 @@ geom_bandage_nodes(
 
 \item{background}{what faded ink is mixed with, the plot's background}
 
-\item{faded}{\code{TRUE} for only the rows a lift fades, which the Bandage view
-paints as one layer under everything else, \code{FALSE} for only the rest,
+\item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
+paints as one layer under everything else, \code{TRUE} for only the rest,
 \code{NULL} for all}
+
+\item{encoded}{\code{TRUE} for only the strokes the spec's node encoding paints,
+\code{FALSE} for only those drawn in core's own inks: a lifted walk's lanes, a
+placeholder for sequence not loaded, a collapsed site's band, a path's
+stripe and a run through folded sites, \code{NULL} for all. The \code{mark} column
+names which each row is}
 
 \item{...}{passed to \code{\link[ggplot2:layer]{ggplot2::layer()}} params}
 }
 \description{
-By default each node takes the colour, opacity and width the Bandage view
-gives it. Map \code{colour}, \code{alpha} or \code{linewidth} to a column of the node table
-(\code{depth}, \code{frequency}, \code{length}, \code{backbone}, \code{node}, \code{position}) to draw it
-your own way. \code{frequency} is the node's passes per haplotype, \code{NA} with
-neither walks nor \code{frequencies} to give it. \code{position} is the reference bp
-at the node's middle. An allele takes the midpoint of its flanks, and a node
-nothing links to the reference has \code{NA}.
+By default each node takes the colour, opacity and width bandage-core gives
+it, through \code{I()}. Map \code{colour}, \code{alpha} or \code{linewidth} to a field of the
+node table, a column named as the graph spec names it (\code{node}, \code{order},
+\code{depth}, \code{length}, \code{rank}, \code{position}, \code{frequency}), and give a scale, such
+as \code{\link[=scale_colour_bandage_rainbow]{scale_colour_bandage_rainbow()}} or \code{\link[=scale_linewidth_bandage]{scale_linewidth_bandage()}}, to
+draw it your own way; \code{\link[=bandage_spec]{bandage_spec()}} writes the mapping back as the
+spec's \code{nodes.encoding}. \code{frequency} is the node's passes per haplotype,
+\code{NA} with neither walks nor \code{frequencies} to give it. \code{position} is the
+reference bp at the node's middle, or at the middle of the piece of it a
+stroke draws where the position ramp paints it in pieces, and \code{NA} off the
+reference. A row a lift fades is mixed with \code{background} after scales map
+it, so a mapped colour fades too.
 }

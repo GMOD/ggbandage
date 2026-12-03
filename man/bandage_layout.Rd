@@ -9,17 +9,14 @@ bandage_layout(
   layout = "force",
   walks = NULL,
   facet = NULL,
+  ncol = NULL,
   width = 1000,
   height = 800,
   region = NULL,
   genes = NULL,
-  gene_names = NULL,
   haplotypes = NULL,
   context = NULL,
   frequencies = NULL,
-  small_sites = c("hidden", "nodes"),
-  links = c("walked", "between"),
-  line_ends = c("tip", "stop"),
   ...
 )
 }
@@ -28,26 +25,31 @@ bandage_layout(
 index (the \code{.graph.json} manifest, a format 2 \code{.graph.bed.gz} file, a
 format 1 \code{.segs.bed.gz} file, or a local prefix of either); or of a
 gfa-to-tabix \code{--walks} file (\code{.walks.gz}, with its \code{.walks.gz.idx}
-directory beside it). An index or walk file needs \code{region}}
+directory beside it). An index or walk file needs \code{region}. The spec's
+\code{data.url}}
 
-\item{layout}{\code{"force"}, \code{"auto"}, \code{"ordered"} or \code{"samplerows"}}
+\item{layout}{the spec's \code{layout}: a mode, \code{"force"}, \code{"auto"},
+\code{"ordered"} or \code{"samplerows"}, or the whole object, as
+\code{list(mode = "force", engine = "stress", spread = "compress")}}
 
-\item{walks}{walks (P/W lines) to lift out of the drawing, each named in
-full or by a prefix such as \code{"HG00097#1"} or \code{"HG00097"}, which lifts
-every walk it begins. Walks lifted together share one panel, one flat
-colour each, side by side where they share nodes. Once one of them
-passes a node twice, each draws a thread per pass. A walk given as a
-list takes its colour too, as
-\code{list(walk = "HG01106#1", color = list(field = "pass"))}: \code{field} is
-\code{"walk"} for one flat colour, \code{"progress"} to shade it start to end, or
-\code{"pass"} to colour each trip it makes round nodes it steps again, with
-\code{scheme} naming the colour family. Under \code{"pass"}, \code{passNames} names the
-passes in place of \verb{pass 1}, \verb{pass 2}, and \code{passes}, a data frame of
-\code{start} and \code{end} in bp from the walk's first base, states them for a
-graph where the walk steps no node twice. \code{\link[=bandage_pass_bar]{bandage_pass_bar()}} draws the
-passes along the walk}
+\item{walks}{the spec's \code{walks}, the walks (P/W lines) to lift out of the
+drawing: names, each in full or a prefix such as \code{"HG00097#1"} or
+\code{"HG00097"}, which lifts every walk it begins, or a list of the
+grammar's walk entries, as
+\code{list(name = "HG01106#1", encoding = list(color = list(field = "pass")))}.
+Walks lifted together share one panel, one flat colour each, side by side
+where they share nodes; once one of them passes a node twice, each draws
+a thread per pass. A walk's \code{color} field is \code{"walk"} for one flat colour,
+\code{"progress"} to shade it start to end, or \code{"pass"} to colour each trip it
+makes round nodes it steps again, with \code{scale = list(scheme = )} naming
+the colour family. Its \code{passes}, a data frame of \code{start} and \code{end} in bp
+from the walk's first base and optionally \code{name}, states and names them.
+\code{\link[=bandage_pass_bar]{bandage_pass_bar()}} draws the passes along the walk}
 
-\item{facet}{\code{"walk"} for a panel per walk}
+\item{facet}{the spec's \code{facet}: \code{"walk"} for a panel per lifted walk, or
+\code{list(field = "walk", columns = 2)}}
+
+\item{ncol}{panels across, the facet's \code{columns}}
 
 \item{width, height}{the size in px, 1/96 in, of the pane the drawing is fit
 to and its labels placed in, as a browser's canvas. The layout's \code{pane}
@@ -56,80 +58,62 @@ is that pane in the drawing's units, \code{x} and \code{y} limits, which
 the panel is drawn at: a node's length and a gene's name are written in
 10 and 11 px text, which only at that size stand where bandage-core left
 room for them, and \code{width} decides whether strand arrows show. Under
-\code{engine = "stress"} the layout keeps what lies beside the reference clear
-of it at \code{width} by \code{height}, and a compressing \code{bubbleSpread} sizes its
-shortest nodes for \code{width}. The default engine under the default spread
-lays out the same at any size}
+\code{layout = list(engine = "stress")} the layout keeps what lies beside the
+reference clear of it at \code{width} by \code{height}, and a compressing \code{spread}
+sizes its shortest nodes for \code{width}}
 
 \item{region}{a 1-based locus, as a genome browser writes it, such as
 \code{"GRCh38#0#chr6:31,000,001-31,100,000"}, \code{"chr6:31000001..31100000"} or
 one base, \code{"chr6:31,000,001"}. On an index or walk file, the
 part of the graph under it, fetched by range request; on a GFA, the region
-the core crops to}
+the core crops to. The spec's \code{data.region}, which core reads 0-based}
 
-\item{genes}{path or URL of a GFF3 or BED file of genes on the reference,
-plain, gzipped, or bgzipped with a \code{.tbi} or \code{.csi} index beside it, to
-pin on the backbone. \code{\link[=geom_bandage_genes]{geom_bandage_genes()}} draws them}
-
-\item{gene_names}{the name \code{genes} gives each backbone contig it names
-otherwise, such as \code{c(chr6 = "NC_000006.12")}. A name differing only by a
-\code{chr} prefix needs none}
+\item{genes}{the spec's \code{genes}: path or URL of a GFF3 or BED file of genes
+on the reference, plain, gzipped, or bgzipped with a \code{.tbi} or \code{.csi}
+index beside it, to pin on the backbone; or the part whole, as
+\code{list(data = list(url = , refnames = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))},
+whose \code{refnames} give the name the file gives each backbone contig it
+names otherwise (a name differing only by a \code{chr} prefix needs none) and
+whose \code{names} keep only those genes. \code{\link[=geom_bandage_genes]{geom_bandage_genes()}} draws them}
 
 \item{haplotypes}{on a walk file, the \code{sample#haplotype} walks to cut, every
-one when \code{NULL}}
+one when \code{NULL}. The spec's \code{data.haplotypes}}
 
 \item{context}{on a walk file, bp of reference kept past each end of
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's
-\code{WALK_CONTEXT}}
+\code{WALK_CONTEXT}. The spec's \code{data.context}}
 
 \item{frequencies}{each node's passes per haplotype, as a data frame of
 \code{name} and \code{frequency} such as \code{\link[=vcf_frequencies]{vcf_frequencies()}} returns, or a numeric
-vector named by node. They override any \code{AF} tag and what the walks give,
-and \code{nodeWidth = "frequency"} draws them}
+vector named by node. They override any \code{AF} tag and what the walks give.
+The spec's \code{data.frequencies}, which the \code{frequency} field reads}
 
-\item{small_sites}{\code{"hidden"}, the default, leaves out each site too small
-to draw at \code{width} by \code{height}: nodes off the reference, or a link
-skipping reference sequence, whose bp, its own and the reference's
-between where it attaches, come under 3 px at the drawn reference's px
-per bp. Everything at or over the bp the key's last line names is drawn;
-that line
-counts what it leaves out, and the layout's \code{sites} table lists each site:
-where it attaches (\code{refName}, \code{start}, \code{end}, and \code{x}, \code{y} in the
-drawing), its \code{bp}, the \code{nodes} and \code{links} it folds, and how many of the
-shown haplotypes step it, \code{count} of \code{total}. \code{"nodes"} draws every node
-at any size. Either way, in a graph with walks, a skip whose span on
-screen is too short to arch is drawn as its plain link, and the key's
-last line counts it}
-
-\item{links}{on a walk file, the links drawn: \code{"walked"}, the default, for
-those walked by the haplotypes shown, which are the reference and the
-\code{haplotypes} asked for; or \code{"between"} for those taken by any haplotype
-between the nodes shown, which adds, say, a deletion or a turn round a
-repeat that only a haplotype left out of \code{haplotypes} has. The nodes are
-the same either way. A GFA file or an index takes no notice of it}
-
-\item{line_ends}{\code{"tip"}, the default, ends each line whose sequence leads
-on outside the loaded region in a small open arrow tip in its own colour,
-keyed "leads to sequence outside the loaded region". A tip is drawn only
-where the loaded data shows the sequence goes on, a haplotype that leaves
-or rejoins the reference outside the region or the reference itself, and
-the layout's \code{tips} table lists each one. \code{"stop"} draws none}
-
-\item{...}{other figure spec fields, such as \code{referencePath},
-\code{colorScheme}, \code{contigThickness}, \code{quality}, \code{engine}
-(\code{"fmmm"}, the default, or \code{"stress"}), and \code{bubbleSpread} (\code{"auto"}, the
-default, which draws node length proportional to bp; \code{"open"} or \code{"wide"},
-which lift short alleles; or \code{"compress"}, which pulls long and short
-nodes towards the mean), \code{nodeWidth}: \code{"walks"}, the default, as thick
-as the passes the walks make through a node, the most passes
-\code{contigThickness} thick, or by depth in a graph without walks;
-\code{"depth"}, wider the more walks pass a node against the mean;
-\code{"frequency"}, as wide as the share of haplotypes that pass it, full
-width at 1; or \code{"uniform"}, and \code{edgeWidth}: \code{"walks"}, the default, a
-link as thick as its passes on the nodes' scale, or \code{"uniform"}. Thickness
-by walks or depth is not drawn while the cut leaves stretches of a walk
-unloaded, and the key says so}
+\item{...}{other parts of the spec, such as \code{nodes}, \code{links}, \code{deletions},
+\code{sites}, \code{ends}, \code{labels} and \code{legend}, and \code{data}, whose keys join the
+ones the arguments state: \code{data = list(links = "between")} draws, on a
+walk file, the links taken by any haplotype between the nodes shown, not
+only by those shown, and \code{data = list(reference = "R")} names the
+reference walk. \code{sites = list(small = list(show = TRUE))} draws every
+site at any size, and \code{ends = list(show = FALSE)} draws no tip where a
+line leads outside the loaded region}
+}
+\value{
+a \code{bandage_layout}: tables of the drawing, a row per point of each
+stroke, with the grammar's fields as columns (nodes: \code{node}, \code{order},
+\code{depth}, \code{length}, \code{rank}, \code{position}, \code{frequency}, \code{lifted}; links:
+\code{from}, \code{to}, \code{depth}, \code{skipped}, \code{lifted}; lanes: \code{walk}, \code{lane},
+\code{pass}, \code{slot}) beside the resolved \code{color}, \code{alpha} and \code{width}
 }
 \description{
-Lay out a GFA graph with the Bandage engine
+Builds a graph spec in bandage-core's grammar from the arguments, the spec
+BandageJS, JBrowse's graph plugin and \code{bandage-figure} read too, and lays
+the graph out and draws it as tables. The R arguments build the spec's
+\code{data}, \code{layout}, \code{walks}, \code{facet}, \code{genes}, \code{width} and \code{height}; \code{...}
+takes any other part of it, spelled as the grammar spells it, so
+\code{nodes = list(encoding = list(color = list(field = "depth")))} colours the
+nodes by depth. Core refuses a key the grammar does not have, naming the
+new spelling of a retired one. The layout keeps the spec as stated, which
+\code{\link[=bandage_spec]{bandage_spec()}} writes back, and the spec as resolved on the graph, every
+default filled and each domain measured, as \code{meta$spec}, which
+\link[=autoplot.bandage_layout]{autoplot()} maps with \code{aes()} and scales.
 }

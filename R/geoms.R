@@ -37,11 +37,22 @@ with_defaults <- function(mapping, defaults) {
 # bandage-core paints what a lift fades opaque into one layer under the rest
 # and lays that layer down once at its alpha, so where faded strokes overlap
 # they do not darken. Over the background alone that is each faded stroke
-# drawn opaque in its colour mixed with the background, the faded layer first.
+# drawn opaque in its colour mixed with the background, the faded layer first
 ink <- function(color, alpha, background) {
   bg <- as.vector(grDevices::col2rgb(background)) / 255
   mixed <- bg + (grDevices::col2rgb(color) / 255 - bg) * rep(alpha, each = 3)
   grDevices::rgb(t(mixed))
+}
+
+# The ink a geom strokes a row in once scales have mapped its colour: at its
+# alpha, or where a lift fades it, mixed with the background at its alpha
+# times its `fade`, so a colour or alpha mapped with aes() fades as core's own
+drawn_ink <- function(colour, alpha, fade, background) {
+  alpha[is.na(alpha)] <- 1
+  faded <- fade < 1
+  out <- ggplot2::alpha(colour, alpha)
+  out[faded] <- ink(colour[faded], alpha[faded] * fade[faded], background)
+  out
 }
 
 # Faded strokes go under lifted ones, as the canvas paints them. A stroke's
@@ -49,22 +60,29 @@ ink <- function(color, alpha, background) {
 # in the next.
 in_draw_order <- function(d, id) {
   key <- paste(as.integer(d$panel), d[[id]])
-  d$draw <- match(key, unique(key[order(d$alpha, d[[id]])]))
+  d$draw <- match(key, unique(key[order(d$lifted, d[[id]])]))
   d[order(d$draw), ]
 }
 
-nodes_of <- function(model, background = "white") {
-  n <- slid_back(model$nodes, model$meta, "x", "y")
-  n$ink <- ink(n$color, n$alpha, background)
-  in_draw_order(n, "stroke")
+nodes_of <- function(model) {
+  in_draw_order(slid_back(model$nodes, model$meta, "x", "y"), "stroke")
 }
 
-edges_of <- function(model, background = "white") {
+edges_of <- function(model) {
   e <- slid_back(model$edges, model$meta, c("x0", "cx0"), c("y0", "cy0"))
   e <- slid_back(e, model$meta, c("cx1", "x1"), c("cy1", "y1"), end = "1")
   e <- bezier_points(e, model$meta$scaleX)
-  e$ink <- ink(e$color, e$alpha, background)
   in_draw_order(e, "curve")
+}
+
+# The rows a layer draws: those a lift fades (`lifted = FALSE`) or the rest
+# (`TRUE`), and those the spec's encoding paints (`encoded = TRUE`) or those
+# drawn in core's own inks (`FALSE`); NULL keeps all
+rows_in <- function(d, lifted, encoded, encodes) {
+  keep <- rep(TRUE, nrow(d))
+  if (!is.null(lifted)) keep <- keep & d$lifted == lifted
+  if (!is.null(encoded)) keep <- keep & encodes(d) == encoded
+  d[keep, ]
 }
 
 # slid_back takes a lane's px offset off its data coordinates and
@@ -111,10 +129,10 @@ GeomBandagePath <- ggplot2::ggproto("GeomBandagePath", ggplot2::Geom,
   required_aes = c("x", "y"),
   default_aes = ggplot2::aes(
     colour = "grey30", linewidth = 1, alpha = NA, linetype = 1,
-    slide_x = 0, slide_y = 0
+    slide_x = 0, slide_y = 0, fade = 1
   ),
   draw_key = ggplot2::draw_key_path,
-  draw_panel = function(data, panel_params, coord) {
+  draw_panel = function(data, panel_params, coord, background = "white") {
     if (!nrow(data)) {
       return(grid::nullGrob())
     }
@@ -125,7 +143,7 @@ GeomBandagePath <- ggplot2::ggproto("GeomBandagePath", ggplot2::Geom,
       grid::unit(d$y, "native") + px(d$slide_y),
       id = d$group,
       gp = grid::gpar(
-        col = ggplot2::alpha(first$colour, first$alpha),
+        col = drawn_ink(first$colour, first$alpha, first$fade, background),
         lwd = first$linewidth * ggplot2::.pt,
         lty = first$linetype,
         lineend = "round", linejoin = "round"
@@ -134,35 +152,43 @@ GeomBandagePath <- ggplot2::ggproto("GeomBandagePath", ggplot2::Geom,
   }
 )
 
+GeomBandageNodes <- ggplot2::ggproto("GeomBandageNodes", GeomBandagePath)
+GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
+
 #' Graph nodes as thick paths
 #'
-#' By default each node takes the colour, opacity and width the Bandage view
-#' gives it. Map `colour`, `alpha` or `linewidth` to a column of the node table
-#' (`depth`, `frequency`, `length`, `backbone`, `node`, `position`) to draw it
-#' your own way. `frequency` is the node's passes per haplotype, `NA` with
-#' neither walks nor `frequencies` to give it. `position` is the reference bp
-#' at the node's middle. An allele takes the midpoint of its flanks, and a node
-#' nothing links to the reference has `NA`.
+#' By default each node takes the colour, opacity and width bandage-core gives
+#' it, through `I()`. Map `colour`, `alpha` or `linewidth` to a field of the
+#' node table, a column named as the graph spec names it (`node`, `order`,
+#' `depth`, `length`, `rank`, `position`, `frequency`), and give a scale, such
+#' as [scale_colour_bandage_rainbow()] or [scale_linewidth_bandage()], to
+#' draw it your own way; [bandage_spec()] writes the mapping back as the
+#' spec's `nodes.encoding`. `frequency` is the node's passes per haplotype,
+#' `NA` with neither walks nor `frequencies` to give it. `position` is the
+#' reference bp at the node's middle, or at the middle of the piece of it a
+#' stroke draws where the position ramp paints it in pieces, and `NA` off the
+#' reference. A row a lift fades is mixed with `background` after scales map
+#' it, so a mapped colour fades too.
 #' @param mapping aesthetics that override the defaults
 #' @param data a `bandage_layout`, or `NULL` for the plot's
 #' @param background what faded ink is mixed with, the plot's background
-#' @param faded `TRUE` for only the rows a lift fades, which the Bandage view
-#'   paints as one layer under everything else, `FALSE` for only the rest,
+#' @param lifted `FALSE` for only the rows a lift fades, which the Bandage view
+#'   paints as one layer under everything else, `TRUE` for only the rest,
 #'   `NULL` for all
+#' @param encoded `TRUE` for only the strokes the spec's node encoding paints,
+#'   `FALSE` for only those drawn in core's own inks: a lifted walk's lanes, a
+#'   placeholder for sequence not loaded, a collapsed site's band, a path's
+#'   stripe and a run through folded sites, `NULL` for all. The `mark` column
+#'   names which each row is
 #' @param ... passed to [ggplot2::layer()] params
 #' @export
-geom_bandage_nodes <- function(mapping = NULL, data = NULL,
-                               background = "white", faded = NULL, ...) {
-  path_layer(mapping, data, function(m) in_layer(nodes_of(m, background), faded), ...)
-}
-
-# The rows of the faded layer, or of the rest, as figure data's `faded` names
-# them; NULL for every row
-in_layer <- function(d, faded) {
-  if (is.null(d$faded)) {
-    stop("figure data has no `faded` column", call. = FALSE)
-  }
-  if (is.null(faded)) d else d[as.logical(d$faded) == faded, ]
+geom_bandage_nodes <- function(mapping = NULL, data = NULL, background = "white",
+                               lifted = NULL, encoded = NULL, ...) {
+  path_layer(
+    GeomBandageNodes, mapping, data,
+    function(m) rows_in(nodes_of(m), lifted, encoded, function(d) d$mark == "node"),
+    background, list(lifted = lifted, encoded = encoded), ...
+  )
 }
 
 #' Graph edges as their Bezier curves
@@ -173,46 +199,56 @@ in_layer <- function(d, faded) {
 #' apart along the nodes would be hidden under them, so draw these over the
 #' nodes they meet: plain links with `over_nodes = FALSE` before
 #' [geom_bandage_nodes()], and these with `over_nodes = TRUE` after it, as
-#' [autoplot()][autoplot.bandage_layout] and the Bandage view do.
+#' [autoplot()][autoplot.bandage_layout] and the Bandage view do. Map
+#' `colour`, `alpha` or `linewidth` to a link field, `from`, `to`, `depth` or
+#' `skipped`, to draw the links your own way.
 #' @inheritParams geom_bandage_nodes
 #' @param over_nodes `TRUE` for only the links the Bandage view paints over the
 #'   nodes, those whose rows have `deletion`, `turn` or `along`, `FALSE` for
 #'   only the rest, `NULL` for all
+#' @param encoded `TRUE` for only the links the spec's link encoding paints,
+#'   `FALSE` for only those drawn in core's own inks: a lifted walk's lanes,
+#'   the deletions and the links of a run through folded sites, `NULL` for
+#'   all. The `mark` column names which each row is
 #' @export
 geom_bandage_edges <- function(mapping = NULL, data = NULL,
                                background = "white", over_nodes = NULL,
-                               faded = NULL, ...) {
-  path_layer(mapping, data, function(m) {
-    e <- in_layer(edges_of(m, background), faded)
+                               lifted = NULL, encoded = NULL, ...) {
+  path_layer(GeomBandageEdges, mapping, data, function(m) {
+    e <- rows_in(edges_of(m), lifted, encoded, function(d) d$mark == "link")
     if (is.null(over_nodes)) e else e[with(e, deletion | turn | along) == over_nodes, ]
-  }, ...)
+  }, background, list(lifted = lifted, encoded = encoded, over_nodes = over_nodes), ...)
 }
 
 # ggplot2 keys a layer under any legend whose aesthetic it maps, I() or not,
-# so the default inks would stroke solid over every key's own swatch
-path_layer <- function(mapping, data, pick, ...) {
+# so the default inks would stroke solid over every key's own swatch. The
+# layer keeps which rows it draws as `bandage_rows`
+path_layer <- function(geom, mapping, data, pick, background, rows, ...) {
   mapping <- with_defaults(mapping, ggplot2::aes(
     x = x, y = y, group = draw, slide_x = slide_x, slide_y = slide_y,
-    colour = I(ink), linewidth = I(px_linewidth(width))
+    colour = I(color), linewidth = I(px_linewidth(width)), alpha = I(alpha),
+    fade = fade
   ))
   asis <- vapply(mapping, function(q) {
     e <- rlang::quo_get_expr(q)
     is.call(e) && identical(e[[1]], quote(I))
   }, TRUE)
-  ggplot2::layer(
-    geom = GeomBandagePath, stat = "identity", position = "identity",
+  l <- ggplot2::layer(
+    geom = geom, stat = "identity", position = "identity",
     data = table_from(data, pick),
     mapping = mapping,
     inherit.aes = FALSE, show.legend = ifelse(asis, FALSE, NA),
-    params = list(...)
+    params = list(background = background, ...)
   )
+  l$bandage_rows <- rows
+  l
 }
 
 GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
   required_aes = c("x", "y", "angle", "length", "halfwidth"),
-  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE),
+  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE, fade = 1),
   draw_key = ggplot2::draw_key_polygon,
-  draw_panel = function(data, panel_params, coord) {
+  draw_panel = function(data, panel_params, coord, background = "white") {
     if (!nrow(data)) {
       return(grid::nullGrob())
     }
@@ -231,7 +267,7 @@ GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
       if (length(haloed)) {
         list(heads(haloed, grid::gpar(col = "white", fill = NA, lwd = 2 * HEAD_HALO_PX, linejoin = "round")))
       },
-      list(heads(seq_len(nrow(d)), grid::gpar(col = NA, fill = ggplot2::alpha(d$fill, d$alpha))))
+      list(heads(seq_len(nrow(d)), grid::gpar(col = NA, fill = drawn_ink(d$fill, d$alpha, d$fade, background))))
     )))
   }
 )
@@ -241,9 +277,9 @@ HEAD_HALO_PX <- 1.5
 
 GeomBandageTip <- ggplot2::ggproto("GeomBandageTip", ggplot2::Geom,
   required_aes = c("x", "y", "angle", "back", "side", "width"),
-  default_aes = ggplot2::aes(colour = "grey30", alpha = 1),
+  default_aes = ggplot2::aes(colour = "grey30", alpha = 1, fade = 1),
   draw_key = ggplot2::draw_key_path,
-  draw_panel = function(data, panel_params, coord) {
+  draw_panel = function(data, panel_params, coord, background = "white") {
     if (!nrow(data)) {
       return(grid::nullGrob())
     }
@@ -254,7 +290,7 @@ GeomBandageTip <- ggplot2::ggproto("GeomBandageTip", ggplot2::Geom,
       y = grid::unit(rep(d$y, each = 3), "native") + px(as.vector(off$dy)),
       id = rep(seq_len(nrow(d)), each = 3),
       gp = grid::gpar(
-        col = ggplot2::alpha(d$colour, d$alpha), lwd = px_linewidth(d$width) * ggplot2::.pt,
+        col = drawn_ink(d$colour, d$alpha, d$fade, background), lwd = px_linewidth(d$width) * ggplot2::.pt,
         lineend = "round", linejoin = "round"
       )
     )
@@ -277,30 +313,22 @@ tip_outline <- function(d) {
 #' drawn where the loaded data shows the line's sequence goes on: a haplotype
 #' that leaves or rejoins the reference outside the region, or the reference
 #' itself. A faded tip is stroked opaque in its colour mixed with the
-#' background, as the faded nodes are. `line_ends = "stop"` in
+#' background, as the faded nodes are. `ends = list(show = FALSE)` in
 #' [bandage_layout()] leaves the layout's `tips` table empty.
 #' @inheritParams geom_bandage_nodes
 #' @export
 geom_bandage_tips <- function(mapping = NULL, data = NULL,
-                              background = "white", faded = NULL, ...) {
+                              background = "white", lifted = NULL, ...) {
   ggplot2::layer(
     geom = GeomBandageTip, stat = "identity", position = "identity",
-    data = table_from(data, function(m) tips_of(m, background, faded)),
+    data = table_from(data, function(m) rows_in(m$tips, lifted, NULL)),
     mapping = with_defaults(mapping, ggplot2::aes(
       x = x, y = y, angle = angle, back = back, side = side, width = width,
-      colour = I(color), alpha = I(alpha)
+      colour = I(color), alpha = I(alpha), fade = fade
     )),
     inherit.aes = FALSE, show.legend = FALSE,
-    params = list(...)
+    params = list(background = background, ...)
   )
-}
-
-tips_of <- function(model, background, faded) {
-  t <- in_layer(model$tips, faded)
-  laid <- which(as.logical(t$faded))
-  t$color[laid] <- ink(t$color[laid], t$alpha[laid], background)
-  t$alpha[laid] <- 1
-  t
 }
 
 # How far a tip's arms run back along a line `half` px wide each side and out
@@ -492,9 +520,9 @@ CHARCOAL <- "#3c4148"
 # The graph's key as bandage-core's graphKey states it, an entry a row, each
 # thickness group's entries after its name, less the exon outline's where the
 # layout's exons have been dropped
-key_rows <- function(model) {
+key_rows <- function(model, dropped = character()) {
   k <- model$graph_key
-  k <- k[k$section != "exon" | nrow(model$exons) > 0, ]
+  k <- k[(k$section != "exon" | nrow(model$exons) > 0) & !k$section %in% dropped, ]
   if (!nrow(k)) {
     return(empty_key())
   }
@@ -696,11 +724,11 @@ key_guide <- function(model, position = "top", keys = key_rows(model)) {
 # Faceted, each panel's bar goes unlabelled under its title, so a key below
 # the panels names the shading, then the graph's key: what the panels fade
 # and the skips
-facet_key_guide <- function(model) {
+facet_key_guide <- function(model, dropped = character()) {
   shades <- unique(model$keys$stops[grepl(",", model$keys$stops, fixed = TRUE)])
   keys <- rbind(
     if (length(shades) == 1) key_entry(text = "each walk, start to end", swatch = "scale", stops = shades),
-    key_rows(model)
+    key_rows(model, dropped)
   )
   if (nrow(keys)) key_guide(model, "bottom", keys)
 }
@@ -750,23 +778,15 @@ geom_bandage_keys <- function(data = NULL, text = TRUE) {
 #' @inheritParams geom_bandage_nodes
 #' @export
 geom_bandage_arrows <- function(mapping = NULL, data = NULL,
-                                background = "white", faded = NULL, ...) {
+                                background = "white", lifted = NULL, ...) {
   ggplot2::layer(
     geom = GeomBandageArrow, stat = "identity", position = "identity",
-    data = table_from(data, function(m) heads_of(m, background, faded)),
+    data = table_from(data, function(m) rows_in(m$arrows, lifted, NULL)),
     mapping = with_defaults(mapping, ggplot2::aes(
       x = x, y = y, angle = angle, length = length, halfwidth = halfWidth,
-      fill = I(color), alpha = I(alpha), halo = halo
+      fill = I(color), alpha = I(alpha), halo = halo, fade = fade
     )),
     inherit.aes = FALSE, show.legend = FALSE,
-    params = list(...)
+    params = list(background = background, ...)
   )
-}
-
-heads_of <- function(model, background, faded) {
-  a <- in_layer(model$arrows, faded)
-  laid <- which(as.logical(a$faded))
-  a$color[laid] <- ink(a$color[laid], a$alpha[laid], background)
-  a$alpha[laid] <- 1
-  a
 }

@@ -29,11 +29,11 @@ read_text <- function(path) paste(read_lines(path), collapse = "\n")
 # by name, asking for a rebuild
 is_walk_file <- function(x) grepl("\\.walks(\\.bed)?\\.gz$", bare_name(x))
 
-# The graph, its name, and the region a core reads it under. The `source` is
-# GFA text: a GFA as it is, or the part of a segment index under `region`. For
-# a walk file it is the cut to make, which the engine reads as tables, since
-# GFA text has no line for the cut's departures, and anchors the region to
-# the sequence it resolves
+# The graph and its name. The `source` is GFA text: a GFA as it is, read
+# under the spec's region, or the part of a segment index under `region`,
+# which is the region already. For a walk file it is the cut to make, which
+# the engine reads as tables, since GFA text has no line for the cut's
+# departures, and anchors the region to the sequence it resolves
 graph_source <- function(gfa, region, haplotypes, context, links = "walked") {
   if (is_walk_file(gfa) || is_tabix_graph(gfa)) {
     if (is.null(region)) {
@@ -42,14 +42,11 @@ graph_source <- function(gfa, region, haplotypes, context, links = "walked") {
     source <- if (is_walk_file(gfa)) {
       list(walks = walk_request(gfa, region, haplotypes, context, links))
     } else {
-      list(text = cut_tabix(engine(), gfa, region))
+      list(text = cut_tabix(engine(), gfa, region), cut = TRUE)
     }
-    return(list(source = source, name = region, region = NULL))
+    return(list(source = source, name = region))
   }
-  list(
-    source = list(text = read_text(gfa)), name = basename(bare_name(gfa)),
-    region = if (!is.null(region)) core_region(region)
-  )
+  list(source = list(text = read_text(gfa)), name = basename(bare_name(gfa)))
 }
 
 # The core reads a region as 0-based and half-open
@@ -64,6 +61,13 @@ core_region <- function(region) {
 #' `region`, as GFA text. Write it out for another tool, such as ggtubemap's
 #' `read_gfa()`.
 #' @inheritParams bandage_layout
+#' @param links on a walk file, the links drawn: `"walked"`, the default, for
+#'   those walked by the haplotypes shown, which are the reference and the
+#'   `haplotypes` asked for; or `"between"` for those taken by any haplotype
+#'   between the nodes shown, which adds, say, a deletion or a turn round a
+#'   repeat that only a haplotype left out of `haplotypes` has. The nodes are
+#'   the same either way. A GFA file or an index takes no notice of it. The
+#'   spec's `data.links`, which [bandage_layout()] takes in its `data`
 #' @return GFA text, one string
 #' @export
 bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, context = NULL,
@@ -138,27 +142,42 @@ walk_origin <- function(walk) {
 
 #' Lay out a GFA graph with the Bandage engine
 #'
+#' Builds a graph spec in bandage-core's grammar from the arguments, the spec
+#' BandageJS, JBrowse's graph plugin and `bandage-figure` read too, and lays
+#' the graph out and draws it as tables. The R arguments build the spec's
+#' `data`, `layout`, `walks`, `facet`, `genes`, `width` and `height`; `...`
+#' takes any other part of it, spelled as the grammar spells it, so
+#' `nodes = list(encoding = list(color = list(field = "depth")))` colours the
+#' nodes by depth. Core refuses a key the grammar does not have, naming the
+#' new spelling of a retired one. The layout keeps the spec as stated, which
+#' [bandage_spec()] writes back, and the spec as resolved on the graph, every
+#' default filled and each domain measured, as `meta$spec`, which
+#' [autoplot()][autoplot.bandage_layout] maps with `aes()` and scales.
 #' @param gfa path or URL of a GFA file, plain or gzipped; of a gfa-to-tabix
 #'   index (the `.graph.json` manifest, a format 2 `.graph.bed.gz` file, a
 #'   format 1 `.segs.bed.gz` file, or a local prefix of either); or of a
 #'   gfa-to-tabix `--walks` file (`.walks.gz`, with its `.walks.gz.idx`
-#'   directory beside it). An index or walk file needs `region`
-#' @param layout `"force"`, `"auto"`, `"ordered"` or `"samplerows"`
-#' @param walks walks (P/W lines) to lift out of the drawing, each named in
-#'   full or by a prefix such as `"HG00097#1"` or `"HG00097"`, which lifts
-#'   every walk it begins. Walks lifted together share one panel, one flat
-#'   colour each, side by side where they share nodes. Once one of them
-#'   passes a node twice, each draws a thread per pass. A walk given as a
-#'   list takes its colour too, as
-#'   `list(walk = "HG01106#1", color = list(field = "pass"))`: `field` is
-#'   `"walk"` for one flat colour, `"progress"` to shade it start to end, or
-#'   `"pass"` to colour each trip it makes round nodes it steps again, with
-#'   `scheme` naming the colour family. Under `"pass"`, `passNames` names the
-#'   passes in place of `pass 1`, `pass 2`, and `passes`, a data frame of
-#'   `start` and `end` in bp from the walk's first base, states them for a
-#'   graph where the walk steps no node twice. [bandage_pass_bar()] draws the
-#'   passes along the walk
-#' @param facet `"walk"` for a panel per walk
+#'   directory beside it). An index or walk file needs `region`. The spec's
+#'   `data.url`
+#' @param layout the spec's `layout`: a mode, `"force"`, `"auto"`,
+#'   `"ordered"` or `"samplerows"`, or the whole object, as
+#'   `list(mode = "force", engine = "stress", spread = "compress")`
+#' @param walks the spec's `walks`, the walks (P/W lines) to lift out of the
+#'   drawing: names, each in full or a prefix such as `"HG00097#1"` or
+#'   `"HG00097"`, which lifts every walk it begins, or a list of the
+#'   grammar's walk entries, as
+#'   `list(name = "HG01106#1", encoding = list(color = list(field = "pass")))`.
+#'   Walks lifted together share one panel, one flat colour each, side by side
+#'   where they share nodes; once one of them passes a node twice, each draws
+#'   a thread per pass. A walk's `color` field is `"walk"` for one flat colour,
+#'   `"progress"` to shade it start to end, or `"pass"` to colour each trip it
+#'   makes round nodes it steps again, with `scale = list(scheme = )` naming
+#'   the colour family. Its `passes`, a data frame of `start` and `end` in bp
+#'   from the walk's first base and optionally `name`, states and names them.
+#'   [bandage_pass_bar()] draws the passes along the walk
+#' @param facet the spec's `facet`: `"walk"` for a panel per lifted walk, or
+#'   `list(field = "walk", columns = 2)`
+#' @param ncol panels across, the facet's `columns`
 #' @param width,height the size in px, 1/96 in, of the pane the drawing is fit
 #'   to and its labels placed in, as a browser's canvas. The layout's `pane`
 #'   is that pane in the drawing's units, `x` and `y` limits, which
@@ -166,121 +185,137 @@ walk_origin <- function(walk) {
 #'   the panel is drawn at: a node's length and a gene's name are written in
 #'   10 and 11 px text, which only at that size stand where bandage-core left
 #'   room for them, and `width` decides whether strand arrows show. Under
-#'   `engine = "stress"` the layout keeps what lies beside the reference clear
-#'   of it at `width` by `height`, and a compressing `bubbleSpread` sizes its
-#'   shortest nodes for `width`. The default engine under the default spread
-#'   lays out the same at any size
+#'   `layout = list(engine = "stress")` the layout keeps what lies beside the
+#'   reference clear of it at `width` by `height`, and a compressing `spread`
+#'   sizes its shortest nodes for `width`
 #' @param region a 1-based locus, as a genome browser writes it, such as
 #'   `"GRCh38#0#chr6:31,000,001-31,100,000"`, `"chr6:31000001..31100000"` or
 #'   one base, `"chr6:31,000,001"`. On an index or walk file, the
 #'   part of the graph under it, fetched by range request; on a GFA, the region
-#'   the core crops to
-#' @param genes path or URL of a GFF3 or BED file of genes on the reference,
-#'   plain, gzipped, or bgzipped with a `.tbi` or `.csi` index beside it, to
-#'   pin on the backbone. [geom_bandage_genes()] draws them
-#' @param gene_names the name `genes` gives each backbone contig it names
-#'   otherwise, such as `c(chr6 = "NC_000006.12")`. A name differing only by a
-#'   `chr` prefix needs none
+#'   the core crops to. The spec's `data.region`, which core reads 0-based
+#' @param genes the spec's `genes`: path or URL of a GFF3 or BED file of genes
+#'   on the reference, plain, gzipped, or bgzipped with a `.tbi` or `.csi`
+#'   index beside it, to pin on the backbone; or the part whole, as
+#'   `list(data = list(url = , refnames = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))`,
+#'   whose `refnames` give the name the file gives each backbone contig it
+#'   names otherwise (a name differing only by a `chr` prefix needs none) and
+#'   whose `names` keep only those genes. [geom_bandage_genes()] draws them
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
-#'   one when `NULL`
+#'   one when `NULL`. The spec's `data.haplotypes`
 #' @param context on a walk file, bp of reference kept past each end of
 #'   `region`; `NULL` keeps what the browser readers keep, gfa-tabix's
-#'   `WALK_CONTEXT`
-#' @param links on a walk file, the links drawn: `"walked"`, the default, for
-#'   those walked by the haplotypes shown, which are the reference and the
-#'   `haplotypes` asked for; or `"between"` for those taken by any haplotype
-#'   between the nodes shown, which adds, say, a deletion or a turn round a
-#'   repeat that only a haplotype left out of `haplotypes` has. The nodes are
-#'   the same either way. A GFA file or an index takes no notice of it
+#'   `WALK_CONTEXT`. The spec's `data.context`
 #' @param frequencies each node's passes per haplotype, as a data frame of
 #'   `name` and `frequency` such as [vcf_frequencies()] returns, or a numeric
-#'   vector named by node. They override any `AF` tag and what the walks give,
-#'   and `nodeWidth = "frequency"` draws them
-#' @param small_sites `"hidden"`, the default, leaves out each site too small
-#'   to draw at `width` by `height`: nodes off the reference, or a link
-#'   skipping reference sequence, whose bp, its own and the reference's
-#'   between where it attaches, come under 3 px at the drawn reference's px
-#'   per bp. Everything at or over the bp the key's last line names is drawn;
-#'   that line
-#'   counts what it leaves out, and the layout's `sites` table lists each site:
-#'   where it attaches (`refName`, `start`, `end`, and `x`, `y` in the
-#'   drawing), its `bp`, the `nodes` and `links` it folds, and how many of the
-#'   shown haplotypes step it, `count` of `total`. `"nodes"` draws every node
-#'   at any size. Either way, in a graph with walks, a skip whose span on
-#'   screen is too short to arch is drawn as its plain link, and the key's
-#'   last line counts it
-#' @param line_ends `"tip"`, the default, ends each line whose sequence leads
-#'   on outside the loaded region in a small open arrow tip in its own colour,
-#'   keyed "leads to sequence outside the loaded region". A tip is drawn only
-#'   where the loaded data shows the sequence goes on, a haplotype that leaves
-#'   or rejoins the reference outside the region or the reference itself, and
-#'   the layout's `tips` table lists each one. `"stop"` draws none
-#' @param ... other figure spec fields, such as `referencePath`,
-#'   `colorScheme`, `contigThickness`, `quality`, `engine`
-#'   (`"fmmm"`, the default, or `"stress"`), and `bubbleSpread` (`"auto"`, the
-#'   default, which draws node length proportional to bp; `"open"` or `"wide"`,
-#'   which lift short alleles; or `"compress"`, which pulls long and short
-#'   nodes towards the mean), `nodeWidth`: `"walks"`, the default, as thick
-#'   as the passes the walks make through a node, the most passes
-#'   `contigThickness` thick, or by depth in a graph without walks;
-#'   `"depth"`, wider the more walks pass a node against the mean;
-#'   `"frequency"`, as wide as the share of haplotypes that pass it, full
-#'   width at 1; or `"uniform"`, and `edgeWidth`: `"walks"`, the default, a
-#'   link as thick as its passes on the nodes' scale, or `"uniform"`. Thickness
-#'   by walks or depth is not drawn while the cut leaves stretches of a walk
-#'   unloaded, and the key says so
+#'   vector named by node. They override any `AF` tag and what the walks give.
+#'   The spec's `data.frequencies`, which the `frequency` field reads
+#' @param ... other parts of the spec, such as `nodes`, `links`, `deletions`,
+#'   `sites`, `ends`, `labels` and `legend`, and `data`, whose keys join the
+#'   ones the arguments state: `data = list(links = "between")` draws, on a
+#'   walk file, the links taken by any haplotype between the nodes shown, not
+#'   only by those shown, and `data = list(reference = "R")` names the
+#'   reference walk. `sites = list(small = list(show = TRUE))` draws every
+#'   site at any size, and `ends = list(show = FALSE)` draws no tip where a
+#'   line leads outside the loaded region
+#' @return a `bandage_layout`: tables of the drawing, a row per point of each
+#'   stroke, with the grammar's fields as columns (nodes: `node`, `order`,
+#'   `depth`, `length`, `rank`, `position`, `frequency`, `lifted`; links:
+#'   `from`, `to`, `depth`, `skipped`, `lifted`; lanes: `walk`, `lane`,
+#'   `pass`, `slot`) beside the resolved `color`, `alpha` and `width`
 #' @export
 bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
-                           width = 1000, height = 800, region = NULL,
-                           genes = NULL, gene_names = NULL, haplotypes = NULL,
-                           context = NULL, frequencies = NULL,
-                           small_sites = c("hidden", "nodes"),
-                           links = c("walked", "between"),
-                           line_ends = c("tip", "stop"), ...) {
-  small_sites <- match.arg(small_sites)
-  line_ends <- match.arg(line_ends)
-  links <- match.arg(links)
+                           ncol = NULL, width = 1000, height = 800,
+                           region = NULL, genes = NULL, haplotypes = NULL,
+                           context = NULL, frequencies = NULL, ...) {
+  parts <- list(...)
+  links <- if (is.null(parts$data$links)) "walked" else parts$data$links
   src <- graph_source(gfa, region, haplotypes, context, links)
-  spec <- c(
-    list(
-      layout = layout, width = width, height = height, smallSites = small_sites,
-      lineEnds = line_ends
-    ),
-    if (!is.null(src$region)) list(region = src$region),
-    if (length(walks)) list(walks = walk_layers(walks)),
-    if (!is.null(facet)) list(facet = facet),
-    if (!is.null(frequencies)) list(frequencies = frequency_map(frequencies)),
-    list(...)
+  spec <- graph_spec(
+    gfa, layout, walks, facet, ncol, width, height, region, genes,
+    haplotypes, context, frequencies, parts
   )
   json <- engine()$call(
     "(source, name, spec, genes) => bandage.figure(source, name, spec, genes).then(JSON.stringify)",
-    src$source, src$name, spec, gene_source(genes, gene_names),
+    src$source, src$name, spec, gene_source(spec$genes$data),
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
   warn_unmatched(d)
   if (!is.null(d$unbound)) {
-    warning(unbound_genes(genes, d$unbound), call. = FALSE)
+    warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
   }
-  as_bandage_layout(d)
+  if (length(spec$walks)) {
+    spec$walks <- jsonlite::fromJSON(d$walks, simplifyVector = FALSE)
+  }
+  d$meta$spec <- jsonlite::fromJSON(d$resolved, simplifyVector = FALSE)
+  as_bandage_layout(d, spec)
 }
 
-# Each lifted walk as the engine reads it: a name, or a list whose pass names
-# and stated passes stay arrays however few there are
-walk_layers <- function(walks) {
-  lapply(as.list(walks), function(layer) {
-    if (is.list(layer)) {
-      if (!is.null(layer$passNames)) {
-        layer$passNames <- as.list(layer$passNames)
-      }
-      if (is.data.frame(layer$passes)) {
-        layer$passes <- lapply(
-          seq_len(nrow(layer$passes)),
-          function(i) list(start = layer$passes$start[i], end = layer$passes$end[i])
-        )
-      }
+# The spec the arguments state, in the grammar's spelling, lists where JSON
+# needs arrays
+graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
+                       genes, haplotypes, context, frequencies, parts) {
+  data <- Filter(Negate(is.null), list(
+    url = gfa,
+    format = if (is_walk_file(gfa)) {
+      list(type = "walks")
+    } else if (!is_tabix_graph(gfa)) list(type = "gfa"),
+    region = if (!is.null(region)) core_region(region),
+    haplotypes = if (length(haplotypes)) as.list(haplotypes),
+    context = context,
+    frequencies = if (!is.null(frequencies)) frequency_map(frequencies)
+  ))
+  stated <- Filter(Negate(is.null), list(
+    width = width,
+    height = height,
+    data = utils::modifyList(data, if (is.null(parts$data)) list() else parts$data),
+    layout = if (is.list(layout)) layout else list(mode = layout),
+    walks = if (length(walks)) walk_specs(walks),
+    facet = facet_spec(facet, ncol),
+    genes = genes_spec(genes)
+  ))
+  c(stated, parts[setdiff(names(parts), names(stated))])
+}
+
+facet_spec <- function(facet, ncol) {
+  if (is.null(facet)) {
+    return(NULL)
+  }
+  spec <- if (is.list(facet)) facet else list(field = facet)
+  if (!is.null(ncol)) spec$columns <- ncol
+  spec
+}
+
+genes_spec <- function(genes) {
+  if (is.null(genes)) {
+    return(NULL)
+  }
+  part <- if (is.list(genes)) genes else list(data = list(url = genes))
+  data <- part$data
+  if (!is.null(data$url)) {
+    if (is.null(data$format)) {
+      data$format <- if (grepl("\\.bed(\\.gz)?$", bare_name(data$url), ignore.case = TRUE)) "bed" else "gff3"
     }
-    layer
+    if (is.null(data$index)) data$index <- index_of(data$url)
+    if (!is.null(data$refnames)) data$refnames <- as.list(data$refnames)
+    if (!is.null(data$names)) data$names <- as.list(data$names)
+  }
+  part$data <- data
+  part
+}
+
+# Each lifted walk as the grammar's entry: a name, or a list whose passes
+# stay an array however few there are
+walk_specs <- function(walks) {
+  lapply(as.list(walks), function(walk) {
+    if (!is.list(walk)) {
+      return(list(name = walk))
+    }
+    if (is.data.frame(walk$passes)) {
+      passes <- walk$passes
+      walk$passes <- lapply(seq_len(nrow(passes)), function(i) as.list(passes[i, , drop = FALSE]))
+    }
+    walk
   })
 }
 
@@ -306,23 +341,23 @@ frequency_map <- function(x) {
   as.list(x)
 }
 
-gene_source <- function(genes, gene_names = NULL) {
-  if (is.null(genes)) {
+# What the engine reads the genes from: a bgzipped file by range request
+# through its index, or a file's text
+gene_source <- function(data) {
+  if (is.null(data$url)) {
     return(NULL)
   }
-  format <- if (grepl("\\.bed(\\.gz)?$", bare_name(genes), ignore.case = TRUE)) "bed" else "gff3"
-  names <- if (length(gene_names)) list(refNames = as.list(gene_names))
-  index <- index_of(genes)
-  if (!is.null(index)) {
-    return(c(list(file = genes, index = index, format = format), names))
+  names <- if (length(data$refnames)) list(refNames = data$refnames)
+  if (!is.null(data$index)) {
+    return(c(list(file = data$url, index = data$index, format = data$format), names))
   }
-  c(list(text = read_text(genes), format = format), names)
+  c(list(text = read_text(data$url), format = data$format), names)
 }
 
 unbound_genes <- function(genes, unbound) {
   has <- unbound$names
   sprintf(
-    "no sequence in %s names %s%s. Give gene_names the file's name for each, as c(\"%s\" = \"%s\")",
+    "no sequence in %s names %s%s. Give the genes' data refnames the file's name for each, as list(data = list(url = , refnames = c(\"%s\" = \"%s\")))",
     genes,
     paste(unbound$contigs, collapse = ", "),
     if (length(has)) paste("; it has", listed(has, 4)) else "",
@@ -365,28 +400,45 @@ no_sites <- sapply(
 
 # The columns of the tips table, for a core that states none
 no_tips <- sapply(
-  c("panel", "node", "x", "y", "angle", "back", "side", "width", "color", "alpha", "faded"),
+  c("panel", "node", "x", "y", "angle", "back", "side", "width", "color", "alpha", "lifted"),
   function(column) NULL
 )
 
+# A row's own alpha, and `fade`, the share of it a lift leaves a faded row,
+# which the geoms lay under the rest against the background as they draw
+faded_by <- function(x, faded_alpha) {
+  x$lifted <- as.logical(x$lifted)
+  x$fade <- ifelse(x$lifted, 1, faded_alpha)
+  x$alpha <- x$alpha / x$fade
+  x
+}
+
 # y down, as on screen, becomes y up, and the panels become a factor in the
-# order the core placed them
-as_bandage_layout <- function(d) {
+# order the core placed them. A row of a node or link takes its fields from
+# the node's or link's row of nodeInfo or linkInfo; a stroke of a reference
+# node the position ramp paints in pieces takes its piece's position
+as_bandage_layout <- function(d, spec) {
   panels <- frame(d$panels)
   upright <- function(x, flip = "y") {
     for (col in flip) x[[col]] <- -x[[col]]
     if (!is.null(x$panel)) x$panel <- factor(x$panel, levels = panels$panel)
     x
   }
+  fade <- d$fadedAlpha
 
   info <- frame(d$nodeInfo)
-  nodes <- upright(frame(d$nodes), c("y", "ny"))
-  extra <- setdiff(names(info), "node")
+  nodes <- faded_by(upright(frame(d$nodes), c("y", "ny")), fade)
+  extra <- setdiff(names(info), c("node", "lifted"))
   nodes[extra] <- info[match(nodes$node, info$node), extra]
+  pieced <- !is.na(nodes$piece)
+  nodes$position[pieced] <- nodes$piece[pieced]
+  nodes$piece <- NULL
 
-  edges <- upright(frame(d$edges), c("y0", "cy0", "cy1", "y1", "ny", "ny1"))
-  arrows <- upright(frame(d$arrows), c("y", "angle"))
-  tips <- upright(frame(if (is.null(d$tips)) no_tips else d$tips), c("y", "angle"))
+  links <- frame(d$linkInfo)
+  edges <- faded_by(upright(frame(d$edges), c("y0", "cy0", "cy1", "y1", "ny", "ny1")), fade)
+  edges[c("depth", "skipped")] <- links[match(edges$edge, links$edge), c("depth", "skipped")]
+  arrows <- faded_by(upright(frame(d$arrows), c("y", "angle")), fade)
+  tips <- faded_by(upright(frame(if (is.null(d$tips)) no_tips else d$tips), c("y", "angle")), fade)
   rows <- upright(frame(d$rowLabels))
   keys <- frame(d$keys)
   genes <- upright(frame(d$pins))
@@ -404,7 +456,7 @@ as_bandage_layout <- function(d) {
       nodes = nodes, edges = edges, arrows = arrows, tips = tips, rows = rows,
       panels = panels, keys = keys, genes = genes, exons = exons,
       labels = labels, passes = passes, pass_runs = pass_runs, pass_bars = pass_bars,
-      sites = sites, graph_key = graph_key, pane = pane, meta = d$meta
+      sites = sites, graph_key = graph_key, pane = pane, spec = spec, meta = d$meta
     ),
     class = "bandage_layout"
   )
@@ -419,7 +471,7 @@ print.bandage_layout <- function(x, ...) {
   ))
   folded <- x$meta$notDrawn
   if (length(folded)) {
-    cat(folded, if (any(nzchar(x$sites$nodes))) '; small_sites = "nodes" draws the nodes', "\n", sep = "")
+    cat(folded, if (any(nzchar(x$sites$nodes))) '; sites = list(small = list(show = TRUE)) draws the nodes', "\n", sep = "")
   }
   invisible(x)
 }
