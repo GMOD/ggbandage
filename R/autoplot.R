@@ -6,10 +6,12 @@
 #' `scale_*_bandage_*()` scale that paints it, over the domain core measured,
 #' so `+` another scale redraws the graph in it and [bandage_spec()] writes
 #' the plot back as a spec. Where `resolve.scale.color` keeps colours
-#' independent, a lifted walk's lanes take core's colours through `I()`, as do
-#' placeholders, collapsed sites and runs through folded sites; under a lift
-#' the lanes carry every colour and the rest fades in grey, so the node colour
-#' is not mapped. The layout's pane is the panel, so a plot whose panel is
+#' independent, the default, a lifted walk's lanes take core's colours through
+#' `I()`; where it is `shared` and every lifted walk takes one channel by
+#' `progress` or `position`, the lanes map it with `aes()` too. Placeholders,
+#' collapsed sites and runs through folded sites keep core's colours; under a
+#' lift the lanes carry every colour and the rest fades in grey, so the node
+#' colour is not mapped. The layout's pane is the panel, so a plot whose panel is
 #' drawn at the spec's `width` by `height` draws the graph, its text and the
 #' room bandage-core left for the text at one scale, as a browser's canvas
 #' does. Plain links lie under the nodes, and over them links that skip
@@ -31,10 +33,10 @@ autoplot.bandage_layout <- function(object, ...) {
   enc <- encoded_channels(object)
   drawn <- function(lifted) {
     c(
-      split_layer(geom_bandage_edges, enc$links, over_nodes = FALSE, lifted = lifted),
+      split_layer(geom_bandage_edges, enc$links, enc$lanes, over_nodes = FALSE, lifted = lifted),
       if (lifted) genes[1],
-      split_layer(geom_bandage_nodes, enc$nodes, lifted = lifted),
-      split_layer(geom_bandage_edges, enc$links, over_nodes = TRUE, lifted = lifted),
+      split_layer(geom_bandage_nodes, enc$nodes, enc$lanes, lifted = lifted),
+      split_layer(geom_bandage_edges, enc$links, enc$lanes, over_nodes = TRUE, lifted = lifted),
       list(geom_bandage_arrows(lifted = lifted), geom_bandage_tips(lifted = lifted))
     )
   }
@@ -120,21 +122,26 @@ autoplot.bandage_layout <- function(object, ...) {
   p
 }
 
-# A geom over the rows the spec's encoding paints, mapped as `mapping`, and a
-# second over the rows drawn in core's own inks; one over all where nothing
-# is mapped
-split_layer <- function(geom, mapping, ...) {
-  if (length(mapping)) {
-    list(geom(mapping, encoded = TRUE, ...), geom(encoded = FALSE, ...))
-  } else {
-    list(geom(...))
-  }
+# A geom over the rows the spec's encoding paints, mapped as `mapping`, one
+# over the lanes, mapped as `lanes`, and one over the rest, drawn in core's
+# own inks; one over all where nothing is mapped
+split_layer <- function(geom, mapping, lanes, ...) {
+  c(
+    if (length(mapping)) list(geom(mapping, encoded = TRUE, ...)),
+    if (length(lanes)) list(geom(lanes, lanes = TRUE, ...)),
+    list(geom(
+      encoded = if (length(mapping)) FALSE,
+      lanes = if (length(lanes)) FALSE, ...
+    ))
+  )
 }
 
-# The aesthetics the spec's channels map: a field each, the aes() of nodes
-# and of links, and the scale for each aesthetic. One scale serves an
+# The aesthetics the spec's channels map: a field each, the aes() of nodes,
+# links and lanes, and the scale for each aesthetic. One scale serves an
 # aesthetic, so links map their width only where it shares the nodes' scale,
-# and the node colour only where no lift gives the lanes every colour
+# the node colour only where no lift gives the lanes every colour, and the
+# lanes their colour only where resolve.scale.color shares it and every
+# lifted walk takes the one channel
 encoded_channels <- function(object) {
   spec <- object$meta$spec
   nodes <- spec$nodes$encoding
@@ -154,14 +161,25 @@ encoded_channels <- function(object) {
     linewidth = if (mapped(width)) rlang::sym(width$field)
   ))
   link_aes <- if (link_shared) list(linewidth = rlang::sym(link_width$field))
+  lane <- if (lift && identical(spec$resolve$scale$color, "shared")) shared_lane_channel(spec$walks)
   list(
     nodes = if (length(node_aes)) do.call(ggplot2::aes, node_aes),
     links = if (length(link_aes)) do.call(ggplot2::aes, link_aes),
+    lanes = if (mapped(lane)) ggplot2::aes(colour = !!rlang::sym(lane$field)),
     scales = Filter(Negate(is.null), list(
       if (mapped(colour)) channel_scale("colour", colour$scale),
+      if (mapped(lane)) channel_scale("colour", lane$scale),
       if (mapped(width)) channel_scale("linewidth", width$scale)
     ))
   )
+}
+
+# The one colour channel every lifted walk's lanes take by progress or
+# position, NULL where they take more than one
+shared_lane_channel <- function(walks) {
+  channels <- unique(lapply(walks, function(w) w$encoding$color))
+  one <- if (length(channels) == 1) channels[[1]]
+  if (!is.null(one$field) && one$field %in% c("progress", "position")) one
 }
 
 #' @exportS3Method ggplot2::ggplot_build

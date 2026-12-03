@@ -18,7 +18,7 @@ retired one, so `nodeWidth = "uniform"` stops with
 | Argument | Effect |
 | --- | --- |
 | `walks = c("GRCh38", "HG00097#1")` | Haplotypes to colour, each named in full or by a prefix |
-| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | A walk coloured by pass: each trip it makes round nodes it steps again takes its own colour. `passes`, a data frame of `start`, `end` and `name`, states and names them. Its walk row under `hues = "walk"` takes the same colours, and `bandage_pass_bar()` draws the passes along the walk alone |
+| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | A walk coloured by pass: each trip it makes round nodes it steps again takes its own colour. `passes = data.frame(pass = 0:1, name = c("first", "second"))` names them, counted from 0. Its walk row under `hues = "walk"` takes the same colours, and `bandage_pass_bar()` draws the passes along the walk alone |
 | `facet = "walk", ncol = 2` | One panel per walk, two across |
 | `layout = list(engine = "stress")` | Reference drawn straight, variants hanging off it. Default is Bandage's force-directed layout |
 | `layout = list(spread = "compress")` | Long and short nodes drawn nearer the mean length, so one long insertion doesn't fill the figure. Default draws length proportional to bp |
@@ -38,7 +38,8 @@ and `slot`. `autoplot()` maps each channel of the spec with a field as
 `aes()` and adds the `scale_*_bandage_*()` scale of core's scheme, whose
 colours come from core's own scale, so the same field draws the same colours
 in R and in BandageJS. A lifted walk's lanes keep core's colours through
-`I()`.
+`I()`, unless `resolve = list(scale = list(color = "shared"))` puts them on
+one scale by `progress` or `position`.
 
 ```r
 g <- bandage_layout(gfa)

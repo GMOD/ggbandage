@@ -31,7 +31,7 @@ is_walk_file <- function(x) grepl("\\.walks(\\.bed)?\\.gz$", bare_name(x))
 
 # The graph and its name. The `source` is GFA text: a GFA as it is, read
 # under the spec's region, or the part of a segment index under `region`,
-# which is the region already. For a walk file it is the cut to make, which
+# which is the region already, as the spec's format `tabix` says. For a walk file it is the cut to make, which
 # the engine reads as tables, since GFA text has no line for the cut's
 # departures, and anchors the region to the sequence it resolves
 graph_source <- function(gfa, region, haplotypes, context, links = "walked") {
@@ -42,7 +42,7 @@ graph_source <- function(gfa, region, haplotypes, context, links = "walked") {
     source <- if (is_walk_file(gfa)) {
       list(walks = walk_request(gfa, region, haplotypes, context, links))
     } else {
-      list(text = cut_tabix(engine(), gfa, region), cut = TRUE)
+      list(text = cut_tabix(engine(), gfa, region))
     }
     return(list(source = source, name = region))
   }
@@ -172,8 +172,10 @@ walk_origin <- function(walk) {
 #'   a thread per pass. A walk's `color` field is `"walk"` for one flat colour,
 #'   `"progress"` to shade it start to end, or `"pass"` to colour each trip it
 #'   makes round nodes it steps again, with `scale = list(scheme = )` naming
-#'   the colour family. Its `passes`, a data frame of `start` and `end` in bp
-#'   from the walk's first base and optionally `name`, states and names them.
+#'   the colour family. Its `passes`, a data frame, names the passes core
+#'   finds by `pass`, counted from 0 as the lane rows' `pass` column counts
+#'   them, with a `name` each, or states them by `start` and `end` in bp from
+#'   the walk's first base, for a walk that steps no node twice.
 #'   [bandage_pass_bar()] draws the passes along the walk
 #' @param facet the spec's `facet`: `"walk"` for a panel per lifted walk, or
 #'   `list(field = "walk", columns = 2)`
@@ -219,9 +221,11 @@ walk_origin <- function(walk) {
 #'   line leads outside the loaded region
 #' @return a `bandage_layout`: tables of the drawing, a row per point of each
 #'   stroke, with the grammar's fields as columns (nodes: `node`, `order`,
-#'   `depth`, `length`, `rank`, `position`, `frequency`, `lifted`; links:
-#'   `from`, `to`, `depth`, `skipped`, `lifted`; lanes: `walk`, `lane`,
-#'   `pass`, `slot`) beside the resolved `color`, `alpha` and `width`
+#'   `depth`, `length`, `rank`, `position` with its `start` and `end`,
+#'   `frequency`, `lifted`; links: `from`, `to`, `depth`, `skipped`, `lifted`;
+#'   lanes: `walk`, `lane`, `pass`, `slot`, `progress`, `position`) beside the
+#'   resolved `color`, `alpha` and `width`, and a `mark` naming what paints the
+#'   row
 #' @export
 bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
                            ncol = NULL, width = 1000, height = 800,
@@ -240,12 +244,9 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
-  warn_unmatched(d)
+  warn_unmatched(d, unlist(d$unmatchedWalks))
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
-  }
-  if (length(spec$walks)) {
-    spec$walks <- jsonlite::fromJSON(d$walks, simplifyVector = FALSE)
   }
   d$meta$spec <- jsonlite::fromJSON(d$resolved, simplifyVector = FALSE)
   as_bandage_layout(d, spec)
@@ -257,9 +258,7 @@ graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
                        genes, haplotypes, context, frequencies, parts) {
   data <- Filter(Negate(is.null), list(
     url = gfa,
-    format = if (is_walk_file(gfa)) {
-      list(type = "walks")
-    } else if (!is_tabix_graph(gfa)) list(type = "gfa"),
+    format = list(type = if (is_walk_file(gfa)) "walks" else if (is_tabix_graph(gfa)) "tabix" else "gfa"),
     region = if (!is.null(region)) core_region(region),
     haplotypes = if (length(haplotypes)) as.list(haplotypes),
     context = context,
@@ -320,8 +319,7 @@ walk_specs <- function(walks) {
   })
 }
 
-warn_unmatched <- function(d) {
-  missing <- unlist(d$unmatched)
+warn_unmatched <- function(d, missing = unlist(d$unmatched)) {
   if (length(missing)) {
     warning(
       sprintf(
@@ -401,7 +399,7 @@ no_sites <- sapply(
 
 # The columns of the tips table, for a core that states none
 no_tips <- sapply(
-  c("panel", "node", "x", "y", "angle", "back", "side", "width", "color", "alpha", "lifted"),
+  c("panel", "node", "mark", "x", "y", "angle", "back", "side", "width", "color", "alpha", "lifted"),
   function(column) NULL
 )
 
@@ -415,9 +413,9 @@ faded_by <- function(x, faded_alpha) {
 }
 
 # y down, as on screen, becomes y up, and the panels become a factor in the
-# order the core placed them. A row of a node or link takes its fields from
-# the node's or link's row of nodeInfo or linkInfo; a stroke of a reference
-# node the position ramp paints in pieces takes its piece's position
+# order the core placed them. A node's row takes the node's fields from
+# nodeInfo, beside its own position, which is its piece's middle where the
+# position ramp paints the node in pieces
 as_bandage_layout <- function(d, spec) {
   panels <- frame(d$panels)
   upright <- function(x, flip = "y") {
@@ -429,15 +427,9 @@ as_bandage_layout <- function(d, spec) {
 
   info <- frame(d$nodeInfo)
   nodes <- faded_by(upright(frame(d$nodes), c("y", "ny")), fade)
-  extra <- setdiff(names(info), c("node", "lifted"))
+  extra <- setdiff(names(info), names(nodes))
   nodes[extra] <- info[match(nodes$node, info$node), extra]
-  pieced <- !is.na(nodes$piece)
-  nodes$position[pieced] <- nodes$piece[pieced]
-  nodes$piece <- NULL
-
-  links <- frame(d$linkInfo)
   edges <- faded_by(upright(frame(d$edges), c("y0", "cy0", "cy1", "y1", "ny", "ny1")), fade)
-  edges[c("depth", "skipped")] <- links[match(edges$edge, links$edge), c("depth", "skipped")]
   arrows <- faded_by(upright(frame(d$arrows), c("y", "angle")), fade)
   tips <- faded_by(upright(frame(if (is.null(d$tips)) no_tips else d$tips), c("y", "angle")), fade)
   rows <- upright(frame(d$rowLabels))

@@ -133,20 +133,19 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
     "Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in blue, under a bracket for each C4 copy, labelled with its length: copy 1 orange from 8.5 to 41 kb, 31.5 kb; copy 2 indigo to 74 kb, 32.6 kb; and copy 3 olive to 107 kb, 29.1 kb. Left, titled Minigraph-Cactus lays the three copies out in a line, the HPRC walk file's C4 with GRCh38 in grey: copy 1 is an orange loop off GRCh38's path at the lower left, labelled beside it, copy 2 starts indigo on the loop's last stretch and runs along GRCh38's line past C4A, and copy 3 runs olive on along it past C4B to the right, with arrowheads pointing the way the walk runs. Right, titled syng folds them onto one ring, the impg syng graph: orange, indigo and olive threads run side by side round one ring that also carries the two C4 genes' names in one label (C4A, C4B), each thread labelled with its copy, and the walk's flanks leave the ring in blue",
     r"(c4 <- "chr6:31,972,047-32,055,647"
 hap <- "HG01978#2"
-lift <- function(reference, passes = NULL) {
+lift <- function(reference, passes) {
   list(
     list(name = reference, encoding = list(color = list(field = "walk", scale = list(scheme = "grey")))),
     list(name = hap, encoding = list(color = list(field = "pass")), passes = passes)
   )
 }
 c4_genes <- list(data = list(url = genes, names = c("C4A", "C4B")))
-found <- bandage_layout(syng, walks = lift("grch38"), width = 550, height = 500)
-copies <- data.frame(found$passes[c("start", "end")], name = paste("copy", 1:3))
-sy <- bandage_layout(syng, walks = lift("grch38", copies), genes = c4_genes, width = 550, height = 500)
+named <- data.frame(pass = 0:2, name = paste("copy", 1:3))
+sy <- bandage_layout(syng, walks = lift("grch38", named), genes = c4_genes, width = 550, height = 500)
 mc_steps <- bandage_walk_steps(walks, c4, haplotypes = hap)
 mc_bp <- max(mc_steps$end[startsWith(mc_steps$walk, paste0(hap, "#"))])
 flank <- (mc_bp - with(sy$keys[sy$keys$walk == hap, ], end - start)) / 2
-copies[c("start", "end")] <- copies[c("start", "end")] + flank
+copies <- data.frame(sy$passes[c("start", "end")] + flank, name = named$name)
 mc <- bandage_layout(walks, region = c4, haplotypes = hap, walks = lift("GRCh38", copies), genes = c4_genes, width = 720, height = 500)
 drawn <- function(g, title) {
   g$exons <- g$exons[0, ]
@@ -160,11 +159,10 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
       "  is the syng graph of [C4 copies as threads](#c4-copies-as-threads-round-an-impg-syng-graph)",
       "- In the syng graph each C4 copy is one pass round the ring, so",
       "  `encoding = list(color = list(field = \"pass\"))` finds HG01978#2's three",
-      "  copies there, and `passes` states them again with a `name` each, since",
-      "  the graph spec names a pass by its span",
+      "  copies there, and `passes` names each by its number, from 0",
       "- In the Minigraph-Cactus graph each copy has nodes of its own, so HG01978#2",
       "  steps no node twice there and has no passes to find. The snippet states them",
-      "  through `passes`, handing it the same `copies` it names in the syng graph, in bp along the",
+      "  through `passes`, handing it the syng graph's `sy$passes` in bp along the",
       "  walk, so the same bp of HG01978#2 take the same colour in both graphs",
       "- The Minigraph-Cactus cut keeps about 1 kb of flank past each end, so the",
       "  snippet shifts the passes by that flank",

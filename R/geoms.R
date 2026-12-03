@@ -76,12 +76,14 @@ edges_of <- function(model) {
 }
 
 # The rows a layer draws: those a lift fades (`lifted = FALSE`) or the rest
-# (`TRUE`), and those the spec's encoding paints (`encoded = TRUE`) or those
-# drawn in core's own inks (`FALSE`); NULL keeps all
-rows_in <- function(d, lifted, encoded, encodes) {
+# (`TRUE`), those the spec's encoding paints (`encoded = TRUE`) or those
+# drawn in core's own inks (`FALSE`), and a lifted walk's lanes (`lanes =
+# TRUE`) or the rest (`FALSE`); NULL keeps all
+rows_in <- function(d, lifted, encoded, encodes, lanes = NULL) {
   keep <- rep(TRUE, nrow(d))
   if (!is.null(lifted)) keep <- keep & d$lifted == lifted
   if (!is.null(encoded)) keep <- keep & encodes(d) == encoded
+  if (!is.null(lanes)) keep <- keep & (d$mark == "lane") == lanes
   d[keep, ]
 }
 
@@ -180,14 +182,17 @@ GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
 #'   placeholder for sequence not loaded, a collapsed site's band, a path's
 #'   stripe and a run through folded sites, `NULL` for all. The `mark` column
 #'   names which each row is
+#' @param lanes `TRUE` for only a lifted walk's lanes, whose `walk`, `lane`,
+#'   `pass`, `slot`, `progress` and `position` columns a lane's colour maps,
+#'   `FALSE` for only the rest, `NULL` for all
 #' @param ... passed to [ggplot2::layer()] params
 #' @export
 geom_bandage_nodes <- function(mapping = NULL, data = NULL, background = "white",
-                               lifted = NULL, encoded = NULL, ...) {
+                               lifted = NULL, encoded = NULL, lanes = NULL, ...) {
   path_layer(
     GeomBandageNodes, mapping, data,
-    function(m) rows_in(nodes_of(m), lifted, encoded, function(d) d$mark == "node"),
-    background, list(lifted = lifted, encoded = encoded), ...
+    function(m) rows_in(nodes_of(m), lifted, encoded, function(d) d$mark == "node", lanes),
+    background, list(lifted = lifted, encoded = encoded, lanes = lanes), ...
   )
 }
 
@@ -213,11 +218,11 @@ geom_bandage_nodes <- function(mapping = NULL, data = NULL, background = "white"
 #' @export
 geom_bandage_edges <- function(mapping = NULL, data = NULL,
                                background = "white", over_nodes = NULL,
-                               lifted = NULL, encoded = NULL, ...) {
+                               lifted = NULL, encoded = NULL, lanes = NULL, ...) {
   path_layer(GeomBandageEdges, mapping, data, function(m) {
-    e <- rows_in(edges_of(m), lifted, encoded, function(d) d$mark == "link")
+    e <- rows_in(edges_of(m), lifted, encoded, function(d) d$mark == "link", lanes)
     if (is.null(over_nodes)) e else e[with(e, deletion | turn | along) == over_nodes, ]
-  }, background, list(lifted = lifted, encoded = encoded, over_nodes = over_nodes), ...)
+  }, background, list(lifted = lifted, encoded = encoded, lanes = lanes, over_nodes = over_nodes), ...)
 }
 
 # ggplot2 keys a layer under any legend whose aesthetic it maps, I() or not,

@@ -309,6 +309,12 @@ test_that("a walk's passes take the names given them, one name or many, and a gr
   named_as <- function(passes) sub(" \u00b7 .*", "", passes$text)
   expect_equal(named_as(stated(data.frame(start = c(0, 200), end = c(200, 400)), c("a", "b"))), c("a", "b"))
   expect_equal(named_as(stated(data.frame(start = 0, end = 200), "only")), "only")
+  numbered <- bandage_layout(
+    gfa,
+    walks = by_pass(passes = data.frame(pass = 0:1, name = c("first", "second"))),
+    layout = list(engine = "stress")
+  )
+  expect_equal(numbered$passes$text, named$passes$text)
   expect_equal(nrow(bandage_layout(pggb, walks = "K12")$passes), 0)
   expect_error(bandage_layout(pggb, walks = list(list(walk = "K12"))), "use walks")
 })
@@ -1256,6 +1262,29 @@ test_that("under a lift the lanes keep core's colours through I() and the node c
   expect_null(p$scales$get_scales("colour"))
   expect_s3_class(p$scales$get_scales("linewidth"), "ScaleBandageContinuous")
   expect_true(all(g$nodes$mark[!is.na(g$nodes$walk)] == "lane"))
+})
+
+test_that("where resolve.scale.color is shared, a lifted walk's lanes map their colour with aes(), drawing what core drew", {
+  for (field in c("progress", "position")) {
+    g <- bandage_layout(
+      pggb,
+      walks = list(list(name = "K12", encoding = list(color = list(field = field)))),
+      resolve = list(scale = list(color = "shared"))
+    )
+    p <- ggplot2::autoplot(g)
+    lanes <- which(vapply(p$layers, function(l) isTRUE(l$bandage_rows$lanes), TRUE))
+    expect_gt(length(lanes), 0)
+    expect_equal(rlang::as_label(p$layers[[lanes[1]]]$mapping$colour), field)
+    b <- ggplot2::ggplot_build(p)
+    drawn <- unlist(lapply(lanes, function(i) toupper(b$data[[i]]$colour)))
+    core <- toupper(c(g$nodes$color[g$nodes$mark == "lane"], g$edges$color[g$edges$mark == "lane"]))
+    expect_setequal(drawn, core)
+    expect_null(bandage_spec(p)$nodes)
+  }
+  apart <- bandage_layout(pggb, walks = list(list(name = "K12", encoding = list(color = list(field = "progress")))))
+  p <- ggplot2::autoplot(apart)
+  expect_false(any(vapply(p$layers, function(l) isTRUE(l$bandage_rows$lanes), TRUE)))
+  expect_null(p$scales$get_scales("colour"))
 })
 
 test_that("a scale + replaces takes its key entry out of the graph's key, and its guide names it", {

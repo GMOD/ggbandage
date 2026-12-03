@@ -43,6 +43,7 @@ test_that("a format 2 index draws the graph its format 1 pair does", {
   region <- "K12#1#chr:1004500-1004961"
   one <- bandage_layout(index, region = region)
   two <- bandage_layout(format2, region = region)
+  expect_equal(two$spec$data$format$type, "tabix")
   expect_setequal(bare_nodes(two), bare_nodes(one))
   expect_equal(length(unique(two$edges$edge)), length(unique(one$edges$edge)))
 })

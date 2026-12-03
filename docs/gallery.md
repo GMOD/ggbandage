@@ -171,11 +171,10 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
   is the syng graph of [C4 copies as threads](#c4-copies-as-threads-round-an-impg-syng-graph)
 - In the syng graph each C4 copy is one pass round the ring, so
   `encoding = list(color = list(field = "pass"))` finds HG01978#2's three
-  copies there, and `passes` states them again with a `name` each, since
-  the graph spec names a pass by its span
+  copies there, and `passes` names each by its number, from 0
 - In the Minigraph-Cactus graph each copy has nodes of its own, so HG01978#2
   steps no node twice there and has no passes to find. The snippet states them
-  through `passes`, handing it the same `copies` it names in the syng graph, in bp along the
+  through `passes`, handing it the syng graph's `sy$passes` in bp along the
   walk, so the same bp of HG01978#2 take the same colour in both graphs
 - The Minigraph-Cactus cut keeps about 1 kb of flank past each end, so the
   snippet shifts the passes by that flank
@@ -199,20 +198,19 @@ syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer
 
 c4 <- "chr6:31,972,047-32,055,647"
 hap <- "HG01978#2"
-lift <- function(reference, passes = NULL) {
+lift <- function(reference, passes) {
   list(
     list(name = reference, encoding = list(color = list(field = "walk", scale = list(scheme = "grey")))),
     list(name = hap, encoding = list(color = list(field = "pass")), passes = passes)
   )
 }
 c4_genes <- list(data = list(url = genes, names = c("C4A", "C4B")))
-found <- bandage_layout(syng, walks = lift("grch38"), width = 550, height = 500)
-copies <- data.frame(found$passes[c("start", "end")], name = paste("copy", 1:3))
-sy <- bandage_layout(syng, walks = lift("grch38", copies), genes = c4_genes, width = 550, height = 500)
+named <- data.frame(pass = 0:2, name = paste("copy", 1:3))
+sy <- bandage_layout(syng, walks = lift("grch38", named), genes = c4_genes, width = 550, height = 500)
 mc_steps <- bandage_walk_steps(walks, c4, haplotypes = hap)
 mc_bp <- max(mc_steps$end[startsWith(mc_steps$walk, paste0(hap, "#"))])
 flank <- (mc_bp - with(sy$keys[sy$keys$walk == hap, ], end - start)) / 2
-copies[c("start", "end")] <- copies[c("start", "end")] + flank
+copies <- data.frame(sy$passes[c("start", "end")] + flank, name = named$name)
 mc <- bandage_layout(walks, region = c4, haplotypes = hap, walks = lift("GRCh38", copies), genes = c4_genes, width = 720, height = 500)
 drawn <- function(g, title) {
   g$exons <- g$exons[0, ]

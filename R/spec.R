@@ -47,7 +47,7 @@ plot_encoding <- function(plot, part, resolved) {
   geom <- if (part == "nodes") "GeomBandageNodes" else "GeomBandageEdges"
   fields <- list()
   for (layer in plot$layers) {
-    if (inherits(layer$geom, geom) && !isFALSE(layer$bandage_rows$encoded)) {
+    if (inherits(layer$geom, geom) && !isFALSE(layer$bandage_rows$encoded) && !isTRUE(layer$bandage_rows$lanes)) {
       for (aesthetic in intersect(names(CHANNELS), names(layer$mapping))) {
         field <- mapped_field(layer$mapping[[aesthetic]], aesthetic)
         if (!is.null(field)) {

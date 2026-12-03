@@ -42,8 +42,10 @@ where they share nodes; once one of them passes a node twice, each draws
 a thread per pass. A walk's \code{color} field is \code{"walk"} for one flat colour,
 \code{"progress"} to shade it start to end, or \code{"pass"} to colour each trip it
 makes round nodes it steps again, with \code{scale = list(scheme = )} naming
-the colour family. Its \code{passes}, a data frame of \code{start} and \code{end} in bp
-from the walk's first base and optionally \code{name}, states and names them.
+the colour family. Its \code{passes}, a data frame, names the passes core
+finds by \code{pass}, counted from 0 as the lane rows' \code{pass} column counts
+them, with a \code{name} each, or states them by \code{start} and \code{end} in bp from
+the walk's first base, for a walk that steps no node twice.
 \code{\link[=bandage_pass_bar]{bandage_pass_bar()}} draws the passes along the walk}
 
 \item{facet}{the spec's \code{facet}: \code{"walk"} for a panel per lifted walk, or
@@ -100,9 +102,11 @@ line leads outside the loaded region}
 \value{
 a \code{bandage_layout}: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: \code{node}, \code{order},
-\code{depth}, \code{length}, \code{rank}, \code{position}, \code{frequency}, \code{lifted}; links:
-\code{from}, \code{to}, \code{depth}, \code{skipped}, \code{lifted}; lanes: \code{walk}, \code{lane},
-\code{pass}, \code{slot}) beside the resolved \code{color}, \code{alpha} and \code{width}
+\code{depth}, \code{length}, \code{rank}, \code{position} with its \code{start} and \code{end},
+\code{frequency}, \code{lifted}; links: \code{from}, \code{to}, \code{depth}, \code{skipped}, \code{lifted};
+lanes: \code{walk}, \code{lane}, \code{pass}, \code{slot}, \code{progress}, \code{position}) beside the
+resolved \code{color}, \code{alpha} and \code{width}, and a \code{mark} naming what paints the
+row
 }
 \description{
 Builds a graph spec in bandage-core's grammar from the arguments, the spec

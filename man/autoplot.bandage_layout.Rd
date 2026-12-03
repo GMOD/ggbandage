@@ -18,10 +18,12 @@ becomes an \code{aes()} mapping of that field's column and the
 \verb{scale_*_bandage_*()} scale that paints it, over the domain core measured,
 so \code{+} another scale redraws the graph in it and \code{\link[=bandage_spec]{bandage_spec()}} writes
 the plot back as a spec. Where \code{resolve.scale.color} keeps colours
-independent, a lifted walk's lanes take core's colours through \code{I()}, as do
-placeholders, collapsed sites and runs through folded sites; under a lift
-the lanes carry every colour and the rest fades in grey, so the node colour
-is not mapped. The layout's pane is the panel, so a plot whose panel is
+independent, the default, a lifted walk's lanes take core's colours through
+\code{I()}; where it is \code{shared} and every lifted walk takes one channel by
+\code{progress} or \code{position}, the lanes map it with \code{aes()} too. Placeholders,
+collapsed sites and runs through folded sites keep core's colours; under a
+lift the lanes carry every colour and the rest fades in grey, so the node
+colour is not mapped. The layout's pane is the panel, so a plot whose panel is
 drawn at the spec's \code{width} by \code{height} draws the graph, its text and the
 room bandage-core left for the text at one scale, as a browser's canvas
 does. Plain links lie under the nodes, and over them links that skip

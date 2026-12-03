@@ -33,12 +33,11 @@ fetches every byte it reads.
   `data.region` to the region the cut anchored to, and hands the text or the
   tables to `laidOutGraph`, which runs the spec's `transform` and refuses a
   layout mode that draws no nodes. `figureData` then resolves the spec on the
-  graph and draws it as tables. The bundle adds what R maps with `aes()` and
-  the tables leave out: links' `depth` and `skipped` from core's
-  `LINK_ACCESSORS`, a `mark` naming what paints each row, each ramp piece's
-  `position`, and the resolved spec as JSON, so its lists stay lists
-- `bandage.figure` expands a walk named by a prefix, such as `HG00097#1`, to
-  the walks it begins, since a spec's `walks[].name` names a walk in full
+  graph and draws it as tables, every row with its grammar fields and a
+  `mark` naming what paints it, expands a walk named by a `#`-boundary
+  prefix, lists the walks it lifts none of as `unmatchedWalks`, and keeps the
+  genes `genes.show` and `genes.data.names` keep. The bundle adds the resolved
+  spec as JSON, so its lists stay lists in R
 - `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled
   scales over values R sends, which the `scale_*_bandage_*()` scales map with,
   and `bandage.statedSpec` reads a spec and writes only what differs from

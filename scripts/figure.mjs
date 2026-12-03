@@ -1,4 +1,3 @@
-import { isLoadedBackbone } from '@jbrowse/bandage-core/anchoredNodes'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
@@ -10,7 +9,6 @@ import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
 } from '@jbrowse/bandage-core/grammar/defaults'
-import { LINK_ACCESSORS } from '@jbrowse/bandage-core/grammar/fields'
 import { graphSpecOf } from '@jbrowse/bandage-core/grammar/read'
 import {
   UNIFORM_COLOR,
@@ -33,22 +31,17 @@ import {
   walkRowLinks,
 } from '@jbrowse/bandage-core/layout/walkRowLinks'
 import { walkRows as cutRows } from '@jbrowse/bandage-core/layout/walkRows'
-import { pathOrigin } from '@jbrowse/bandage-core/pathAnchoring'
 import {
   drawingBounds,
   fitTransform,
   loadGraph,
 } from '@jbrowse/bandage-core/pipeline'
-import { rampPieces } from '@jbrowse/bandage-core/referenceRampCss'
 import {
   NOT_LOADED_COLOR,
   NOT_LOADED_FILL_COLOR,
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
-import {
-  graphFields,
-  graphPaint,
-} from '@jbrowse/bandage-core/renderer/graphPaint'
+import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
 import { openIndexed } from './tabix-cut.mjs'
@@ -69,7 +62,7 @@ async function held(source, spec) {
     : {
         graph: source.text,
         region:
-          !source.cut && spec.data?.region
+          spec.data?.format?.type !== 'tabix' && spec.data?.region
             ? parseRegion(spec.data.region)
             : undefined,
       }
@@ -91,35 +84,12 @@ function geneSource({ file, index, ...rest } = {}) {
   return rest.text === undefined ? undefined : rest
 }
 
-// A walk named in full, or every walk a prefix such as sample#haplotype
-// begins, which core's walks[] does not read
+// A row named in full, or every row a prefix such as sample#haplotype begins
 function namesWalk(prefix, name) {
   return (
     name === prefix ||
     [`${prefix}#`, `${prefix}:`].some(start => name.startsWith(start))
   )
-}
-
-function namedWalks(graph, walks = []) {
-  // a walk by its first piece, whose name the key labels it by
-  const pieces = new Map()
-  for (const { name } of graph.paths ?? []) {
-    const origin = pathOrigin(name).name
-    if (!pieces.has(origin)) {
-      pieces.set(origin, name)
-    }
-  }
-  const named = walks.map(walk =>
-    pieces.has(pathOrigin(walk.name).name)
-      ? [walk]
-      : [...pieces]
-          .filter(([origin]) => namesWalk(walk.name, origin))
-          .map(([, name]) => ({ ...walk, name })),
-  )
-  return {
-    walks: named.flat(),
-    unmatched: walks.filter((_, i) => named[i].length === 0).map(w => w.name),
-  }
 }
 
 // The width by height px pane figureData fits the drawing and its labels to,
@@ -136,132 +106,20 @@ function paneOf(layout, spec) {
   return viewportOf(fit, axisScaleOf(fit.scale, pixelRows), width, height)
 }
 
-const same = (a, b) => Math.abs(a - b) < 1e-9
-
-// What paints each node row: a lifted walk's `lane`, a `placeholder` for
-// sequence not loaded, a collapsed `site`'s band, a `path`'s stripe, a `run`
-// through folded sites drawn at the run's width, or the spec's node encoding,
-// `node`. A reference node that a position ramp paints as pieces has a stroke
-// a piece, and each row takes the `position` of its piece's middle, as core
-// paints it, where nodeInfo has the node's middle
-function nodeMarks(nodes, graph, spec, paint) {
-  const domain = paint.positionDomain
-  const byId = new Map(graph.nodes.map(node => [node.id, node]))
-  const paths = spec.paths?.show === true
-  const markOf = (node, i) =>
-    nodes.walk[i] !== null
-      ? 'lane'
-      : node?.placeholder
-        ? 'placeholder'
-        : node?.alleleLengths
-          ? 'site'
-          : paths
-            ? 'path'
-            : node && !same(nodes.width[i], paint.width(node))
-              ? 'run'
-              : 'node'
-  const mark = nodes.node.map((id, i) => markOf(byId.get(id), i))
-  const strokes = new Map()
-  nodes.node.forEach((id, i) => {
-    if (mark[i] === 'node' && nodes.lifted[i]) {
-      const key = `${nodes.panel[i]}\t${id}`
-      const seen = strokes.get(key) ?? []
-      if (!seen.includes(nodes.stroke[i])) {
-        seen.push(nodes.stroke[i])
-      }
-      strokes.set(key, seen)
-    }
-  })
-  const pieceOf = new Map()
-  for (const [key, seen] of strokes) {
-    const node = byId.get(key.slice(key.indexOf('\t') + 1))
-    const pieces =
-      domain && isLoadedBackbone(node)
-        ? rampPieces({ start: node.stable.start, bp: node.length }, domain)
-        : []
-    if (pieces.length > 1 && pieces.length === seen.length) {
-      const panel = key.slice(0, key.indexOf('\t'))
-      seen.forEach((stroke, k) => {
-        const { from, to } = pieces[k]
-        pieceOf.set(
-          `${panel}\t${stroke}`,
-          node.stable.start + (node.length * (from + to)) / 2,
-        )
-      })
-    }
-  }
-  return {
-    mark,
-    piece: nodes.stroke.map(
-      (stroke, i) => pieceOf.get(`${nodes.panel[i]}\t${stroke}`) ?? null,
-    ),
-  }
-}
-
-// What paints each edge row: a lifted walk's `lane`, a `deletion`, a `run`
-// through folded sites drawn at the run's width, or the spec's link encoding,
-// `link`
-function edgeMarks(edges, graph, paint) {
-  return edges.edge.map((index, i) =>
-    edges.walk[i] !== null
-      ? 'lane'
-      : edges.deletion[i]
-        ? 'deletion'
-        : same(edges.width[i], paint.linkWidth(graph.edges[index], index))
-          ? 'link'
-          : 'run',
-  )
-}
-
-// Each link's fields that the edges table leaves out, by its index in the
-// graph, from core's own accessors
-function linkInfo(graph) {
-  const fields = graphFields(graph)
-  return {
-    edge: graph.edges.map((_, i) => i),
-    depth: graph.edges.map((e, i) => LINK_ACCESSORS.depth(e, i, fields)),
-    skipped: graph.edges.map((e, i) => LINK_ACCESSORS.skipped(e, i, fields)),
-  }
-}
-
-function shownGenes(genes, spec) {
-  const names = spec.genes?.data?.names
-  return spec.genes?.show === false
-    ? []
-    : names
-      ? genes.filter(gene => names.includes(gene.name))
-      : genes
-}
-
 export async function figure(source, name, given, genes) {
   const stated = graphSpecOf(given)
   const { graph: read, region } = await held(source, stated)
-  const regioned = withRegion(stated, region)
-  const { graph, layout } = await laidOutGraph(read, name, regioned)
-  const { walks, unmatched } = namedWalks(graph, stated.walks)
-  const spec = graphSpecOf({
-    ...regioned,
-    ...(stated.walks ? { walks } : {}),
-  })
+  const spec = withRegion(stated, region)
+  const { graph, layout } = await laidOutGraph(read, name, spec)
   const pins = geneSource(genes)
   const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
-  const d = figureData(graph, layout, {
-    spec,
-    genes: shownGenes(pinned.genes, spec),
-  })
-  const paint = graphPaint(d.meta.spec, graph)
-  const marks = nodeMarks(d.nodes, graph, spec, paint)
+  const d = figureData(graph, layout, { spec, genes: pinned.genes })
   return {
     ...d,
-    nodes: { ...d.nodes, mark: marks.mark, piece: marks.piece },
-    edges: { ...d.edges, mark: edgeMarks(d.edges, graph, paint) },
-    linkInfo: linkInfo(graph),
-    fadedAlpha: paint.fadedAlpha,
+    fadedAlpha: graphPaint(d.meta.spec, graph).fadedAlpha,
     pane: paneOf(layout, spec),
     // as JSON, so R reads its lists as lists
     resolved: JSON.stringify(d.meta.spec),
-    walks: JSON.stringify(walks),
-    unmatched,
     unbound: pinned.unbound,
   }
 }

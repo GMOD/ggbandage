@@ -10,6 +10,7 @@ geom_bandage_nodes(
   background = "white",
   lifted = NULL,
   encoded = NULL,
+  lanes = NULL,
   ...
 )
 }
@@ -29,6 +30,10 @@ paints as one layer under everything else, \code{TRUE} for only the rest,
 placeholder for sequence not loaded, a collapsed site's band, a path's
 stripe and a run through folded sites, \code{NULL} for all. The \code{mark} column
 names which each row is}
+
+\item{lanes}{\code{TRUE} for only a lifted walk's lanes, whose \code{walk}, \code{lane},
+\code{pass}, \code{slot}, \code{progress} and \code{position} columns a lane's colour maps,
+\code{FALSE} for only the rest, \code{NULL} for all}
 
 \item{...}{passed to \code{\link[ggplot2:layer]{ggplot2::layer()}} params}
 }
