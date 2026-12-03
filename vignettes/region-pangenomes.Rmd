@@ -10,15 +10,11 @@ vignette: >
 A whole-genome pangenome is too large to load into R.
 [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) indexes it once by
 reference coordinate, and ggbandage reads the graph of one region from that
-index.
+index. The index can be a local file or a URL, and the region comes back as a
+figure, as GFA for other tools, or as a syng graph of that region.
 
-- **In:** a pangenome GFA, indexed once by gfa-to-tabix, as a local file or a
-  url
-- **Out:** the graph of one region, as a figure, as GFA for other tools, or as
-  a syng graph of that region
-- ggbandage downloads the blocks under the region and no more. A cut at
-  KIV-2 with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC walk
-  file
+ggbandage downloads the blocks under the region and no more: a cut at KIV-2
+with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC walk file.
 
 ## Genome graphs
 
