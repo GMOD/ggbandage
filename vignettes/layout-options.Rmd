@@ -11,9 +11,9 @@ vignette: >
 BandageJS, JBrowse's graph plugin and `bandage-figure` read too. Its arguments
 build the spec's `data`, `layout`, `walks`, `facet`, `genes`, `width` and
 `height`; `...` takes any other part, spelled as the grammar spells it. Core
-refuses a key the grammar does not have and names the new spelling of a
-retired one, so `nodeWidth = "uniform"` stops with
-`nodeWidth is retired: use nodes.encoding.strokeWidth`.
+refuses a key the grammar does not have and names the keys it takes, so a
+misspelt or flat key such as `nodeWidth = "uniform"` stops with
+`nodeWidth is no key here` and the spec's parts.
 
 | Argument | Effect |
 | --- | --- |
