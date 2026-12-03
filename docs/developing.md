@@ -276,6 +276,14 @@ Rscript scripts/gallery.R --check    # what CI runs: offline, draws nothing
 packages nor the libraries the snippet loads define, or
 when `docs/gallery.md` or the README cards differ from what the script writes.
 
+## The spec page
+
+`Rscript scripts/autogen.R` rewrites the generated sections of `docs/spec.md`,
+the argument tables, from the roxygen of `bandage_layout()` and
+`bandage_spec()`; edit the roxygen, not the page. `--check`, which CI runs,
+writes nothing and fails when the page is stale. ggtubemap's `tools/autogen.R`
+is the same script; only its `SCRIPT` and `PAGES` differ.
+
 ## The syng graphs
 
 `inst/extdata/*.syng.gfa.gz` are the gallery's region syng graphs, from

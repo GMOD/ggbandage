@@ -56,7 +56,8 @@ gfa-to-tabix 5.0 or later.
 [Layout options](vignettes/layout-options.Rmd) covers `walks`, `facet`,
 `layout`, `genes`, and how the graph spec's fields map with `aes()` and
 `scale_*_bandage_*()` scales, and `bandage_spec()` writes a plot back as a spec
-for BandageJS and JBrowse.
+for BandageJS and JBrowse. [The graph spec, as R spells it](docs/spec.md) lists
+every argument and the spec key it states.
 
 ## Region-specific pangenomes
 
@@ -99,6 +100,9 @@ More, with code, in [the gallery](docs/gallery.md).
   using an indexed pangenome with gfa-to-tabix
 - [Walk rows](vignettes/walk-rows.Rmd): `bandage_walk_rows()` and how to read
   its bars
+- [The graph spec, as R spells it](docs/spec.md): the schema reference for
+  `bandage_layout()`'s arguments and `bandage_spec()`, with a link to
+  bandage-core's reference for every key of the spec
 - [Developing](docs/developing.md): for contributors, with the file readers, the
   engine bundle, the gallery and the test fixtures
 
