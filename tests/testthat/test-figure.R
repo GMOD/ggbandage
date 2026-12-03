@@ -316,7 +316,7 @@ test_that("a walk's passes take the names given them, one name or many, and a gr
   )
   expect_equal(numbered$passes$text, named$passes$text)
   expect_equal(nrow(bandage_layout(pggb, walks = "K12")$passes), 0)
-  expect_error(bandage_layout(pggb, walks = list(list(walk = "K12"))), "use walks")
+  expect_error(bandage_layout(pggb, walks = list(list(walk = "K12"))), "walks\\[0\\]\\.walk is no key here")
 })
 
 test_that("the pass bar runs the bp core's bar does, for a walk whose record states no start too, along the walk", {
@@ -1358,10 +1358,10 @@ test_that("bandage_spec writes autoplot's plot back as the spec stated, and a pl
   expect_error(bandage_spec(ggplot2::ggplot(mtcars)), "bandage_layout")
 })
 
-test_that("a retired flat field is refused with the grammar's spelling named", {
-  expect_error(bandage_layout(pggb, nodeWidth = "uniform"), "nodeWidth is retired: use nodes.encoding.strokeWidth")
-  expect_error(bandage_layout(pggb, colorScheme = "depth"), "colorScheme")
-  expect_error(bandage_layout(pggb, layout = list(mode = "force", bubbleSpread = "open")), "layout.bubbleSpread")
+test_that("a key the grammar lacks, such as a retired flat field, is refused", {
+  expect_error(bandage_layout(pggb, nodeWidth = "uniform"), "nodeWidth is no key here")
+  expect_error(bandage_layout(pggb, colorScheme = "depth"), "colorScheme is no key here")
+  expect_error(bandage_layout(pggb, layout = list(mode = "force", bubbleSpread = "open")), "layout.bubbleSpread is no key here")
 })
 
 test_that("a block letter marks the same off-reference nodes in every row, whatever the order", {
