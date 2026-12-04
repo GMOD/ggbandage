@@ -28,7 +28,7 @@ jobs:
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
-      - run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+      - run: pkgdown::build_site_github_pages(dest_dir = "site", new_process = FALSE, install = FALSE)
         shell: Rscript {0}
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
