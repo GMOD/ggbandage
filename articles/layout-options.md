@@ -9,7 +9,7 @@ it.
 [`?bandage_layout`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 lists every argument, and bandage-core’s [GraphSpec
 reference](https://github.com/GMOD/bandage-core/blob/main/docs/spec.md)
-every key of the spec with its default.
+lists every key of the spec with its default.
 
 Core refuses a key the grammar does not have and names the keys it
 takes, so a misspelt or flat key such as `nodeWidth = "uniform"` stops
@@ -86,8 +86,9 @@ JBrowse read:
   becomes that part’s channel `field`: `colour` the `color` channel,
   `linewidth` `strokeWidth` and `alpha` `opacity`
 - The scale `+` gives that aesthetic becomes the channel’s `scale`
-- A mapping must name a column: an expression, such as
-  `aes(colour = depth > 2)`, is one no host can read, and is refused
+- [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
+  refuses a mapping to an expression, such as `aes(colour = depth > 2)`,
+  because no host can read it, so map a column
 - A constant through [`I()`](https://rdrr.io/r/base/AsIs.html), such as
   `colour = I("red")`, states no channel, so the spec keeps what it
   stated. The layers draw core’s own colours, widths and alphas through

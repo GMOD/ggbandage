@@ -5,11 +5,12 @@ R ggplot2 style plotting of
 by Ryan Wick and colleagues ([Wick et
 al. 2015](https://doi.org/10.1093/bioinformatics/btv383)).
 
-Bandage’s layouts, from
-[`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core), drawn
-as ordinary ggplot2 layers that take scales, themes, `patchwork` and
-vector output. ggbandage is part of [GMOD](https://gmod.org), with
-[JBrowse](https://jbrowse.org) and its graph genome viewer.
+ggbandage draws the layouts that
+[`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core) computes
+as ordinary ggplot2 layers, so a graph works with scales, themes,
+`patchwork` and vector output like any other plot. ggbandage is a
+[GMOD](https://gmod.org) project, like [JBrowse](https://jbrowse.org)
+and its graph genome viewer.
 
 The package is not on CRAN yet, so install it from GitHub:
 
@@ -60,11 +61,13 @@ gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md).
 ## Loading data
 
 [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-reads a GFA file, local or a URL, including a de novo assembly graph
-with no walks. A whole-genome pangenome is too large to load, so
-[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths)
-indexes it once and `region` cuts one locus at a time. HPRC v2.1 on
-GRCh38 is already indexed at the URL above; for another graph, install
+reads a GFA file from disk or a URL, including an assembly graph that
+has no walks.
+
+A whole-genome pangenome is too large to load in full. Index it with
+[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths),
+then pass `region` to read one locus. The Usage example reads HPRC v2.1,
+which is already indexed on jbrowse.org. To index another graph, install
 gfa-to-tabix 5.0 or later from its
 [releases](https://github.com/GMOD/gfa-to-tabix/releases) and run:
 
@@ -73,9 +76,9 @@ vg convert -f graph.gbz > graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 ```
 
-`--refs` names the genome whose coordinates `region` uses, and
-`haplotypes` picks walks by their
-[PanSN](https://github.com/pangenome/PanSN-spec) `sample#haplotype`.
+`--refs` sets the genome whose coordinates `region` is given in. Walks
+are named in [PanSN](https://github.com/pangenome/PanSN-spec) form, and
+`haplotypes` selects them by `sample#haplotype`.
 
 ## Docs
 
@@ -109,7 +112,7 @@ page for every function.
 - [Pangenome tutorials on
   jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
 - [How it
-  works](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-it-works):
+  works](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works):
   the JavaScript libraries behind it
 
 ## License

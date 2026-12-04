@@ -75,7 +75,7 @@ grammar, the spec BandageJS, JBrowse’s graph plugin and
 <code>height</code>; <code>...</code> takes any other part, spelled as
 the grammar spells it. <code><a href="../reference/bandage_layout.html">?bandage_layout</a></code> lists every
 argument, and bandage-core’s <a href="https://github.com/GMOD/bandage-core/blob/main/docs/spec.md" class="external-link">GraphSpec
-reference</a> every key of the spec with its default.</p>
+reference</a> lists every key of the spec with its default.</p>
 <p>Core refuses a key the grammar does not have and names the keys it
 takes, so a misspelt or flat key such as
 <code>nodeWidth = "uniform"</code> stops with
@@ -223,9 +223,10 @@ becomes that part’s channel <code>field</code>: <code>colour</code> the
 <li>The scale <code>+</code> gives that aesthetic becomes the channel’s
 <code>scale</code>
 </li>
-<li>A mapping must name a column: an expression, such as
-<code>aes(colour = depth &gt; 2)</code>, is one no host can read, and is
-refused</li>
+<li>
+<code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> refuses a mapping to an expression, such
+as <code>aes(colour = depth &gt; 2)</code>, because no host can read it,
+so map a column</li>
 <li>A constant through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, such as
 <code>colour = I("red")</code>, states no channel, so the spec keeps
 what it stated. The layers draw core’s own colours, widths and alphas
@@ -243,7 +244,7 @@ one scale by <code>progress</code> or <code>position</code>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Part of <a href="https://gmod.org" class="external-link">GMOD</a>, with <a href="https://jbrowse.org" class="external-link">JBrowse</a>. Layouts after <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>.</p>
+  <p>ggbandage is a <a href="https://gmod.org" class="external-link">GMOD</a> project, like <a href="https://jbrowse.org" class="external-link">JBrowse</a>, and draws the layouts of <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

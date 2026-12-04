@@ -47,7 +47,7 @@ that pair too, given the `.segs.bed.gz` or the prefix `graph`.
 Install gfa-to-tabix 5.0 or later from its
 [releases](https://github.com/GMOD/gfa-to-tabix/releases), or with
 `cargo install gfa-to-tabix`. Version 5.0 writes walk format 8, the one
-ggbandage reads; rebuild a walk file an older version wrote.
+ggbandage reads, so rebuild any walk file made with an older version.
 
 - Convert the graph to GFA if it ships as `.gbz`, as HPRC’s do:
 
