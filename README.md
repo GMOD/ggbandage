@@ -96,11 +96,7 @@ covers the steps for HPRC's graphs.
   `bandage_gfa()` returns
 - [ggjbrowse](https://github.com/GMOD/ggjbrowse) - gene tracks to stack above
   these figures
-
-Tutorials on [jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/)
-
-- [HPRC part 1: graph alleles and haplotypes](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/)
-- [HPRC repeat lengths](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc_repeats/)
+- [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
 
 ## License
 
