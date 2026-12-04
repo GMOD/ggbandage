@@ -149,7 +149,7 @@ walk_origin <- function(walk) {
 #' takes any other part of it, spelled as the grammar spells it, so
 #' `nodes = list(encoding = list(color = list(field = "depth")))` colours the
 #' nodes by depth. Core refuses a key the grammar does not have, naming the
-#' new spelling of a retired one. The layout keeps the spec as stated, which
+#' keys its part takes. The layout keeps the spec as stated, which
 #' [bandage_spec()] writes back, and the spec as resolved on the graph, every
 #' default filled and each domain measured, as `meta$spec`, which
 #' [autoplot()][autoplot.bandage_layout] maps with `aes()` and scales.

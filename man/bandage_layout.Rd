@@ -116,7 +116,7 @@ the graph out and draws it as tables. The R arguments build the spec's
 takes any other part of it, spelled as the grammar spells it, so
 \code{nodes = list(encoding = list(color = list(field = "depth")))} colours the
 nodes by depth. Core refuses a key the grammar does not have, naming the
-new spelling of a retired one. The layout keeps the spec as stated, which
+keys its part takes. The layout keeps the spec as stated, which
 \code{\link[=bandage_spec]{bandage_spec()}} writes back, and the spec as resolved on the graph, every
 default filled and each domain measured, as \code{meta$spec}, which
 \link[=autoplot.bandage_layout]{autoplot()} maps with \code{aes()} and scales.
