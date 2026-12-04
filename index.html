@@ -86,7 +86,14 @@
 <div class="float">
 <img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/kiv2_walks.png" alt="GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded yellow to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips"><div class="figcaption">GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded yellow to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips</div>
 </div>
-<p><code><a href="reference/bandage_layout.html">bandage_layout()</a></code> takes a graph and returns its nodes, edges and walks as data frames, laid out as Bandage lays them out; <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws them. <code>walks</code> lifts the walks it names out of the graph, here coloured along their length, and <code>facet</code> gives each a panel.</p>
+<ul>
+<li>
+<code><a href="reference/bandage_layout.html">bandage_layout()</a></code> lays the graph out as Bandage does and returns its nodes, edges and walks as data frames, which <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws</li>
+<li>
+<code>walks</code> draws each named walk along its path, shaded from start to end</li>
+<li>
+<code>facet = "walk"</code> puts each walk in a separate panel</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="gallery">Gallery<a class="anchor" aria-label="anchor" href="#gallery"></a>
@@ -132,13 +139,18 @@
 <strong>A GFA file</strong>, local or from a URL, with or without walks: <code>bandage_layout("graph.gfa")</code>
 </li>
 <li>
-<strong>A region of a whole-genome pangenome</strong>, read from a <a href="https://github.com/GMOD/gfa-to-tabix#haplotype-paths" class="external-link">gfa-to-tabix</a> index with <code>region</code>, as in Usage. HPRC v2.1 on GRCh38 is hosted at the URL there.</li>
+<strong>A region of a whole-genome pangenome</strong>, read from a <a href="https://github.com/GMOD/gfa-to-tabix#haplotype-paths" class="external-link">gfa-to-tabix</a> index with <code>region</code>. The Usage example reads the HPRC v2.1 index hosted on jbrowse.org</li>
 <li>
 <strong>Your own pangenome</strong>: install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a> and index it:</li>
 </ul>
 <pre class="console"><code>vg convert -f graph.gbz &gt; graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
-<p>With <code>--refs GRCh38</code>, <code>region</code> takes GRCh38 coordinates. <code>haplotypes</code> picks walks by their <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> name, <code>sample#haplotype</code>.</p>
+<ul>
+<li>
+<code>--refs GRCh38</code> means <code>region</code> is given in GRCh38 coordinates</li>
+<li>
+<code>haplotypes</code> picks walks by the <code>sample#haplotype</code> part of their <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> name</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="docs">Docs<a class="anchor" aria-label="anchor" href="#docs"></a>
@@ -152,7 +164,7 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 <li>
 <a href="https://gmod.org/ggbandage/articles/layout-options.html">Layout options</a>: walks, facets, layouts, genes, scales and the spec</li>
 <li>
-<a href="https://gmod.org/ggbandage/articles/walk-rows.html">Walk rows</a>: reading the bars</li>
+<a href="https://gmod.org/ggbandage/articles/walk-rows.html">Walk rows</a>: how to read the walk-row bars</li>
 <li>
 <a href="https://gmod.org/ggbandage/reference/">Reference</a>: every function and its arguments</li>
 </ul>
@@ -166,18 +178,19 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 <li>
 <a href="https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer" class="external-link">jbrowse-plugin-graphgenomeviewer</a>: the same graphs in JBrowse 2</li>
 <li>
-<a href="https://github.com/GMOD/ggtubemap" class="external-link">ggtubemap</a>: tube maps of the GFA <code><a href="reference/bandage_gfa.html">bandage_gfa()</a></code> returns</li>
+<a href="https://github.com/GMOD/ggtubemap" class="external-link">ggtubemap</a>: tube maps of a region exported with <code><a href="reference/bandage_gfa.html">bandage_gfa()</a></code>
+</li>
 <li>
-<a href="https://github.com/GMOD/ggjbrowse" class="external-link">ggjbrowse</a>: gene tracks to stack above</li>
+<a href="https://github.com/GMOD/ggjbrowse" class="external-link">ggjbrowse</a>: gene tracks to stack above these figures</li>
 <li><a href="https://jbrowse.org/jb2/docs/tutorials/#pangenomes" class="external-link">Pangenome tutorials on jbrowse.org</a></li>
 <li>
-<a href="https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works" class="external-link">How it works</a>: the JavaScript libraries behind it</li>
+<a href="https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works" class="external-link">How ggbandage works</a>: the JavaScript libraries it runs</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
 </h2>
-<p>GPL-3.0-or-later, as <a href="https://github.com/GMOD/bandage-core" class="external-link">bandage-core</a>, <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a> and <a href="https://www.ogdf.uni-osnabrueck.de/" class="external-link">OGDF</a> are.</p>
+<p>GPL-3.0-or-later, the license of <a href="https://github.com/GMOD/bandage-core" class="external-link">bandage-core</a>, <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a> and <a href="https://www.ogdf.uni-osnabrueck.de/" class="external-link">OGDF</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
