@@ -362,3 +362,13 @@ gfa-to-tabix 2.0.0:
 ```console
 gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 -o ecoli_pggb_format2
 ```
+
+## Releasing
+
+- Set `Version:` in DESCRIPTION to the release, such as `0.2.0`, and rename
+  NEWS.md's `# ggbandage (development version)` heading to `# ggbandage 0.2.0`
+- Commit, then tag `v0.2.0` and push the tag. `release.yaml` runs R CMD check,
+  builds the source tarball and publishes a GitHub release with that NEWS.md
+  section as its notes
+- Then set the version to `0.2.0.9000` and start a new
+  `# ggbandage (development version)` section

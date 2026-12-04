@@ -1,6 +1,6 @@
 Package: ggbandage
 Title: Pangenome Graph Figures with 'ggplot2'
-Version: 0.1.0
+Version: 0.1.0.9000
 Authors@R: person("Colin", "Diesh", email = "colindiesh@berkeley.edu", role = c("aut", "cre"))
 Description: Lays out a GFA pangenome graph with the Bandage engine from
     '@jbrowse/bandage-core', run in 'V8', and draws it as 'ggplot2' layers.
