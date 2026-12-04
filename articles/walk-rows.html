@@ -92,12 +92,10 @@ falling into blocks A, B and C</div>
 </h2>
 <ul>
 <li>
-<strong>x:</strong> The x axis gives the distance from the left
-flank in bp, kb or Mb. The distance is counted along each walk, not in
-reference coordinates</li>
+<strong>x axis:</strong> distance from the left flank in bp, kb or
+Mb, counted along each walk rather than in reference coordinates</li>
 <li>
-<strong>Line beside a bar:</strong> The line beside each bar
-contains:
+<strong>Line beside a bar:</strong>
 <ul>
 <li>the bp the bar shows, such as 31 kb for GRCh38 at KIV-2</li>
 <li>
@@ -246,8 +244,8 @@ each walk</li>
 <li>
 <strong>Readout vs layout:</strong> A layout’s walk key counts the
 whole cut, including the <code>context</code> bp past each end of the
-region. For the GRCh38 walk, the key reads 32.8 kb where the walk rows
-plot reads 31 kb</li>
+region. At KIV-2, the key reads 32.8 kb for GRCh38 and the walk rows
+read 31 kb</li>
 <li>
 <strong>A colour for a paralogue:</strong> A copy that the graph
 threads through a different reference paralogue is drawn in that
@@ -263,8 +261,9 @@ gradient</li>
 <strong>Letters:</strong> A block keeps the same letter wherever it
 recurs. A letter that appears twice in one row means the row walks some
 of the block’s nodes twice, or other sequence splits the block. A block
-counts once a stretch of it reaches 1.2% of the longest bar. The blocks
-depend on which rows are drawn, so another row can split a block</li>
+gets a letter once a stretch of it reaches 1.2% of the longest bar. The
+blocks depend on which rows are drawn, so another row can split a
+block</li>
 <li>
 <strong>Ribbons in a repeat:</strong> The ribbons show the one
 pairing of the copies that keeps both rows in order. Rows can still

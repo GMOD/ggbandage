@@ -32,10 +32,9 @@ and C
 
 ## Reading walk rows
 
-- **x:** The x axis gives the distance from the left flank in bp, kb or
-  Mb. The distance is counted along each walk, not in reference
-  coordinates
-- **Line beside a bar:** The line beside each bar contains:
+- **x axis:** distance from the left flank in bp, kb or Mb, counted
+  along each walk rather than in reference coordinates
+- **Line beside a bar:**
   - the bp the bar shows, such as 31 kb for GRCh38 at KIV-2
   - `≥` before that number where the walk’s contig runs on past an end
     of the bar
@@ -79,8 +78,8 @@ and C
 ## Edge cases
 
 - **Readout vs layout:** A layout’s walk key counts the whole cut,
-  including the `context` bp past each end of the region. For the GRCh38
-  walk, the key reads 32.8 kb where the walk rows plot reads 31 kb
+  including the `context` bp past each end of the region. At KIV-2, the
+  key reads 32.8 kb for GRCh38 and the walk rows read 31 kb
 - **A colour for a paralogue:** A copy that the graph threads through a
   different reference paralogue is drawn in that paralogue’s colours
 - **A reference that walks nodes twice:** A syng or pggb graph can fold
@@ -90,8 +89,8 @@ and C
   reference copy holds. The reference row itself stays a smooth gradient
 - **Letters:** A block keeps the same letter wherever it recurs. A
   letter that appears twice in one row means the row walks some of the
-  block’s nodes twice, or other sequence splits the block. A block
-  counts once a stretch of it reaches 1.2% of the longest bar. The
+  block’s nodes twice, or other sequence splits the block. A block gets
+  a letter once a stretch of it reaches 1.2% of the longest bar. The
   blocks depend on which rows are drawn, so another row can split a
   block
 - **Ribbons in a repeat:** The ribbons show the one pairing of the

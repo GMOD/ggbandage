@@ -76,16 +76,16 @@ grammar. BandageJS, JBrowse’s graph plugin and
 <code>genes</code>, <code>width</code> and <code>height</code>
 </li>
 <li>
-<code>...</code> passes any other part, named as the grammar names
-it</li>
+<code>...</code> takes any other part of the spec, under its name in
+the grammar</li>
 <li>
 <code><a href="../reference/bandage_layout.html">?bandage_layout</a></code> lists every argument</li>
 <li>bandage-core’s <a href="https://github.com/GMOD/bandage-core/blob/main/docs/spec.md" class="external-link">GraphSpec
 reference</a> lists every key of the spec with its default</li>
 </ul>
 <p>bandage-core rejects a key that the grammar does not have, and its
-error names the keys it accepts. A misspelt or flat key such as
-<code>nodeWidth = "uniform"</code> stops with
+error lists the keys it accepts. For example,
+<code>nodeWidth = "uniform"</code> fails with
 <code>nodeWidth is no key here</code> and a list of the spec’s
 parts.</p>
 <p>The layout keeps the spec as you stated it in <code>$spec</code>, and
@@ -183,16 +183,19 @@ nests it, and pass it through <code>...</code>. The spec’s
 becomes
 <code>nodes = list(encoding = list(color = list(field = "depth")))</code>.</p>
 <ul>
-<li>ggbandage sends the spec to bandage-core as JSON, and it writes a
-vector of length one as a single value, not an array. Where the grammar
-expects an array of one item, such as a scale’s <code>range</code> with
-one colour or <code>names</code> with one gene, write
-<code>list(x)</code> or <code>I(x)</code>. The arguments
+<li>ggbandage sends the spec as JSON, where a vector of length one
+becomes a single value. Where the grammar expects an array of one item,
+such as a scale’s <code>range</code> with one colour or
+<code>names</code> with one gene, write <code>list(x)</code> or
+<code>I(x)</code>
+</li>
+<li>
 <code>haplotypes</code>, <code>walks</code>, a walk’s
 <code>passes</code>, and the genes’ <code>contigs</code> and
-<code>names</code> do this for you</li>
-<li>Only the arguments documented to do so, such as <code>passes</code>
-and <code>frequencies</code>, turn a data frame into a list of rows</li>
+<code>names</code> already send arrays</li>
+<li>A data frame becomes a list of rows in the arguments that say so,
+such as <code>passes</code> and <code>frequencies</code>
+</li>
 </ul>
 </div>
 <div class="section level2">
@@ -215,7 +218,7 @@ and <code>skipped</code>
 <p>For each channel in the spec that has a field,
 <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps the field with <code>aes()</code> and adds
 the <code>scale_*_bandage_*()</code> scale for bandage-core’s scheme.
-That scale takes its colours from bandage-core, so a field gets the same
+The scale uses bandage-core’s colours, so a field is drawn in the same
 colours in R and in BandageJS.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">gfa</span><span class="op">)</span></span>
@@ -248,13 +251,14 @@ channel’s <code>scale</code>
 <code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> refuses a mapping to an expression, such
 as <code>aes(colour = depth &gt; 2)</code>, because no host can read it.
 Map a column instead</li>
-<li>A constant set through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, such as
-<code>colour = I("red")</code>, adds no channel, so the spec keeps the
-channel it already stated. The layers draw bandage-core’s colours,
-widths and alphas through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>. The lanes of a lifted walk
-therefore keep bandage-core’s colours, unless
-<code>resolve = list(scale = list(color = "shared"))</code> puts them on
-one scale by <code>progress</code> or <code>position</code>
+<li>A constant set with <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, such as
+<code>colour = I("red")</code>, adds no channel, and the spec keeps the
+channel it had</li>
+<li>The layers draw bandage-core’s colours, widths and alphas with
+<code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, so the lanes of a lifted walk keep bandage-core’s
+colours. To put the lanes on one scale by <code>progress</code> or
+<code>position</code>, set
+<code>resolve = list(scale = list(color = "shared"))</code>
 </li>
 </ul>
 </div>

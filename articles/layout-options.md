@@ -6,7 +6,7 @@ graph plugin and `bandage-figure` read the same spec.
 
 - The arguments build the spec’s `data`, `layout`, `walks`, `facet`,
   `genes`, `width` and `height`
-- `...` passes any other part, named as the grammar names it
+- `...` takes any other part of the spec, under its name in the grammar
 - [`?bandage_layout`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   lists every argument
 - bandage-core’s [GraphSpec
@@ -14,9 +14,8 @@ graph plugin and `bandage-figure` read the same spec.
   lists every key of the spec with its default
 
 bandage-core rejects a key that the grammar does not have, and its error
-names the keys it accepts. A misspelt or flat key such as
-`nodeWidth = "uniform"` stops with `nodeWidth is no key here` and a list
-of the spec’s parts.
+lists the keys it accepts. For example, `nodeWidth = "uniform"` fails
+with `nodeWidth is no key here` and a list of the spec’s parts.
 
 The layout keeps the spec as you stated it in `$spec`, and the spec as
 resolved on the graph, with every default filled in and each domain
@@ -43,14 +42,14 @@ nested the way the spec nests it, and pass it through `...`. The spec’s
 `{ "nodes": { "encoding": { "color": { "field": "depth" } } } }` becomes
 `nodes = list(encoding = list(color = list(field = "depth")))`.
 
-- ggbandage sends the spec to bandage-core as JSON, and it writes a
-  vector of length one as a single value, not an array. Where the
-  grammar expects an array of one item, such as a scale’s `range` with
-  one colour or `names` with one gene, write `list(x)` or `I(x)`. The
-  arguments `haplotypes`, `walks`, a walk’s `passes`, and the genes’
-  `contigs` and `names` do this for you
-- Only the arguments documented to do so, such as `passes` and
-  `frequencies`, turn a data frame into a list of rows
+- ggbandage sends the spec as JSON, where a vector of length one becomes
+  a single value. Where the grammar expects an array of one item, such
+  as a scale’s `range` with one colour or `names` with one gene, write
+  `list(x)` or `I(x)`
+- `haplotypes`, `walks`, a walk’s `passes`, and the genes’ `contigs` and
+  `names` already send arrays
+- A data frame becomes a list of rows in the arguments that say so, such
+  as `passes` and `frequencies`
 
 ## Fields, aes() and scales
 
@@ -64,8 +63,8 @@ A channel’s `field` names a column of one of the layout’s tables:
 For each channel in the spec that has a field,
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
 maps the field with `aes()` and adds the `scale_*_bandage_*()` scale for
-bandage-core’s scheme. That scale takes its colours from bandage-core,
-so a field gets the same colours in R and in BandageJS.
+bandage-core’s scheme. The scale uses bandage-core’s colours, so a field
+is drawn in the same colours in R and in BandageJS.
 
 ``` r
 
@@ -98,10 +97,11 @@ BandageJS and JBrowse read.
 - [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   refuses a mapping to an expression, such as `aes(colour = depth > 2)`,
   because no host can read it. Map a column instead
-- A constant set through [`I()`](https://rdrr.io/r/base/AsIs.html), such
-  as `colour = I("red")`, adds no channel, so the spec keeps the channel
-  it already stated. The layers draw bandage-core’s colours, widths and
-  alphas through [`I()`](https://rdrr.io/r/base/AsIs.html). The lanes of
-  a lifted walk therefore keep bandage-core’s colours, unless
-  `resolve = list(scale = list(color = "shared"))` puts them on one
-  scale by `progress` or `position`
+- A constant set with [`I()`](https://rdrr.io/r/base/AsIs.html), such as
+  `colour = I("red")`, adds no channel, and the spec keeps the channel
+  it had
+- The layers draw bandage-core’s colours, widths and alphas with
+  [`I()`](https://rdrr.io/r/base/AsIs.html), so the lanes of a lifted
+  walk keep bandage-core’s colours. To put the lanes on one scale by
+  `progress` or `position`, set
+  `resolve = list(scale = list(color = "shared"))`

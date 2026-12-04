@@ -164,9 +164,9 @@ ggbandage also reads that pair, given the path to the
 <h2 id="making-a-walk-file">Making a walk file<a class="anchor" aria-label="anchor" href="#making-a-walk-file"></a>
 </h2>
 <p>Install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a> or
-with <code>cargo install gfa-to-tabix</code>. Version 5.0 writes walk
-format 8, which is the format ggbandage reads. Rebuild any walk file
-made with an older version.</p>
+with <code>cargo install gfa-to-tabix</code>. ggbandage reads walk
+format 8, which gfa-to-tabix writes from version 5.0, so rebuild any
+walk file made with an older version.</p>
 <ul>
 <li>
 <p>If the graph comes as a <code>.gbz</code> file, as HPRC graphs
@@ -231,8 +231,8 @@ pass the text to any tool that reads GFA, such as odgi or ggtubemap’s
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">gfa</span>, <span class="st">"kiv2.gfa"</span><span class="op">)</span></span></code></pre></div>
 <p>Each W line in the output contains the haplotype’s contig and the
 walk’s span on that contig, such as
-<code>W HG00133 2 CM090065.1 162127148 162293018</code>. These spans
-locate each haplotype’s sequence in its assembly.</p>
+<code>W HG00133 2 CM090065.1 162127148 162293018</code>. With these
+spans you can find each haplotype’s sequence in its assembly.</p>
 </div>
 <div class="section level2">
 <h2 id="a-syng-graph-of-a-region">A syng graph of a region<a class="anchor" aria-label="anchor" href="#a-syng-graph-of-a-region"></a>

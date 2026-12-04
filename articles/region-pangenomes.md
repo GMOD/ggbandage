@@ -50,9 +50,9 @@ to the `.segs.bed.gz` file or the prefix `graph`.
 
 Install gfa-to-tabix 5.0 or later from its
 [releases](https://github.com/GMOD/gfa-to-tabix/releases) or with
-`cargo install gfa-to-tabix`. Version 5.0 writes walk format 8, which is
-the format ggbandage reads. Rebuild any walk file made with an older
-version.
+`cargo install gfa-to-tabix`. ggbandage reads walk format 8, which
+gfa-to-tabix writes from version 5.0, so rebuild any walk file made with
+an older version.
 
 - If the graph comes as a `.gbz` file, as HPRC graphs do, convert it to
   GFA:
@@ -114,8 +114,8 @@ writeLines(gfa, "kiv2.gfa")
 
 Each W line in the output contains the haplotype’s contig and the walk’s
 span on that contig, such as
-`W HG00133 2 CM090065.1 162127148 162293018`. These spans locate each
-haplotype’s sequence in its assembly.
+`W HG00133 2 CM090065.1 162127148 162293018`. With these spans you can
+find each haplotype’s sequence in its assembly.
 
 ## A syng graph of a region
 
