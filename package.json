@@ -17,6 +17,6 @@
     "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "tsrs": "7.1.0-beta.tsrs6"
+    "tsrs": "7.1.0-beta.tsrs7"
   }
 }
