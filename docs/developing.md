@@ -1,6 +1,6 @@
 # Developing
 
-## How it works
+## How ggbandage works
 
 ggbandage runs the same JavaScript as
 [BandageJS](https://github.com/GMOD/BandageJS) and the JBrowse graph genome

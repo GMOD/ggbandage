@@ -27,5 +27,6 @@ footer:
     right: [built_with]
   components:
     gmod: >
-      Part of [GMOD](https://gmod.org), with [JBrowse](https://jbrowse.org).
-      Layouts after [Bandage](https://github.com/rrwick/Bandage).
+      ggbandage is a [GMOD](https://gmod.org) project, like
+      [JBrowse](https://jbrowse.org), and draws the layouts of
+      [Bandage](https://github.com/rrwick/Bandage).
