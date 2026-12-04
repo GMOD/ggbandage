@@ -10,3 +10,22 @@ navbar:
     gallery:
       text: Gallery
       href: https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md
+home:
+  sidebar:
+    structure: [links, credits, license, citation, authors, dev]
+    components:
+      credits:
+        title: Derived from
+        text: >
+          [Bandage](https://github.com/rrwick/Bandage), by Ryan Wick and
+          colleagues: [Wick et al.
+          2015](https://doi.org/10.1093/bioinformatics/btv383), Bioinformatics
+          31(20)
+footer:
+  structure:
+    left: [gmod]
+    right: [built_with]
+  components:
+    gmod: >
+      Part of [GMOD](https://gmod.org), with [JBrowse](https://jbrowse.org).
+      Layouts after [Bandage](https://github.com/rrwick/Bandage).
