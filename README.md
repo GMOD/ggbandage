@@ -68,18 +68,18 @@ picks walks by their [PanSN](https://github.com/pangenome/PanSN-spec)
 
 ## Docs
 
-The [site](https://gmod.github.io/ggbandage/) has the articles and a reference
+The [site](https://gmod.org/ggbandage/) has the articles and a reference
 page for every function.
 
 - [Gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md): every
   figure with its code
-- [Your own data](https://gmod.github.io/ggbandage/articles/region-pangenomes.html):
+- [Your own data](https://gmod.org/ggbandage/articles/region-pangenomes.html):
   building, hosting and exporting a region of a graph
-- [Layout options](https://gmod.github.io/ggbandage/articles/layout-options.html):
+- [Layout options](https://gmod.org/ggbandage/articles/layout-options.html):
   walks, facets, layouts, genes, scales and the spec
-- [Walk rows](https://gmod.github.io/ggbandage/articles/walk-rows.html): reading
+- [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): reading
   the bars
-- [Reference](https://gmod.github.io/ggbandage/reference/): every function and
+- [Reference](https://gmod.org/ggbandage/reference/): every function and
   its arguments
 
 ## See also

@@ -5,7 +5,7 @@ Authors@R: person("Colin", "Diesh", email = "colindiesh@berkeley.edu", role = c(
 Description: Lays out a GFA pangenome graph with the Bandage engine from
     '@jbrowse/bandage-core', run in 'V8', and draws it as 'ggplot2' layers.
 License: GPL (>= 3)
-URL: https://gmod.github.io/ggbandage/, https://github.com/GMOD/ggbandage
+URL: https://gmod.org/ggbandage/, https://github.com/GMOD/ggbandage
 BugReports: https://github.com/GMOD/ggbandage/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
