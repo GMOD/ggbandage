@@ -1,0 +1,20 @@
+# ggbandage: Pangenome Graph Figures with 'ggplot2'
+
+Lays out a GFA pangenome graph with the Bandage engine from
+'@jbrowse/bandage-core', run in 'V8', and draws it as 'ggplot2' layers.
+
+## See also
+
+Useful links:
+
+- <https://github.com/GMOD/ggbandage>
+
+- Report bugs at <https://github.com/GMOD/ggbandage/issues>
+
+## Author
+
+**Maintainer**: Colin Diesh <colindiesh@berkeley.edu>
+
+Authors:
+
+- Colin Diesh <colindiesh@berkeley.edu>
