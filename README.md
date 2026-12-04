@@ -37,10 +37,10 @@ autoplot(g)
 
 ![GRCh38 and HG00097#1 at LPA's KIV-2 repeat, a panel each, shaded yellow to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips](https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/kiv2_walks.png)
 
-`bandage_layout()` takes a graph and returns its nodes, edges and walks as data
-frames, laid out as Bandage lays them out; `autoplot()` draws them. `walks`
-lifts the walks it names out of the graph, here coloured along their length, and
-`facet` gives each a panel.
+- `bandage_layout()` lays the graph out as Bandage does and returns its nodes,
+  edges and walks as data frames, which `autoplot()` draws
+- `walks` draws each named walk along its path, shaded from start to end
+- `facet = "walk"` puts each walk in a separate panel
 
 ## Gallery
 
@@ -60,7 +60,8 @@ More, with code, in
   `bandage_layout("graph.gfa")`
 - **A region of a whole-genome pangenome**, read from a
   [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths) index
-  with `region`, as in Usage. HPRC v2.1 on GRCh38 is hosted at the URL there.
+  with `region`. The Usage example reads the HPRC v2.1 index hosted on
+  jbrowse.org
 - **Your own pangenome**: install gfa-to-tabix 5.0 or later from its
   [releases](https://github.com/GMOD/gfa-to-tabix/releases) and index it:
 
@@ -69,9 +70,9 @@ vg convert -f graph.gbz > graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 ```
 
-With `--refs GRCh38`, `region` takes GRCh38 coordinates. `haplotypes` picks
-walks by their [PanSN](https://github.com/pangenome/PanSN-spec) name,
-`sample#haplotype`.
+- `--refs GRCh38` means `region` is given in GRCh38 coordinates
+- `haplotypes` picks walks by the `sample#haplotype` part of their
+  [PanSN](https://github.com/pangenome/PanSN-spec) name
 
 ## Docs
 
@@ -84,8 +85,8 @@ for every function.
   building, hosting and exporting a region of a graph
 - [Layout options](https://gmod.org/ggbandage/articles/layout-options.html):
   walks, facets, layouts, genes, scales and the spec
-- [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): reading the
-  bars
+- [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how to read
+  the walk-row bars
 - [Reference](https://gmod.org/ggbandage/reference/): every function and its
   arguments
 
@@ -95,15 +96,17 @@ for every function.
   browser
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   the same graphs in JBrowse 2
-- [ggtubemap](https://github.com/GMOD/ggtubemap): tube maps of the GFA
-  `bandage_gfa()` returns
+- [ggtubemap](https://github.com/GMOD/ggtubemap): tube maps of a region exported
+  with `bandage_gfa()`
 - [ggjbrowse](https://github.com/GMOD/ggjbrowse): gene tracks to stack above
+  these figures
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
-- [How it works](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works):
-  the JavaScript libraries behind it
+- [How ggbandage works](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works):
+  the JavaScript libraries it runs
 
 ## License
 
-GPL-3.0-or-later, as [bandage-core](https://github.com/GMOD/bandage-core),
+GPL-3.0-or-later, the license of
+[bandage-core](https://github.com/GMOD/bandage-core),
 [Bandage](https://github.com/rrwick/Bandage) and
-[OGDF](https://www.ogdf.uni-osnabrueck.de/) are.
+[OGDF](https://www.ogdf.uni-osnabrueck.de/).
