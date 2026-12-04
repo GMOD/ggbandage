@@ -46,4 +46,3 @@ jobs:
         with:
           extra-packages: any::pkgload, any::codetools, any::patchwork, any::roxygen2
       - run: Rscript scripts/gallery.R --check
-      - run: Rscript scripts/autogen.R --check

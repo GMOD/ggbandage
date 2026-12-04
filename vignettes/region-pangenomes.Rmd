@@ -1,8 +1,8 @@
 ---
-title: "Region-specific pangenomes"
+title: "Your own data"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Region-specific pangenomes}
+  %\VignetteIndexEntry{Your own data}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -45,26 +45,30 @@ pair too, given the `.segs.bed.gz` or the prefix `graph`.
 
 ## Making a walk file
 
-1. Convert the graph to GFA if it ships as `.gbz`, as HPRC's do:
+Install gfa-to-tabix 5.0 or later from its
+[releases](https://github.com/GMOD/gfa-to-tabix/releases), or with
+`cargo install gfa-to-tabix`. Version 5.0 writes walk format 8, the one
+ggbandage reads; rebuild a walk file an older version wrote.
 
-   ```console
-   vg convert -f graph.gbz > graph.gfa
-   ```
+- Convert the graph to GFA if it ships as `.gbz`, as HPRC's do:
 
-2. Index it with gfa-to-tabix 5.0 or later, which writes walk format 8, the
-   one ggbandage reads, naming the genome whose coordinates `region` will use:
+  ```console
+  vg convert -f graph.gbz > graph.gfa
+  ```
 
-   ```console
-   gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
-   ```
+- Index it, naming the genome whose coordinates `region` will use:
 
-   That writes `graph.GRCh38.walks.gz` and its directory
-   `graph.GRCh38.walks.gz.idx`
+  ```console
+  gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
+  ```
 
-3. Read it from disk, or put the `.walks.gz` and its `.idx` on a web server.
-   A server that answers range requests, as Amazon S3 does, sends each tile
-   ggbandage asks for. One without range support, such as
-   `python -m http.server`, sends the whole file on every read
+  That writes `graph.GRCh38.walks.gz` and its directory
+  `graph.GRCh38.walks.gz.idx`
+
+- Read it from disk, or put the `.walks.gz` and its `.idx` on a web server.
+  A server that answers range requests, as Amazon S3 does, sends each tile
+  ggbandage asks for. One without range support, such as
+  `python -m http.server`, sends the whole file on every read
 
 ## Reading a region
 
@@ -108,12 +112,12 @@ HPRC walk file, with no alignment step:
 scripts/build-syng-region.sh chr1:25,250,000-25,450,000 rhd HG01258#2,HG01106#1
 ```
 
-1. `bandage_gfa()` cuts the region, and its W lines give each haplotype's
-   contig span
-2. The script fetches each span from GenBank, and GRCh38's and CHM13's from
-   UCSC, all on GRCh38's strand
-3. [impg](https://github.com/pangenome/impg) builds the syng graph and writes
-   `rhd.syng.gfa.gz`
+- `bandage_gfa()` cuts the region, and its W lines give each haplotype's
+  contig span
+- The script fetches each span from GenBank, and GRCh38's and CHM13's from
+  UCSC, all on GRCh38's strand
+- [impg](https://github.com/pangenome/impg) builds the syng graph and writes
+  `rhd.syng.gfa.gz`
 
 ggbandage ships the RHD graph the script built, and the gallery draws it:
 
@@ -122,6 +126,4 @@ rhd <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")
 autoplot(bandage_layout(rhd))
 ```
 
-- `IMPG` names the impg binary, `impg` on the `PATH` by default
-- The [developing notes](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md)
-  cover how the cut reaches V8, and timings on the HPRC segment index
+`IMPG` names the impg binary, `impg` on the `PATH` by default.

@@ -10,10 +10,16 @@ vignette: >
 `bandage_layout()` builds a graph spec in bandage-core's grammar, the spec
 BandageJS, JBrowse's graph plugin and `bandage-figure` read too. Its arguments
 build the spec's `data`, `layout`, `walks`, `facet`, `genes`, `width` and
-`height`; `...` takes any other part, spelled as the grammar spells it. Core
-refuses a key the grammar does not have and names the keys it takes, so a
+`height`; `...` takes any other part, spelled as the grammar spells it.
+`?bandage_layout` lists every argument, and bandage-core's
+[GraphSpec reference](https://github.com/GMOD/bandage-core/blob/main/docs/spec.md)
+every key of the spec with its default.
+
+Core refuses a key the grammar does not have and names the keys it takes, so a
 misspelt or flat key such as `nodeWidth = "uniform"` stops with
-`nodeWidth is no key here` and the spec's parts.
+`nodeWidth is no key here` and the spec's parts. The layout keeps the spec as
+stated, and the spec as resolved on the graph, every default filled and each
+domain measured, as `$meta$spec`.
 
 | Argument | Effect |
 | --- | --- |
@@ -29,6 +35,21 @@ misspelt or flat key such as `nodeWidth = "uniform"` stops with
 | `nodes = list(encoding = list(color = list(field = "depth")))` | Nodes coloured by depth, in core's `depth` scheme |
 | `data = list(links = "between")` | On a walk file, the links any haplotype takes between the nodes shown, not only those the shown haplotypes walk |
 
+## Writing a part in R
+
+A part is a named `list()`, nested as the spec nests it, so the spec's
+`{ "nodes": { "encoding": { "color": { "field": "depth" } } } }` is
+`nodes = list(encoding = list(color = list(field = "depth")))`, passed through
+`...`.
+
+- The spec goes to core as JSON, and a vector of length one goes out as a
+  single value, not an array. Where the grammar wants an array of one, such as
+  a scale's `range` of one colour or one gene's `names`, write `list(x)` or
+  `I(x)`. The arguments do this for the arrays they state: `haplotypes`,
+  `walks`, a walk's `passes`, and the genes' `contigs` and `names`
+- A data frame is a list of rows only where an argument says so, as `passes`
+  and `frequencies` do
+
 ## Fields, aes() and scales
 
 A channel's `field` is a column of the layout's tables: nodes have `node`,
@@ -37,9 +58,7 @@ A channel's `field` is a column of the layout's tables: nodes have `node`,
 and `slot`. `autoplot()` maps each channel of the spec with a field as
 `aes()` and adds the `scale_*_bandage_*()` scale of core's scheme, whose
 colours come from core's own scale, so the same field draws the same colours
-in R and in BandageJS. A lifted walk's lanes keep core's colours through
-`I()`, unless `resolve = list(scale = list(color = "shared"))` puts them on
-one scale by `progress` or `position`.
+in R and in BandageJS.
 
 ```r
 g <- bandage_layout(gfa)
@@ -52,7 +71,20 @@ ggplot(g) +
   scale_linewidth_bandage(range = c(1, 9))    # widths in px
 ```
 
+## Writing a plot back as a spec
+
 `bandage_spec()` writes a plot back as a spec, a list that
 `jsonlite::toJSON(auto_unbox = TRUE)` turns into the JSON BandageJS and
-JBrowse read. A mapping must name a field: `aes(colour = depth > 2)` is an
-expression no host can read, and `bandage_spec()` refuses it.
+JBrowse read:
+
+- A field mapped with `aes()` on `geom_bandage_nodes()` or
+  `geom_bandage_edges()` becomes that part's channel `field`: `colour` the
+  `color` channel, `linewidth` `strokeWidth` and `alpha` `opacity`
+- The scale `+` gives that aesthetic becomes the channel's `scale`
+- A mapping must name a column: an expression, such as
+  `aes(colour = depth > 2)`, is one no host can read, and is refused
+- A constant through `I()`, such as `colour = I("red")`, states no channel, so
+  the spec keeps what it stated. The layers draw core's own colours, widths and
+  alphas through `I()`, which is why a lifted walk's lanes keep core's colours
+  unless `resolve = list(scale = list(color = "shared"))` puts them on one
+  scale by `progress` or `position`
