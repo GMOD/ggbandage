@@ -10,19 +10,10 @@ what R adds: which argument states which key, how a part is written as a
 
 ## Arguments and the keys they state
 
-| Argument          | The spec's key                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `gfa`             | `data.url`, and `data.format.type`: `walks`, `tabix` or `gfa`, from the file name                                                  |
-| `region`          | `data.region`, read 1-based as a genome browser writes it and stated 0-based, as core reads it                                     |
-| `haplotypes`      | `data.haplotypes`                                                                                                                  |
-| `context`         | `data.context`                                                                                                                     |
-| `frequencies`     | `data.frequencies`, a data frame of `name` and `frequency` or a named vector, as a map                                             |
-| `layout`          | `layout`: a mode alone, as `layout.mode`, or the whole part                                                                        |
-| `walks`           | `walks`: a name alone, as `{ name }`, or the grammar's walk entries, a `passes` data frame as a list of rows                       |
-| `facet`, `ncol`   | `facet`: a field alone, as `facet.field`, and `ncol` as `facet.columns`                                                            |
-| `genes`           | `genes`: a file alone, as `genes.data.url`, its `format.type` (`bed` or `gff3`) from the file name and its `index` found beside it |
-| `width`, `height` | `width`, `height`                                                                                                                  |
-| `...`             | any other part, as the grammar spells it; a `data` here adds keys to the ones the arguments state                                  |
+Each argument of [`bandage_layout()`](#bandage_layout) states a key of the
+spec, which its row in the table below names: `gfa` the `data.url` and its
+format, `region` `data.region`, `layout`, `walks`, `facet` and `genes` their
+parts, alone or whole, and `...` any other part as the grammar spells it.
 
 Core refuses a key the grammar does not have and names the keys it takes, so a
 misspelt or flat key, such as `nodeWidth = "uniform"`, stops with the spec's
