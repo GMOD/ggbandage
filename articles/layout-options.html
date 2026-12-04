@@ -68,20 +68,29 @@
     
     
 <p><code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> builds a graph spec in bandage-core’s
-grammar, the spec BandageJS, JBrowse’s graph plugin and
-<code>bandage-figure</code> read too. Its arguments build the spec’s
-<code>data</code>, <code>layout</code>, <code>walks</code>,
-<code>facet</code>, <code>genes</code>, <code>width</code> and
-<code>height</code>; <code>...</code> takes any other part, spelled as
-the grammar spells it. <code><a href="../reference/bandage_layout.html">?bandage_layout</a></code> lists every
-argument, and bandage-core’s <a href="https://github.com/GMOD/bandage-core/blob/main/docs/spec.md" class="external-link">GraphSpec
-reference</a> lists every key of the spec with its default.</p>
-<p>Core refuses a key the grammar does not have and names the keys it
-takes, so a misspelt or flat key such as
+grammar. BandageJS, JBrowse’s graph plugin and
+<code>bandage-figure</code> read the same spec.</p>
+<ul>
+<li>The arguments build the spec’s <code>data</code>,
+<code>layout</code>, <code>walks</code>, <code>facet</code>,
+<code>genes</code>, <code>width</code> and <code>height</code>
+</li>
+<li>
+<code>...</code> passes any other part, named as the grammar names
+it</li>
+<li>
+<code><a href="../reference/bandage_layout.html">?bandage_layout</a></code> lists every argument</li>
+<li>bandage-core’s <a href="https://github.com/GMOD/bandage-core/blob/main/docs/spec.md" class="external-link">GraphSpec
+reference</a> lists every key of the spec with its default</li>
+</ul>
+<p>bandage-core rejects a key that the grammar does not have, and its
+error names the keys it accepts. A misspelt or flat key such as
 <code>nodeWidth = "uniform"</code> stops with
-<code>nodeWidth is no key here</code> and the spec’s parts. The layout
-keeps the spec as stated, and the spec as resolved on the graph, every
-default filled and each domain measured, as <code>$meta$spec</code>.</p>
+<code>nodeWidth is no key here</code> and a list of the spec’s
+parts.</p>
+<p>The layout keeps the spec as you stated it in <code>$spec</code>, and
+the spec as resolved on the graph, with every default filled in and each
+domain measured, in <code>$meta$spec</code>.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -94,108 +103,120 @@ default filled and each domain measured, as <code>$meta$spec</code>.</p>
 <tbody>
 <tr class="odd">
 <td><code>walks = c("GRCh38", "HG00097#1")</code></td>
-<td>Haplotypes to colour, each named in full or by a prefix</td>
+<td>Colours these haplotypes, each named in full or by a prefix</td>
 </tr>
 <tr class="even">
 <td><code>walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))</code></td>
-<td>A walk coloured by pass: each trip it makes round nodes it steps
-again takes its own colour.
+<td>Colours a walk by pass. Each time the walk goes round nodes it has
+already stepped on, that pass gets a separate colour.
 <code>passes = data.frame(pass = 0:1, name = c("first", "second"))</code>
-names them, counted from 0. Its walk row under
-<code>hues = "walk"</code> takes the same colours, and
-<code><a href="../reference/bandage_pass_bar.html">bandage_pass_bar()</a></code> draws the passes along the walk
+names the passes, counted from 0. The walk’s row under
+<code>hues = "walk"</code> uses the same colours, and
+<code><a href="../reference/bandage_pass_bar.html">bandage_pass_bar()</a></code> draws the passes along that walk
 alone</td>
 </tr>
 <tr class="odd">
 <td><code>facet = "walk", ncol = 2</code></td>
-<td>One panel per walk, two across</td>
+<td>Draws one panel per walk, two across</td>
 </tr>
 <tr class="even">
 <td><code>layout = list(engine = "stress")</code></td>
-<td>Reference drawn straight, variants hanging off it. Default is
-Bandage’s force-directed layout</td>
+<td>Draws the reference straight, with variants hanging off it. The
+default is Bandage’s force-directed layout</td>
 </tr>
 <tr class="odd">
 <td><code>layout = list(spread = "compress")</code></td>
-<td>Long and short nodes drawn nearer the mean length, so one long
-insertion doesn’t fill the figure. Default draws length proportional to
-bp</td>
+<td>Draws long and short nodes nearer the mean length, so one long
+insertion doesn’t fill the figure. The default draws length proportional
+to bp</td>
 </tr>
 <tr class="even">
 <td><code>genes</code></td>
-<td>A GFF3 or BED file pinned onto the reference, or
-<code>list(data = list(url = , names = c("C4A", "C4B")))</code> to name
-only some</td>
+<td>Pins genes from a GFF3 or BED file onto the reference. Use
+<code>list(data = list(url = , names = c("C4A", "C4B")))</code> to keep
+only those genes</td>
 </tr>
 <tr class="odd">
 <td><code>width = 840, height = 400</code></td>
-<td>The size, in px of 1/96 in, of the panel the graph is drawn in.
-bandage-core places node lengths and gene names for that size, so give
-the size the panel comes out at: the gallery’s 9 by 5 in figures with
-the key on top have a panel of 840 by 400 px. Default: 1000 by 800</td>
+<td>Sets the size of the panel the graph is drawn in, in px of 1/96 in.
+bandage-core lays out node lengths and gene names for that size, so give
+the size of the panel in the saved figure. In the gallery’s 9 by 5 in
+figures with the key on top, the panel is 840 by 400 px. The default is
+1000 by 800</td>
 </tr>
 <tr class="even">
 <td><code>context = 30000</code></td>
-<td>On a walk file, 30 kb of reference past each end of
-<code>region</code>, so the drawing shows where straight reference meets
-the variation. Default: what the browser readers keep</td>
+<td>On a walk file, adds 30 kb of reference past each end of
+<code>region</code>, so the drawing shows where the straight reference
+meets the variation. The default is the amount the browser readers
+keep</td>
 </tr>
 <tr class="odd">
 <td><code>sites = list(small = list(show = TRUE))</code></td>
-<td>Every node drawn, however small at the figure’s size. Default leaves
-out sites drawn under 3 px long with the reference between where they
-attach, as the browser readers do at overview; the key’s last line
-counts them and the layout’s <code>sites</code> table lists them. Either
-way, with walks, a skip too short on screen to arch is drawn as its
-plain link and counted on that line</td>
+<td>Draws every node, however small at the figure’s size. By default the
+layout leaves out a site drawn under 3 px long when reference lies
+between the points where it attaches, as the browser readers do at
+overview. The key’s last line counts these sites, and the layout’s
+<code>sites</code> table lists them. With walks, in either case, a skip
+too short on screen to draw as an arch is drawn as a plain link and
+counted on the key’s last line</td>
 </tr>
 <tr class="even">
 <td><code>nodes = list(encoding = list(color = list(field = "depth")))</code></td>
-<td>Nodes coloured by depth, in core’s <code>depth</code> scheme</td>
+<td>Colours nodes by depth, in bandage-core’s <code>depth</code>
+scheme</td>
 </tr>
 <tr class="odd">
 <td><code>data = list(links = "between")</code></td>
-<td>On a walk file, the links any haplotype takes between the nodes
-shown, not only those the shown haplotypes walk</td>
+<td>On a walk file, draws the links any haplotype takes between the
+nodes shown. By default the layout draws only the links that the shown
+haplotypes walk</td>
 </tr>
 </tbody>
 </table>
 <div class="section level2">
 <h2 id="writing-a-part-in-r">Writing a part in R<a class="anchor" aria-label="anchor" href="#writing-a-part-in-r"></a>
 </h2>
-<p>A part is a named <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, nested as the spec nests it,
-so the spec’s
+<p>Write a part as a named <code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code>, nested the way the spec
+nests it, and pass it through <code>...</code>. The spec’s
 <code>{ "nodes": { "encoding": { "color": { "field": "depth" } } } }</code>
-is
-<code>nodes = list(encoding = list(color = list(field = "depth")))</code>,
-passed through <code>...</code>.</p>
+becomes
+<code>nodes = list(encoding = list(color = list(field = "depth")))</code>.</p>
 <ul>
-<li>The spec goes to core as JSON, and a vector of length one goes out
-as a single value, not an array. Where the grammar wants an array of
-one, such as a scale’s <code>range</code> of one colour or one gene’s
-<code>names</code>, write <code>list(x)</code> or <code>I(x)</code>. The
-arguments do this for the arrays they state: <code>haplotypes</code>,
-<code>walks</code>, a walk’s <code>passes</code>, and the genes’
-<code>contigs</code> and <code>names</code>
-</li>
-<li>A data frame is a list of rows only where an argument says so, as
-<code>passes</code> and <code>frequencies</code> do</li>
+<li>ggbandage sends the spec to bandage-core as JSON, and it writes a
+vector of length one as a single value, not an array. Where the grammar
+expects an array of one item, such as a scale’s <code>range</code> with
+one colour or <code>names</code> with one gene, write
+<code>list(x)</code> or <code>I(x)</code>. The arguments
+<code>haplotypes</code>, <code>walks</code>, a walk’s
+<code>passes</code>, and the genes’ <code>contigs</code> and
+<code>names</code> do this for you</li>
+<li>Only the arguments documented to do so, such as <code>passes</code>
+and <code>frequencies</code>, turn a data frame into a list of rows</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="fields-aes-and-scales">Fields, aes() and scales<a class="anchor" aria-label="anchor" href="#fields-aes-and-scales"></a>
 </h2>
-<p>A channel’s <code>field</code> is a column of the layout’s tables:
-nodes have <code>node</code>, <code>order</code>, <code>depth</code>,
-<code>length</code>, <code>rank</code>, <code>position</code> and
-<code>frequency</code>, links <code>from</code>, <code>to</code>,
-<code>depth</code> and <code>skipped</code>, and a lifted walk’s lanes
-<code>walk</code>, <code>lane</code>, <code>pass</code> and
-<code>slot</code>. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps each channel of the spec
-with a field as <code>aes()</code> and adds the
-<code>scale_*_bandage_*()</code> scale of core’s scheme, whose colours
-come from core’s own scale, so the same field draws the same colours in
-R and in BandageJS.</p>
+<p>A channel’s <code>field</code> names a column of one of the layout’s
+tables:</p>
+<ul>
+<li>nodes have <code>node</code>, <code>order</code>,
+<code>depth</code>, <code>length</code>, <code>rank</code>,
+<code>position</code> and <code>frequency</code>
+</li>
+<li>links have <code>from</code>, <code>to</code>, <code>depth</code>
+and <code>skipped</code>
+</li>
+<li>the lanes of a lifted walk have <code>walk</code>,
+<code>lane</code>, <code>pass</code> and <code>slot</code>
+</li>
+</ul>
+<p>For each channel in the spec that has a field,
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps the field with <code>aes()</code> and adds
+the <code>scale_*_bandage_*()</code> scale for bandage-core’s scheme.
+That scale takes its colours from bandage-core, so a field gets the same
+colours in R and in BandageJS.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">gfa</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>                                   <span class="co"># by position, scale_colour_bandage_rainbow()</span></span>
@@ -209,29 +230,29 @@ R and in BandageJS.</p>
 <div class="section level2">
 <h2 id="writing-a-plot-back-as-a-spec">Writing a plot back as a spec<a class="anchor" aria-label="anchor" href="#writing-a-plot-back-as-a-spec"></a>
 </h2>
-<p><code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> writes a plot back as a spec, a list that
-<code>jsonlite::toJSON(auto_unbox = TRUE)</code> turns into the JSON
-BandageJS and JBrowse read:</p>
+<p><code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> writes a plot back as a spec. The spec is
+an R list, and <code>jsonlite::toJSON(auto_unbox = TRUE)</code> turns it
+into the JSON that BandageJS and JBrowse read.</p>
 <ul>
 <li>A field mapped with <code>aes()</code> on
 <code><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes()</a></code> or <code><a href="../reference/geom_bandage_edges.html">geom_bandage_edges()</a></code>
-becomes that part’s channel <code>field</code>: <code>colour</code> the
-<code>color</code> channel, <code>linewidth</code>
-<code>strokeWidth</code> and <code>alpha</code>
-<code>opacity</code>
+becomes the <code>field</code> of a channel on that part.
+<code>colour</code> maps to the <code>color</code> channel,
+<code>linewidth</code> maps to <code>strokeWidth</code>, and
+<code>alpha</code> maps to <code>opacity</code>
 </li>
-<li>The scale <code>+</code> gives that aesthetic becomes the channel’s
-<code>scale</code>
+<li>The scale added with <code>+</code> for that aesthetic becomes the
+channel’s <code>scale</code>
 </li>
 <li>
 <code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> refuses a mapping to an expression, such
-as <code>aes(colour = depth &gt; 2)</code>, because no host can read it,
-so map a column</li>
-<li>A constant through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, such as
-<code>colour = I("red")</code>, states no channel, so the spec keeps
-what it stated. The layers draw core’s own colours, widths and alphas
-through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, which is why a lifted walk’s lanes keep core’s
-colours unless
+as <code>aes(colour = depth &gt; 2)</code>, because no host can read it.
+Map a column instead</li>
+<li>A constant set through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, such as
+<code>colour = I("red")</code>, adds no channel, so the spec keeps the
+channel it already stated. The layers draw bandage-core’s colours,
+widths and alphas through <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>. The lanes of a lifted walk
+therefore keep bandage-core’s colours, unless
 <code>resolve = list(scale = list(color = "shared"))</code> puts them on
 one scale by <code>progress</code> or <code>position</code>
 </li>

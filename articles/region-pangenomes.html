@@ -67,24 +67,31 @@
 
     
     
-<p>A whole-genome pangenome is too large to load into R. <a href="https://github.com/GMOD/gfa-to-tabix" class="external-link">gfa-to-tabix</a> indexes it
-once by reference coordinate, and ggbandage reads the graph of one
-region from that index. The index can be a local file or a URL, and the
-region comes back as a figure, as GFA for other tools, or as a syng
-graph of that region.</p>
-<p>ggbandage downloads the blocks under the region and no more: a cut at
-KIV-2 with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC
-walk file.</p>
+<p>A whole-genome pangenome is too large to load into R, so ggbandage
+works on one region at a time:</p>
+<ul>
+<li>
+<a href="https://github.com/GMOD/gfa-to-tabix" class="external-link">gfa-to-tabix</a>
+indexes the graph once by reference coordinate</li>
+<li>ggbandage reads the graph of one region from that index, which can
+be a local file or a URL</li>
+<li>You get the region back as a figure, as GFA for other tools, or as a
+syng graph of that region</li>
+</ul>
+<p>ggbandage downloads only the blocks under the region. It reads KIV-2
+with five haplotypes from the hosted 1.2 GB HPRC walk file in about 3
+s.</p>
 <div class="section level2">
 <h2 id="genome-graphs">Genome graphs<a class="anchor" aria-label="anchor" href="#genome-graphs"></a>
 </h2>
 <ul>
 <li>A <strong>genome graph</strong> stores DNA as sequence segments
-(nodes) joined by links (edges). <a href="https://gfa-spec.github.io/GFA-spec/GFA1.html" class="external-link">GFA</a> is its file
-format</li>
-<li>A <strong>pangenome graph</strong> holds many genomes, each
-haplotype as a <strong>walk</strong>: the segments it passes through.
-HPRC names a walk <code>sample#haplotype#contig</code>, such as
+(nodes) joined by links (edges). <a href="https://gfa-spec.github.io/GFA-spec/GFA1.html" class="external-link">GFA</a> is the file
+format for genome graphs</li>
+<li>A <strong>pangenome graph</strong> holds many genomes and stores
+each haplotype as a <strong>walk</strong>, the list of segments the
+haplotype passes through. HPRC names a walk
+<code>sample#haplotype#contig</code>, such as
 <code>HG00097#1#JBIRDD010000043.1</code>
 </li>
 <li>ggbandage also draws de novo assembly graphs, which have no
@@ -135,43 +142,50 @@ walks</li>
 <tr class="odd">
 <td>Draw it as</td>
 <td>walks lifted or faceted, and walk rows</td>
-<td>the graph’s shape, over megabases</td>
+<td>the graph’s structure, over megabases</td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> and <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> read
-either file, given a <code>region</code>.
-<code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> needs a walk file.</p>
-<p>gfa-to-tabix before 2.0, or with <code>--format 1</code>, writes a
-segment index as two files, <code>graph.segs.bed.gz</code> and
-<code>graph.links.bed.gz</code>. ggbandage reads that pair too, given
-the <code>.segs.bed.gz</code> or the prefix <code>graph</code>.</p>
+<ul>
+<li>
+<code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> and <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> read
+either kind of index, given a <code>region</code>
+</li>
+<li>
+<code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> needs a walk file</li>
+</ul>
+<p>Versions of gfa-to-tabix before 2.0, and later versions run with
+<code>--format 1</code>, write a segment index as two files,
+<code>graph.segs.bed.gz</code> and <code>graph.links.bed.gz</code>.
+ggbandage also reads that pair, given the path to the
+<code>.segs.bed.gz</code> file or the prefix <code>graph</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="making-a-walk-file">Making a walk file<a class="anchor" aria-label="anchor" href="#making-a-walk-file"></a>
 </h2>
-<p>Install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a>, or
+<p>Install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a> or
 with <code>cargo install gfa-to-tabix</code>. Version 5.0 writes walk
-format 8, the one ggbandage reads, so rebuild any walk file made with an
-older version.</p>
+format 8, which is the format ggbandage reads. Rebuild any walk file
+made with an older version.</p>
 <ul>
 <li>
-<p>Convert the graph to GFA if it ships as <code>.gbz</code>, as
-HPRC’s do:</p>
+<p>If the graph comes as a <code>.gbz</code> file, as HPRC graphs
+do, convert it to GFA:</p>
 <pre class="console"><code>vg convert -f graph.gbz &gt; graph.gfa</code></pre>
 </li>
 <li>
-<p>Index it, naming the genome whose coordinates <code>region</code>
-will use:</p>
+<p>Index the graph. <code>--refs</code> names the genome whose
+coordinates you will give in <code>region</code>:</p>
 <pre class="console"><code>gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
-<p>That writes <code>graph.GRCh38.walks.gz</code> and its directory
-<code>graph.GRCh38.walks.gz.idx</code></p>
+<p>The command writes <code>graph.GRCh38.walks.gz</code> and the
+directory <code>graph.GRCh38.walks.gz.idx</code></p>
 </li>
-<li><p>Read it from disk, or put the <code>.walks.gz</code> and its
-<code>.idx</code> on a web server. A server that answers range requests,
-as Amazon S3 does, sends each tile ggbandage asks for. One without range
-support, such as <code>python -m http.server</code>, sends the whole
-file on every read</p></li>
+<li><p>Read the walk file from disk, or put the <code>.walks.gz</code>
+file and its <code>.idx</code> directory on a web server. A server that
+supports range requests, such as Amazon S3, sends just the tiles
+ggbandage asks for. A server without range support, such as
+<code>python -m http.server</code>, sends the whole file on every
+read</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -184,34 +198,41 @@ file on every read</p></li>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">walks</span>, region <span class="op">=</span> <span class="st">"chr1:196,640,001-196,900,000"</span>, haplotypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00097#1"</span>, <span class="st">"HG02055#1"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <ul>
 <li>
-<code>region</code> takes a locus as a genome browser writes it.
-<code>"chr6"</code> stands for <code>GRCh38#0#chr6</code> when exactly
-one sequence ends that way</li>
+<code>region</code> takes a locus written the way a genome browser
+writes it. <code>"chr6"</code> matches <code>GRCh38#0#chr6</code> when
+exactly one sequence name ends that way</li>
 <li>
-<code>haplotypes</code> picks the <code>sample#haplotype</code>
-walks to cut, every one by default</li>
+<code>haplotypes</code> lists the <code>sample#haplotype</code>
+walks to include. The default is every walk</li>
 <li>
-<code>context</code> keeps that many bp of reference past each end,
-by default what the browser readers keep</li>
+<code>context</code> adds that many bp of reference past each end of
+the region. The default is the amount the browser readers keep</li>
 <li>
-<code>links</code> picks the links drawn: <code>"walked"</code>, the
-default, those walked by the haplotypes shown, or
-<code>"between"</code>, those taken by any haplotype between the nodes
-shown</li>
+<code>links</code> chooses which links to draw:
+<ul>
+<li>
+<code>"walked"</code>, the default, draws the links that the shown
+haplotypes walk</li>
+<li>
+<code>"between"</code> draws the links that any haplotype takes
+between the shown nodes</li>
+</ul>
+</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="exporting-a-region">Exporting a region<a class="anchor" aria-label="anchor" href="#exporting-a-region"></a>
 </h2>
-<p><code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> returns the region as GFA text, so the cut
-can feed any tool that reads GFA, such as odgi or ggtubemap’s
+<p><code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> returns the region as GFA text. You can
+pass the text to any tool that reads GFA, such as odgi or ggtubemap’s
 <code>read_gfa()</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_gfa.html">bandage_gfa</a></span><span class="op">(</span><span class="va">walks</span>, region <span class="op">=</span> <span class="st">"chr6:160,616,004-160,646,753"</span>, haplotypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00097#1"</span>, <span class="st">"HG00133#2"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">gfa</span>, <span class="st">"kiv2.gfa"</span><span class="op">)</span></span></code></pre></div>
-<p>Each W line names the haplotype’s contig and its span there, such as
-<code>W HG00133 2 CM090065.1 162127148 162293018</code>, so the cut also
-locates each haplotype’s sequence in its assembly.</p>
+<p>Each W line in the output contains the haplotype’s contig and the
+walk’s span on that contig, such as
+<code>W HG00133 2 CM090065.1 162127148 162293018</code>. These spans
+locate each haplotype’s sequence in its assembly.</p>
 </div>
 <div class="section level2">
 <h2 id="a-syng-graph-of-a-region">A syng graph of a region<a class="anchor" aria-label="anchor" href="#a-syng-graph-of-a-region"></a>
@@ -221,23 +242,23 @@ builds a <a href="https://github.com/richarddurbin/syng" class="external-link">s
 of one region from the HPRC walk file, with no alignment step:</p>
 <pre class="console"><code>scripts/build-syng-region.sh chr1:25,250,000-25,450,000 rhd HG01258#2,HG01106#1</code></pre>
 <ul>
-<li>
-<code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> cuts the region, and its W lines give
-each haplotype’s contig span</li>
-<li>The script fetches each span from GenBank, and GRCh38’s and CHM13’s
-from UCSC, all on GRCh38’s strand</li>
+<li>The script calls <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> to read the region, and
+takes each haplotype’s contig span from the W lines</li>
+<li>The script fetches each haplotype’s span from GenBank and the GRCh38
+and CHM13 spans from UCSC, all on GRCh38’s strand</li>
 <li>
 <a href="https://github.com/pangenome/impg" class="external-link">impg</a> builds the syng
 graph and writes <code>rhd.syng.gfa.gz</code>
 </li>
 </ul>
-<p>ggbandage ships the RHD graph the script built, and the gallery draws
-it:</p>
+<p>The <code>IMPG</code> environment variable sets the impg binary the
+script runs. The default is <code>impg</code> on the
+<code>PATH</code>.</p>
+<p>ggbandage includes the RHD graph the script built, and the gallery
+shows a figure of it:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rhd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"rhd.syng.gfa.gz"</span>, package <span class="op">=</span> <span class="st">"ggbandage"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">rhd</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>IMPG</code> names the impg binary, <code>impg</code> on the
-<code>PATH</code> by default.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

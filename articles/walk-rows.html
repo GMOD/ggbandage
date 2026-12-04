@@ -67,11 +67,11 @@
 
     
     
-<p><code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> draws each walk as a bar of the bp
-it has between the reference nodes flanking the region, with the
-reference on top and the walks that reach both flanks below it, longest
-first. A repeat expansion shows as a longer bar, which no node layout
-shows. The gallery has <a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#kiv-2-copy-number-as-walk-rows" class="external-link">KIV-2</a>
+<p><code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> draws each walk as a bar. The bar’s
+length is the bp the walk has between the reference nodes that flank the
+region. The reference is on top, and below it are the walks that reach
+both flanks, longest first. A repeat expansion shows as a longer bar,
+which a node layout does not show. The gallery has <a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#kiv-2-copy-number-as-walk-rows" class="external-link">KIV-2</a>
 and <a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#amylase-haplotypes-from-146-to-474-kb" class="external-link">amylase</a>
 examples.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -92,14 +92,23 @@ falling into blocks A, B and C</div>
 </h2>
 <ul>
 <li>
-<strong>x:</strong> distance from the left flank in bp, kb or Mb,
-counted along each walk, not reference coordinates</li>
+<strong>x:</strong> The x axis gives the distance from the left
+flank in bp, kb or Mb. The distance is counted along each walk, not in
+reference coordinates</li>
 <li>
-<strong>Line beside a bar:</strong> the bp the bar shows, so GRCh38
-reads 31 kb at KIV-2; <code>≥</code> before it where the walk’s contig
-runs on past an end of the bar; its change against the reference where
-it crosses the whole window; and <code>// N kb</code>, the bp the row’s
-slashes stand for</li>
+<strong>Line beside a bar:</strong> The line beside each bar
+contains:
+<ul>
+<li>the bp the bar shows, such as 31 kb for GRCh38 at KIV-2</li>
+<li>
+<code>≥</code> before that number where the walk’s contig runs on
+past an end of the bar</li>
+<li>the walk’s change in bp against the reference, where the walk
+crosses the whole window</li>
+<li>
+<code>// N kb</code>, the bp that the row’s slashes stand for</li>
+</ul>
+</li>
 </ul>
 <table class="table">
 <colgroup>
@@ -117,35 +126,35 @@ slashes stand for</li>
 <td>Gradient colour</td>
 <td>The position scale</td>
 <td>Sequence on the reference’s path, coloured by the reference position
-it covers. A duplicated stretch repeats its colours, an inverted one
-runs them backwards</td>
+it covers. A duplicated stretch repeats the colours, and an inverted
+stretch shows them in reverse order</td>
 </tr>
 <tr class="even">
 <td>Charcoal</td>
 <td>off the GRCh38 path, by the reference’s name</td>
-<td>Sequence on non-reference nodes. It can still resemble the
-reference, as an extra repeat copy does</td>
+<td>Sequence on non-reference nodes. This sequence can still resemble
+the reference, as an extra repeat copy does</td>
 </tr>
 <tr class="odd">
 <td>Letter</td>
 <td>The block letters</td>
 <td>A block of non-reference nodes that two or more drawn rows walk. A
-is the block with the most bp; <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> fills the three
-largest</td>
+is the block with the most bp. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> fills the three
+largest blocks</td>
 </tr>
 <tr class="even">
 <td>Hollow grey box</td>
 <td>nodes not shown</td>
-<td>A stretch whose nodes the cut did not load, drawn as the graph draws
-its placeholder. The row gets no ribbons or letters, and its line ends
-<code>not compared</code>
+<td>A stretch whose nodes the cut did not load, drawn like the
+placeholder in a graph drawing. The row gets no ribbons or letters, and
+its line ends <code>not compared</code>
 </td>
 </tr>
 <tr class="odd">
 <td>White, dashed outline</td>
 <td>away from the window</td>
-<td>The walk’s sequence away from the window, elsewhere on the reference
-or left out of the graph. Walk files only</td>
+<td>The walk’s sequence away from the window, either elsewhere on the
+reference or left out of the graph. Walk files only</td>
 </tr>
 <tr class="even">
 <td>White, solid dark outline</td>
@@ -156,27 +165,27 @@ only</td>
 <tr class="odd">
 <td>White, solid dark outline, the whole row</td>
 <td>no step on the reference</td>
-<td>The haplotype has no step on the reference across the window. No
-line is drawn beside it; <code>rows$rows$readout</code> states the
-stretch between its departure’s ends and its own bp there. Walk files
-only</td>
+<td>The haplotype has no step on the reference across the window, and no
+line is drawn beside the row. <code>rows$rows$readout</code> gives the
+stretch between the ends of the haplotype’s departure and the
+haplotype’s bp across it. Walk files only</td>
 </tr>
 <tr class="even">
 <td>White, dotted pale outline</td>
 <td>own sequence not drawn</td>
-<td>The walk’s own sequence between a departure’s ends, on nodes the cut
-did not read. Walk files only</td>
+<td>Sequence of the walk between the ends of a departure, on nodes the
+cut did not read. Walk files only</td>
 </tr>
 <tr class="odd">
 <td>White, dotted dark outline</td>
 <td>not drawn or left out of graph</td>
-<td>Some of each of the two above. Walk files only</td>
+<td>Some sequence of each of the two kinds above. Walk files only</td>
 </tr>
 <tr class="even">
 <td>White, dashed outline</td>
 <td>not drawn</td>
-<td>Graph sequence beyond the part drawn, or that the walk went on to
-after leaving the view</td>
+<td>Graph sequence beyond the drawn part, or sequence the walk went on
+to after it left the view</td>
 </tr>
 <tr class="odd">
 <td>White chevrons pointing left</td>
@@ -186,8 +195,9 @@ after leaving the view</td>
 <tr class="even">
 <td>Slash across a white stretch</td>
 <td>none</td>
-<td>A stretch away from the window drawn shorter than its bp. The line’s
-<code>// N kb</code> sums the bp a row spends away</td>
+<td>A stretch away from the window drawn shorter than its bp. The
+<code>// N kb</code> in the line is the total bp the row has away from
+the window</td>
 </tr>
 <tr class="odd">
 <td>Pale blue ribbon</td>
@@ -202,23 +212,31 @@ after leaving the view</td>
 </tbody>
 </table>
 <ul>
-<li>A line longer than the room beside its bar is cut by whole parts at
-the end and closed with <code>…</code>; <code>rows$rows$line</code> has
-it whole, and <code>rows$rows$readout</code> has everything else
-bandage-core says of the row</li>
+<li>When a line is longer than the room beside its bar, whole parts are
+cut from its end and <code>…</code> closes it.
+<code>rows$rows$line</code> holds the whole line, and
+<code>rows$rows$readout</code> holds everything else bandage-core
+reports about the row</li>
 <li>Shared nodes mean similar sequence, not shared ancestry</li>
+<li>Use <code>autoplot(rows, ribbons = FALSE)</code> to leave out the
+ribbons, for example when the rows share almost every node</li>
 <li>
-<code>autoplot(rows, ribbons = FALSE)</code> drops the ribbons, as
-for rows that share almost every node</li>
+<code>sort = "shared"</code> sets the spec’s <code>rows.sort</code>.
+It puts each row under the row it shares the most nodes with. The order
+is for layout only and does not show relatedness</li>
+<li>The returned object holds these tables:
+<ul>
 <li>
-<code>sort = "shared"</code>, the spec’s <code>rows.sort</code>,
-puts each row under the row it shares the most nodes with. The order is
-a layout aid and does not show relatedness</li>
+<code>rows$rows</code> has the <code>bp</code>, line and readout of
+each walk</li>
 <li>
-<code>rows$rows</code> has each walk’s <code>bp</code>, line and
-readout, <code>rows$runs</code> each stretch of each bar,
-<code>rows$links</code> each ribbon and <code>rows$blocks</code> each
-stretch of a block</li>
+<code>rows$runs</code> has each stretch of each bar</li>
+<li>
+<code>rows$links</code> has each ribbon</li>
+<li>
+<code>rows$blocks</code> has each stretch of a block</li>
+</ul>
+</li>
 </ul>
 </div>
 <div class="section level2">
@@ -226,44 +244,47 @@ stretch of a block</li>
 </h2>
 <ul>
 <li>
-<strong>Readout vs layout:</strong> a layout’s walk key counts the
-whole cut, <code>context</code> bp past each end of the region included,
-and reads 32.8 kb for the GRCh38 walk the rows plot reads as 31 kb</li>
+<strong>Readout vs layout:</strong> A layout’s walk key counts the
+whole cut, including the <code>context</code> bp past each end of the
+region. For the GRCh38 walk, the key reads 32.8 kb where the walk rows
+plot reads 31 kb</li>
 <li>
-<strong>A colour for a paralogue:</strong> a copy the graph threads
-through a different reference paralogue takes that paralogue’s
-colours</li>
+<strong>A colour for a paralogue:</strong> A copy that the graph
+threads through a different reference paralogue is drawn in that
+paralogue’s colours</li>
 <li>
-<strong>A reference that walks nodes twice:</strong> a syng or pggb
-graph can fold the reference’s own duplication onto one copy’s nodes.
-Each copy takes the colours of the reference copy it continues, and
-switches where the row walks a node only one reference copy holds. The
-reference’s own row stays a smooth gradient</li>
+<strong>A reference that walks nodes twice:</strong> A syng or pggb
+graph can fold a duplication in the reference onto the nodes of one
+copy. Each copy in a row is then drawn in the colours of the reference
+copy it continues. The colours switch where the row walks a node that
+only one reference copy holds. The reference row itself stays a smooth
+gradient</li>
 <li>
-<strong>Letters:</strong> the same letter marks a block wherever it
-recurs. A letter twice in one row means the row walks some of those
-nodes twice, or other sequence splits the block. A block counts once a
-stretch of it reaches 1.2% of the longest bar. Which rows are drawn
-decides the blocks, and another row can split one</li>
+<strong>Letters:</strong> A block keeps the same letter wherever it
+recurs. A letter that appears twice in one row means the row walks some
+of the block’s nodes twice, or other sequence splits the block. A block
+counts once a stretch of it reaches 1.2% of the longest bar. The blocks
+depend on which rows are drawn, so another row can split a block</li>
 <li>
-<strong>Ribbons in a repeat:</strong> they show one pairing of the
-copies, the one that keeps both rows in order. A missing ribbon there
-does not mean the rows share nothing</li>
+<strong>Ribbons in a repeat:</strong> The ribbons show the one
+pairing of the copies that keeps both rows in order. Rows can still
+share nodes where no ribbon is drawn</li>
 <li>
-<strong>One-flank walks:</strong> a walk measured from one flank
+<strong>One-flank walks:</strong> A walk measured from one flank
 gets no ribbons or letters, and its line and readout end
 <code>· no ribbons</code>
 </li>
 <li>
-<strong>Dotted gaps:</strong> the walk’s own sequence between a
-departure’s ends, on nodes the cut did not read, such as those of a W
-line that visits no reference node, which the walk file leaves out</li>
+<strong>Dotted gaps:</strong> A dotted outline marks the walk’s
+sequence between the ends of a departure, on nodes the cut did not read.
+The nodes of a W line that visits no reference node are one example,
+because they are not in the walk file</li>
 <li>
-<strong>Placement choice:</strong> a row’s <code>readout</code> ends
+<strong>Placement choice:</strong> A row’s <code>readout</code> ends
 <code>placement choice</code> where an end of a departure lies on a node
-the reference passes more than once. The walk file writer chose which
-pass the step takes, so another pass would put the departure elsewhere
-or make it none, as where a walk follows one copy of a collapsed
+that the reference passes more than once. The program that wrote the
+walk file chose which pass the step takes. Another pass would move the
+departure or remove it, as where a walk follows one copy of a collapsed
 repeat</li>
 </ul>
 </div>

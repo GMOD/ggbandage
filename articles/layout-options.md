@@ -1,64 +1,71 @@
 # Layout options
 
 [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-builds a graph spec in bandage-core’s grammar, the spec BandageJS,
-JBrowse’s graph plugin and `bandage-figure` read too. Its arguments
-build the spec’s `data`, `layout`, `walks`, `facet`, `genes`, `width`
-and `height`; `...` takes any other part, spelled as the grammar spells
-it.
-[`?bandage_layout`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-lists every argument, and bandage-core’s [GraphSpec
-reference](https://github.com/GMOD/bandage-core/blob/main/docs/spec.md)
-lists every key of the spec with its default.
+builds a graph spec in bandage-core’s grammar. BandageJS, JBrowse’s
+graph plugin and `bandage-figure` read the same spec.
 
-Core refuses a key the grammar does not have and names the keys it
-takes, so a misspelt or flat key such as `nodeWidth = "uniform"` stops
-with `nodeWidth is no key here` and the spec’s parts. The layout keeps
-the spec as stated, and the spec as resolved on the graph, every default
-filled and each domain measured, as `$meta$spec`.
+- The arguments build the spec’s `data`, `layout`, `walks`, `facet`,
+  `genes`, `width` and `height`
+- `...` passes any other part, named as the grammar names it
+- [`?bandage_layout`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  lists every argument
+- bandage-core’s [GraphSpec
+  reference](https://github.com/GMOD/bandage-core/blob/main/docs/spec.md)
+  lists every key of the spec with its default
+
+bandage-core rejects a key that the grammar does not have, and its error
+names the keys it accepts. A misspelt or flat key such as
+`nodeWidth = "uniform"` stops with `nodeWidth is no key here` and a list
+of the spec’s parts.
+
+The layout keeps the spec as you stated it in `$spec`, and the spec as
+resolved on the graph, with every default filled in and each domain
+measured, in `$meta$spec`.
 
 | Argument | Effect |
 |----|----|
-| `walks = c("GRCh38", "HG00097#1")` | Haplotypes to colour, each named in full or by a prefix |
-| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | A walk coloured by pass: each trip it makes round nodes it steps again takes its own colour. `passes = data.frame(pass = 0:1, name = c("first", "second"))` names them, counted from 0. Its walk row under `hues = "walk"` takes the same colours, and [`bandage_pass_bar()`](https://gmod.org/ggbandage/reference/bandage_pass_bar.md) draws the passes along the walk alone |
-| `facet = "walk", ncol = 2` | One panel per walk, two across |
-| `layout = list(engine = "stress")` | Reference drawn straight, variants hanging off it. Default is Bandage’s force-directed layout |
-| `layout = list(spread = "compress")` | Long and short nodes drawn nearer the mean length, so one long insertion doesn’t fill the figure. Default draws length proportional to bp |
-| `genes` | A GFF3 or BED file pinned onto the reference, or `list(data = list(url = , names = c("C4A", "C4B")))` to name only some |
-| `width = 840, height = 400` | The size, in px of 1/96 in, of the panel the graph is drawn in. bandage-core places node lengths and gene names for that size, so give the size the panel comes out at: the gallery’s 9 by 5 in figures with the key on top have a panel of 840 by 400 px. Default: 1000 by 800 |
-| `context = 30000` | On a walk file, 30 kb of reference past each end of `region`, so the drawing shows where straight reference meets the variation. Default: what the browser readers keep |
-| `sites = list(small = list(show = TRUE))` | Every node drawn, however small at the figure’s size. Default leaves out sites drawn under 3 px long with the reference between where they attach, as the browser readers do at overview; the key’s last line counts them and the layout’s `sites` table lists them. Either way, with walks, a skip too short on screen to arch is drawn as its plain link and counted on that line |
-| `nodes = list(encoding = list(color = list(field = "depth")))` | Nodes coloured by depth, in core’s `depth` scheme |
-| `data = list(links = "between")` | On a walk file, the links any haplotype takes between the nodes shown, not only those the shown haplotypes walk |
+| `walks = c("GRCh38", "HG00097#1")` | Colours these haplotypes, each named in full or by a prefix |
+| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | Colours a walk by pass. Each time the walk goes round nodes it has already stepped on, that pass gets a separate colour. `passes = data.frame(pass = 0:1, name = c("first", "second"))` names the passes, counted from 0. The walk’s row under `hues = "walk"` uses the same colours, and [`bandage_pass_bar()`](https://gmod.org/ggbandage/reference/bandage_pass_bar.md) draws the passes along that walk alone |
+| `facet = "walk", ncol = 2` | Draws one panel per walk, two across |
+| `layout = list(engine = "stress")` | Draws the reference straight, with variants hanging off it. The default is Bandage’s force-directed layout |
+| `layout = list(spread = "compress")` | Draws long and short nodes nearer the mean length, so one long insertion doesn’t fill the figure. The default draws length proportional to bp |
+| `genes` | Pins genes from a GFF3 or BED file onto the reference. Use `list(data = list(url = , names = c("C4A", "C4B")))` to keep only those genes |
+| `width = 840, height = 400` | Sets the size of the panel the graph is drawn in, in px of 1/96 in. bandage-core lays out node lengths and gene names for that size, so give the size of the panel in the saved figure. In the gallery’s 9 by 5 in figures with the key on top, the panel is 840 by 400 px. The default is 1000 by 800 |
+| `context = 30000` | On a walk file, adds 30 kb of reference past each end of `region`, so the drawing shows where the straight reference meets the variation. The default is the amount the browser readers keep |
+| `sites = list(small = list(show = TRUE))` | Draws every node, however small at the figure’s size. By default the layout leaves out a site drawn under 3 px long when reference lies between the points where it attaches, as the browser readers do at overview. The key’s last line counts these sites, and the layout’s `sites` table lists them. With walks, in either case, a skip too short on screen to draw as an arch is drawn as a plain link and counted on the key’s last line |
+| `nodes = list(encoding = list(color = list(field = "depth")))` | Colours nodes by depth, in bandage-core’s `depth` scheme |
+| `data = list(links = "between")` | On a walk file, draws the links any haplotype takes between the nodes shown. By default the layout draws only the links that the shown haplotypes walk |
 
 ## Writing a part in R
 
-A part is a named [`list()`](https://rdrr.io/r/base/list.html), nested
-as the spec nests it, so the spec’s
-`{ "nodes": { "encoding": { "color": { "field": "depth" } } } }` is
-`nodes = list(encoding = list(color = list(field = "depth")))`, passed
-through `...`.
+Write a part as a named [`list()`](https://rdrr.io/r/base/list.html),
+nested the way the spec nests it, and pass it through `...`. The spec’s
+`{ "nodes": { "encoding": { "color": { "field": "depth" } } } }` becomes
+`nodes = list(encoding = list(color = list(field = "depth")))`.
 
-- The spec goes to core as JSON, and a vector of length one goes out as
-  a single value, not an array. Where the grammar wants an array of one,
-  such as a scale’s `range` of one colour or one gene’s `names`, write
-  `list(x)` or `I(x)`. The arguments do this for the arrays they state:
-  `haplotypes`, `walks`, a walk’s `passes`, and the genes’ `contigs` and
-  `names`
-- A data frame is a list of rows only where an argument says so, as
-  `passes` and `frequencies` do
+- ggbandage sends the spec to bandage-core as JSON, and it writes a
+  vector of length one as a single value, not an array. Where the
+  grammar expects an array of one item, such as a scale’s `range` with
+  one colour or `names` with one gene, write `list(x)` or `I(x)`. The
+  arguments `haplotypes`, `walks`, a walk’s `passes`, and the genes’
+  `contigs` and `names` do this for you
+- Only the arguments documented to do so, such as `passes` and
+  `frequencies`, turn a data frame into a list of rows
 
 ## Fields, aes() and scales
 
-A channel’s `field` is a column of the layout’s tables: nodes have
-`node`, `order`, `depth`, `length`, `rank`, `position` and `frequency`,
-links `from`, `to`, `depth` and `skipped`, and a lifted walk’s lanes
-`walk`, `lane`, `pass` and `slot`.
+A channel’s `field` names a column of one of the layout’s tables:
+
+- nodes have `node`, `order`, `depth`, `length`, `rank`, `position` and
+  `frequency`
+- links have `from`, `to`, `depth` and `skipped`
+- the lanes of a lifted walk have `walk`, `lane`, `pass` and `slot`
+
+For each channel in the spec that has a field,
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-maps each channel of the spec with a field as `aes()` and adds the
-`scale_*_bandage_*()` scale of core’s scheme, whose colours come from
-core’s own scale, so the same field draws the same colours in R and in
-BandageJS.
+maps the field with `aes()` and adds the `scale_*_bandage_*()` scale for
+bandage-core’s scheme. That scale takes its colours from bandage-core,
+so a field gets the same colours in R and in BandageJS.
 
 ``` r
 
@@ -75,24 +82,26 @@ ggplot(g) +
 ## Writing a plot back as a spec
 
 [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
-writes a plot back as a spec, a list that
-`jsonlite::toJSON(auto_unbox = TRUE)` turns into the JSON BandageJS and
-JBrowse read:
+writes a plot back as a spec. The spec is an R list, and
+`jsonlite::toJSON(auto_unbox = TRUE)` turns it into the JSON that
+BandageJS and JBrowse read.
 
 - A field mapped with `aes()` on
   [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   or
   [`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
-  becomes that part’s channel `field`: `colour` the `color` channel,
-  `linewidth` `strokeWidth` and `alpha` `opacity`
-- The scale `+` gives that aesthetic becomes the channel’s `scale`
+  becomes the `field` of a channel on that part. `colour` maps to the
+  `color` channel, `linewidth` maps to `strokeWidth`, and `alpha` maps
+  to `opacity`
+- The scale added with `+` for that aesthetic becomes the channel’s
+  `scale`
 - [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   refuses a mapping to an expression, such as `aes(colour = depth > 2)`,
-  because no host can read it, so map a column
-- A constant through [`I()`](https://rdrr.io/r/base/AsIs.html), such as
-  `colour = I("red")`, states no channel, so the spec keeps what it
-  stated. The layers draw core’s own colours, widths and alphas through
-  [`I()`](https://rdrr.io/r/base/AsIs.html), which is why a lifted
-  walk’s lanes keep core’s colours unless
+  because no host can read it. Map a column instead
+- A constant set through [`I()`](https://rdrr.io/r/base/AsIs.html), such
+  as `colour = I("red")`, adds no channel, so the spec keeps the channel
+  it already stated. The layers draw bandage-core’s colours, widths and
+  alphas through [`I()`](https://rdrr.io/r/base/AsIs.html). The lanes of
+  a lifted walk therefore keep bandage-core’s colours, unless
   `resolve = list(scale = list(color = "shared"))` puts them on one
   scale by `progress` or `position`
