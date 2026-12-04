@@ -22,63 +22,62 @@ V8 engine:
 bundle with the GFA text, or with the location of a walk file and a `region`.
 For a walk file, R fetches each byte range the cut asks for, so only the blocks
 under the region are read. bandage-core lays the graph out and returns its
-nodes, edges, walks and labels as tables, which R turns into data frames for
-the `geom_bandage_*()` layers.
+nodes, edges, walks and labels as tables, which R turns into data frames for the
+`geom_bandage_*()` layers.
 
 ## Reading gfa-to-tabix files
 
-`bandage_layout()`, `bandage_walk_rows()` and `bandage_gfa()` read the part of
-a [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) walk file or segment
-index under a `region`. JavaScript in V8 cuts the graph to GFA text, and R
-fetches every byte it reads.
+`bandage_layout()`, `bandage_walk_rows()` and `bandage_gfa()` read the part of a
+[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) walk file or segment index
+under a `region`. JavaScript in V8 cuts the graph to GFA text, and R fetches
+every byte it reads.
 
 ### Walk files
 
-- **In:** a `<prefix>.<sample>.walks.gz` from `gfa-to-tabix --walks`, in
-  walk format 8 (gfa-to-tabix 5.0 or later), with its directory
-  `<prefix>.<sample>.walks.gz.idx` beside it, and a `region`. A format 7
-  file fails with gfa-tabix's `WalkFormatError`, which asks for a rebuild
-- **Out:** the reference over the region, `context` bp past each end, the
-  walks of the `haplotypes` asked for, and every departure from the reference
-  over the cut, as graph tables
+- **In:** a `<prefix>.<sample>.walks.gz` from `gfa-to-tabix --walks`, in walk
+  format 8 (gfa-to-tabix 5.0 or later), with its directory
+  `<prefix>.<sample>.walks.gz.idx` beside it, and a `region`. A format 7 file
+  fails with gfa-tabix's `WalkFormatError`, which asks for a rebuild
+- **Out:** the reference over the region, `context` bp past each end, the walks
+  of the `haplotypes` asked for, and every departure from the reference over the
+  cut, as graph tables
 - `walkCut` in `scripts/walks-cut.mjs` opens the file as
   [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js)'s
   `new WalkFile({ walksFilehandle, idxFilehandle })`, where `openFile` gives
-  each a handle over the R byte-range callback below: one for the file and
-  one for its `.idx`, named from the file's location, before any query
-  string. It then calls `getGraphForRange`, as BandageJS does
-- `bandage_layout()` and `bandage_walk_rows()` send the cut's request, not
-  its text: `bandage.figure` and `bandage.walkRows` cut in V8 and hand the
-  tables to bandage-core's `loadGraph`. GFA has no line for a departure or
-  for the bp a cut trimmed off a walk, which walk rows and the layout's walk
-  keys read. `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`,
-  which drops both
-- `bandage.figure` reads the spec R built through bandage-core's
-  `graphSpecOf`, which refuses a key the grammar does not have, sets
-  `data.region` to the region the cut anchored to, and hands the text or the
-  tables to `laidOutGraph`, which runs the spec's `transform` and refuses a
-  layout mode that draws no nodes. `figureData` then resolves the spec on the
-  graph and draws it as tables, every row with its grammar fields and a
-  `mark` naming what paints it, expands a walk named by a `#`-boundary
-  prefix, lists the walks it lifts none of as `unmatchedWalks`, and keeps the
-  genes `genes.show` and `genes.data.names` keep. The bundle adds the resolved
-  spec as JSON, so its lists stay lists in R
-- `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled
-  scales over values R sends, which the `scale_*_bandage_*()` scales map with,
-  and `bandage.statedSpec` reads a spec and writes only what differs from
-  core's defaults, for `bandage_spec()`
+  each a handle over the R byte-range callback below: one for the file and one
+  for its `.idx`, named from the file's location, before any query string. It
+  then calls `getGraphForRange`, as BandageJS does
+- `bandage_layout()` and `bandage_walk_rows()` send the cut's request, not its
+  text: `bandage.figure` and `bandage.walkRows` cut in V8 and hand the tables to
+  bandage-core's `loadGraph`. GFA has no line for a departure or for the bp a
+  cut trimmed off a walk, which walk rows and the layout's walk keys read.
+  `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`, which drops both
+- `bandage.figure` reads the spec R built through bandage-core's `graphSpecOf`,
+  which refuses a key the grammar does not have, sets `data.region` to the
+  region the cut anchored to, and hands the text or the tables to
+  `laidOutGraph`, which runs the spec's `transform` and refuses a layout mode
+  that draws no nodes. `figureData` then resolves the spec on the graph and
+  draws it as tables, every row with its grammar fields and a `mark` naming what
+  paints it, expands a walk named by a `#`-boundary prefix, lists the walks it
+  lifts none of as `unmatchedWalks`, and keeps the genes `genes.show` and
+  `genes.data.names` keep. The bundle adds the resolved spec as JSON, so its
+  lists stay lists in R
+- `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled scales
+  over values R sends, which the `scale_*_bandage_*()` scales map with, and
+  `bandage.statedSpec` reads a spec and writes only what differs from core's
+  defaults, for `bandage_spec()`
 - `bandage_layout()`'s `data = list(links = )` and `bandage_gfa()`'s `links`
   reach the cut as gfa-tabix's option of the same name and values. Links drawn:
-  `"walked"`, the default, walked by the haplotypes shown, or `"between"`,
-  taken by any haplotype between the nodes shown. `bandage_walk_rows()` and
+  `"walked"`, the default, walked by the haplotypes shown, or `"between"`, taken
+  by any haplotype between the nodes shown. `bandage_walk_rows()` and
   `bandage_walk_steps()` read walks alone, so their cuts stay on `"walked"`
 - The cut takes gfa-tabix's `CUT_PRESETS.figure`: the browser readers'
   `context`, `contained` and `attachBp`, so a region draws the graph BandageJS,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and
-  departure-read budgets lifted, since R asks for one region and waits. It
-  reads every abridged walk in full, where BandageJS draws one as a block
-- A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted
-  format 5 file
+  departure-read budgets lifted, since R asks for one region and waits. It reads
+  every abridged walk in full, where BandageJS draws one as a block
+- A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted format
+  5 file
 
 ### Segment indexes
 
@@ -100,15 +99,15 @@ bandage_layout()            R/engine.R
 
 - The cut gives each segment `LN`, `SN`, `SO` and `SR` tags and `SM` where the
   index has it; the `auto` layout anchors on the reference through them
-- gfa-to-tabix 2.0 writes format 2, one `<prefix>.graph.bed.gz` with a row
-  per node and per link. Format 1, from earlier versions or `--format 1`, puts
-  them in `<prefix>.segs.bed.gz` and `<prefix>.links.bed.gz`. Each file has a
-  `.tbi` or `.csi`
+- gfa-to-tabix 2.0 writes format 2, one `<prefix>.graph.bed.gz` with a row per
+  node and per link. Format 1, from earlier versions or `--format 1`, puts them
+  in `<prefix>.segs.bed.gz` and `<prefix>.links.bed.gz`. Each file has a `.tbi`
+  or `.csi`
 - ggbandage reads either. A local prefix reads `.graph.bed.gz` where that
   exists, and a `.graph.json` manifest's `format` field names the format, 1
   where the field is missing
-- The default `anchored` layout files every row under the reference interval
-  its bubble hangs from, so one query per file returns the whole graph under a
+- The default `anchored` layout files every row under the reference interval its
+  bubble hangs from, so one query per file returns the whole graph under a
   region, however deeply alleles nest
 - A `contig` index files rows by the segment's own coordinate. The cut follows
   links one hop past the region and reads once more to close each allele it
@@ -118,8 +117,8 @@ bandage_layout()            R/engine.R
 
 ### Which links a segment-index cut keeps
 
-On an anchored index, a query returns links the drawing does not need along
-with those it does. The cut keeps a link when:
+On an anchored index, a query returns links the drawing does not need along with
+those it does. The cut keeps a link when:
 
 - one of its segments came back from the same query
 - its two ends are backbone on opposite sides of the region, as a deletion
@@ -133,7 +132,8 @@ same `GfaTabixFile`, so the two draw the same cut.
 ### A segment index at HPRC scale
 
 jbrowse.org hosts the release 2.1 Minigraph-Cactus graph's anchored index for
-the [JBrowse HPRC tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/),
+the
+[JBrowse HPRC tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/),
 and a [README.txt](https://jbrowse.org/demos/hprc/README.txt) that records how
 it was built. The index has 759,223 segments, and its format 2 file,
 `hprc-v2.1-mc-grch38.anchored.graph.bed.gz`, is 29 MB with a 290 kB `.tbi`.
@@ -151,50 +151,50 @@ Timed on 2026-10-30 over a home connection, with `layout = "auto"`:
   pays, the header block and the rows under the region
 - The format 1 pair beside it, an 11 MB segment file and a 20 MB link file,
   costs four requests and 0.7 to 1.0 MB for the same cuts
-- The chr1 row names GRCh38 in full, because gfa-to-tabix 2.0 also filed rows
-  of the format 2 file under `CHM13#0#chr1` and `HG002#1#chr1`, which a bare
-  `chr1` matches too
-- The 3.5 Mb plot is too dense to read as a figure, so the table times the
-  fetch and the cut, not a layout of that many nodes
-- At the KIV-2 window, htslib's `tabix` returns 27 node rows and 46 link
-  rows. The drawing has those 27 segments plus 2 that links reach, and 42 edge
-  curves, because the cut drops the links that touch nothing in it
+- The chr1 row names GRCh38 in full, because gfa-to-tabix 2.0 also filed rows of
+  the format 2 file under `CHM13#0#chr1` and `HG002#1#chr1`, which a bare `chr1`
+  matches too
+- The 3.5 Mb plot is too dense to read as a figure, so the table times the fetch
+  and the cut, not a layout of that many nodes
+- At the KIV-2 window, htslib's `tabix` returns 27 node rows and 46 link rows.
+  The drawing has those 27 segments plus 2 that links reach, and 42 edge curves,
+  because the cut drops the links that touch nothing in it
 
 ## Why the bytes come from R
 
-V8 has no file system or network access, so `rangeFile` in `v8-host.mjs`
-gives `@gmod/tabix` and gfa-tabix's `WalkFile` a filehandle whose
+V8 has no file system or network access, so `rangeFile` in `v8-host.mjs` gives
+`@gmod/tabix` and gfa-tabix's `WalkFile` a filehandle whose
 `read(length, position)` calls `ggbandage:::fetch_range` through
-`console.r.call`, and whose `stat()` calls `ggbandage:::fetch_size`. Walk
-files, their `.idx` directories and segment indexes all read through it.
+`console.r.call`, and whose `stat()` calls `ggbandage:::fetch_size`. Walk files,
+their `.idx` directories and segment indexes all read through it.
 
 - `console.r.call` is synchronous, so the tabix promises settle without an event
   loop
 - V8 passes every argument to R as a string, so `fetch_range` converts them
-- R returns a raw vector, and V8 hands it to JavaScript as a base64 string in
-  an array, wrapped every 76 characters. `rangeFile` strips the whitespace and
+- R returns a raw vector, and V8 hands it to JavaScript as a base64 string in an
+  array, wrapped every 76 characters. `rangeFile` strips the whitespace and
   decodes it with `fromBase64`
-- A URL becomes one `Range` request per call through `curl`. A local file,
-  or a `file://` URL, is read with `seek` and `readBin`
+- A URL becomes one `Range` request per call through `curl`. A local file, or a
+  `file://` URL, is read with `seek` and `readBin`
 - A length of `-1` means the whole file, which the readers use for the `.tbi`
   and the `.idx`
 - `fetch_size` answers a local file's size, or the total a server's
-  `Content-Range` states for a one-byte GET, which a presigned URL allows
-  where a HEAD is not. gfa-tabix checks it against the byte count the
-  `.idx` states, and takes 0, which a server stating no size gives, as unknown
-- A range that runs past the end of a file returns the bytes that exist, and
-  an HTTP 416 reads as no bytes, because the reader asks for whole 64 kB
-  blocks near the end of small files
-- A server without range support, such as `python -m http.server`, answers
-  `200` with the whole file. `url_range` cuts the asked-for bytes from it and
-  keeps the body for later reads, up to 1 GB of bodies in all
+  `Content-Range` states for a one-byte GET, which a presigned URL allows where
+  a HEAD is not. gfa-tabix checks it against the byte count the `.idx` states,
+  and takes 0, which a server stating no size gives, as unknown
+- A range that runs past the end of a file returns the bytes that exist, and an
+  HTTP 416 reads as no bytes, because the reader asks for whole 64 kB blocks
+  near the end of small files
+- A server without range support, such as `python -m http.server`, answers `200`
+  with the whole file. `url_range` cuts the asked-for bytes from it and keeps
+  the body for later reads, up to 1 GB of bodies in all
 - An R error in `fetch_range`, such as a missing file or an HTTP error status,
   reaches the caller as the error message, and the V8 context stays usable
 
 [ggjbrowse](https://github.com/GMOD/ggjbrowse) reads BAM, VCF and other indexed
 files into V8 the same way, through `read_range()` in its `R/engine.R`. Its
-[data flow](https://github.com/GMOD/ggjbrowse/blob/main/docs/dataflow.md)
-page walks one call through that loop. The two packages differ in the callback:
+[data flow](https://github.com/GMOD/ggjbrowse/blob/main/docs/dataflow.md) page
+walks one call through that loop. The two packages differ in the callback:
 
 - ggjbrowse returns a status, the file size and the bytes, which the JBrowse
   adapters check. ggbandage returns the bytes alone, which is all the tabix
@@ -219,17 +219,17 @@ against it.
   `scripts/`) copies every file again from that commit, with the header
   `usethis::use_standalone()` writes
 - Each sibling's `Standalone files` workflow fails when a copy differs from
-  ggbandage at the commit its header names, and weekly when ggbandage's main
-  has changed the file since
+  ggbandage at the commit its header names, and weekly when ggbandage's main has
+  changed the file since
 - The shared files are under the Unlicense, a public-domain dedication, so a
   GPL, MIT or Apache package can include them
 
 ## The engine bundle
 
-`inst/js/bandage.js` is bandage-core, the tabix reader and gfa-tabix bundled
-for V8, committed so installing needs no JavaScript toolchain. Its first line
-names the core release it was built from, the one `package.json` pins. To
-take the latest releases by hand:
+`inst/js/bandage.js` is bandage-core, the tabix reader and gfa-tabix bundled for
+V8, committed so installing needs no JavaScript toolchain. Its first line names
+the core release it was built from, the one `package.json` pins. To take the
+latest releases by hand:
 
 ```console
 scripts/update-deps.sh
@@ -238,20 +238,19 @@ scripts/update-deps.sh
 - The `bundle` workflow checks the committed bundle is the pinned releases'
   build
 - The `update-deps` workflow runs `scripts/update-deps.sh` daily. The script
-  moves every bundled package to its latest release and the packages they
-  depend on to the newest their ranges allow, rebuilds, and commits to main
-  once R CMD check passes
-- `@jbrowse` releases go in the day they come out. Others wait three days,
-  the `minimumReleaseAge` in `pnpm-workspace.yaml`
+  moves every bundled package to its latest release and the packages they depend
+  on to the newest their ranges allow, rebuilds, and commits to main once R CMD
+  check passes
+- `@jbrowse` releases go in the day they come out. Others wait three days, the
+  `minimumReleaseAge` in `pnpm-workspace.yaml`
 - `BANDAGE_CORE=<bandage-core checkout> pnpm build` bundles that checkout's
-  sources in place of the pinned release, and the banner names its commit,
-  such as `11.7.3+65218ad`. The bundle comes out the same from any checkout
-  path
+  sources in place of the pinned release, and the banner names its commit, such
+  as `11.7.3+65218ad`. The bundle comes out the same from any checkout path
 
 ### Before pushing a bundle built from a checkout
 
-The `bundle` workflow rebuilds from the release `package.json` pins and fails
-on any other bundle, so main must not get one until the core is out:
+The `bundle` workflow rebuilds from the release `package.json` pins and fails on
+any other bundle, so main must not get one until the core is out:
 
 1. Release bandage-core from the commit the banner names
 2. Bump `@jbrowse/bandage-core` in `package.json` to that release and run
@@ -260,9 +259,8 @@ on any other bundle, so main must not get one until the core is out:
 
 ### Browser globals the bundle defines
 
-`@gmod/tabix` and its bgzf wasm expect browser globals.
-`scripts/v8-host.mjs`, the bundle's first import, defines each one when V8
-lacks it:
+`@gmod/tabix` and its bgzf wasm expect browser globals. `scripts/v8-host.mjs`,
+the bundle's first import, defines each one when V8 lacks it:
 
 | Global                           | Needed by                                     |
 | -------------------------------- | --------------------------------------------- |
@@ -279,10 +277,10 @@ lacks it:
   key and readouts print 1,234,567 in R as in a browser
 - The build inlines the core's wasm as base64, which `bandageBase64` in the
   bundle's banner decodes before any module runs
-- The cut passes `chunkCacheIdleTimeoutMs: 0`, which stops the chunk cache
-  from starting a timer, since V8 has no `setInterval`
-- The build stubs `fs/promises`, which `generic-filehandle2` imports for a
-  local file class nothing opens
+- The cut passes `chunkCacheIdleTimeoutMs: 0`, which stops the chunk cache from
+  starting a timer, since V8 has no `setInterval`
+- The build stubs `fs/promises`, which `generic-filehandle2` imports for a local
+  file class nothing opens
 
 ## The gallery
 
@@ -298,8 +296,8 @@ Rscript scripts/gallery.R --check    # what CI runs: offline, draws nothing
 ```
 
 `--check` fails when a snippet calls a function that neither R's default
-packages nor the libraries the snippet loads define, or
-when `docs/gallery.md` or the README cards differ from what the script writes.
+packages nor the libraries the snippet loads define, or when `docs/gallery.md`
+or the README cards differ from what the script writes.
 
 ## The site
 
@@ -313,9 +311,9 @@ absolute URL so the site's home page shows them; pkgdown copies images from
 ## The syng graphs
 
 `inst/extdata/*.syng.gfa.gz` are the gallery's region syng graphs, from
-`scripts/build-syng-region.sh` and impg 0.5.0. The script cuts with R, then fetches and builds
-with impg, so a box without R can run the second half from a `<prefix>.walks`
-file the first half wrote.
+`scripts/build-syng-region.sh` and impg 0.5.0. The script cuts with R, then
+fetches and builds with impg, so a box without R can run the second half from a
+`<prefix>.walks` file the first half wrote.
 
 - `<prefix>.walks` gives each walk through the region a line of sample,
   haplotype, contig, 0-based start, end and strand, 1 or 2, GRCh38's first
@@ -329,27 +327,27 @@ file the first half wrote.
 
 ## Test fixtures
 
-`tests/testthat/testdata/ecoli_pggb.*` and `ecoli_rgfa.*` are segment indexes
-of the two test GFAs, made with gfa-to-tabix 0.12.1:
+`tests/testthat/testdata/ecoli_pggb.*` and `ecoli_rgfa.*` are segment indexes of
+the two test GFAs, made with gfa-to-tabix 0.12.1:
 
 ```console
 gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 -o ecoli_pggb
 gfa-to-tabix ecoli_rgfa_slice.gfa.gz -o ecoli_rgfa
 ```
 
-`ecoli_contig.*` is the same graph in the contig layout, made with
-gfa-to-tabix 1.0.0:
+`ecoli_contig.*` is the same graph in the contig layout, made with gfa-to-tabix
+1.0.0:
 
 ```console
 gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 --layout contig -o ecoli_contig
 ```
 
 The walk files are format 8, made with gfa-to-tabix 5.0.0 by
-`tests/testthat/testdata/build.sh <gfa-to-tabix>` from the GFAs beside them:
-the pggb GFA's, the same with its two costliest paths abridged, the
-departures `records.GRCh38.gfa` states (gfa-tabix's fixture of that name),
-and haplotypes with no step on the reference across a window. Each is a
-`.walks.gz` with its `.idx` directory.
+`tests/testthat/testdata/build.sh <gfa-to-tabix>` from the GFAs beside them: the
+pggb GFA's, the same with its two costliest paths abridged, the departures
+`records.GRCh38.gfa` states (gfa-tabix's fixture of that name), and haplotypes
+with no step on the reference across a window. Each is a `.walks.gz` with its
+`.idx` directory.
 
 `ecoli_pggb_format7.K12.walks.gz` is the pggb GFA's format 7 walk file, as
 ggbandage read it before format 8, kept for the test that ggbandage refuses it
@@ -358,8 +356,8 @@ and asks for a rebuild.
 `ecoli_pggb_csi.*` copies `ecoli_pggb`'s two files with a `.csi` in place of
 each `.tbi`, from `tabix -C -p bed`.
 
-`ecoli_pggb_format2.graph.bed.gz` is the pggb GFA's index in format 2, made
-with gfa-to-tabix 2.0.0:
+`ecoli_pggb_format2.graph.bed.gz` is the pggb GFA's index in format 2, made with
+gfa-to-tabix 2.0.0:
 
 ```console
 gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 -o ecoli_pggb_format2

@@ -44,5 +44,6 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgload, any::codetools, any::patchwork, any::roxygen2
+          extra-packages:
+            any::pkgload, any::codetools, any::patchwork, any::roxygen2
       - run: Rscript scripts/gallery.R --check

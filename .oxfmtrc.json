@@ -4,7 +4,25 @@
   "singleQuote": true,
   "trailingComma": "all",
   "arrowParens": "avoid",
+  "proseWrap": "always",
   "printWidth": 80,
   "sortPackageJson": false,
+  "sortImports": {
+    "ignoreCase": false,
+    "groups": [
+      "builtin",
+      ["external", "internal"],
+      ["parent", "sibling", "index"],
+      "type"
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**", "*.mjs"],
+      "options": {
+        "sortImports": false
+      }
+    }
+  ],
   "ignorePatterns": ["pnpm-lock.yaml", "inst/js/bandage.js", "docs/gallery.md"]
 }
