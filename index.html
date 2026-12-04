@@ -58,7 +58,12 @@
 <div class="page-header"><h1 id="ggbandage">ggbandage<a class="anchor" aria-label="anchor" href="#ggbandage"></a>
 </h1></div>
 <p>R ggplot2 style plotting of <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>, the assembly graph viewer by Ryan Wick and colleagues (<a href="https://doi.org/10.1093/bioinformatics/btv383" class="external-link">Wick et al. 2015</a>).</p>
-<p>ggbandage draws the layouts that <a href="https://github.com/GMOD/bandage-core" class="external-link"><code>@jbrowse/bandage-core</code></a> computes as ordinary ggplot2 layers, so a graph works with scales, themes, <code>patchwork</code> and vector output like any other plot. ggbandage is a <a href="https://gmod.org" class="external-link">GMOD</a> project, like <a href="https://jbrowse.org" class="external-link">JBrowse</a> and its graph genome viewer.</p>
+<ul>
+<li>The layouts come from <a href="https://github.com/GMOD/bandage-core" class="external-link"><code>@jbrowse/bandage-core</code></a>, the engine behind BandageJS and the JBrowse graph genome viewer</li>
+<li>Figures are ordinary ggplot2 plots, so scales, themes, <code>patchwork</code> and vector output work as usual</li>
+<li>ggbandage is a <a href="https://gmod.org" class="external-link">GMOD</a> project, like <a href="https://jbrowse.org" class="external-link">JBrowse</a>
+</li>
+</ul>
 <p>The package is not on CRAN yet, so install it from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"GMOD/ggbandage"</span><span class="op">)</span></span></code></pre></div>
@@ -122,11 +127,18 @@
 <div class="section level2">
 <h2 id="loading-data">Loading data<a class="anchor" aria-label="anchor" href="#loading-data"></a>
 </h2>
-<p><code><a href="reference/bandage_layout.html">bandage_layout()</a></code> reads a GFA file from disk or a URL, including an assembly graph that has no walks.</p>
-<p>A whole-genome pangenome is too large to load in full. Index it with <a href="https://github.com/GMOD/gfa-to-tabix#haplotype-paths" class="external-link">gfa-to-tabix</a>, then pass <code>region</code> to read one locus. The Usage example reads HPRC v2.1, which is already indexed on jbrowse.org. To index another graph, install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a> and run:</p>
+<ul>
+<li>
+<strong>A GFA file</strong>, local or from a URL, with or without walks: <code>bandage_layout("graph.gfa")</code>
+</li>
+<li>
+<strong>A region of a whole-genome pangenome</strong>, read from a <a href="https://github.com/GMOD/gfa-to-tabix#haplotype-paths" class="external-link">gfa-to-tabix</a> index with <code>region</code>, as in Usage. HPRC v2.1 on GRCh38 is hosted at the URL there.</li>
+<li>
+<strong>Your own pangenome</strong>: install gfa-to-tabix 5.0 or later from its <a href="https://github.com/GMOD/gfa-to-tabix/releases" class="external-link">releases</a> and index it:</li>
+</ul>
 <pre class="console"><code>vg convert -f graph.gbz &gt; graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
-<p><code>--refs</code> sets the genome whose coordinates <code>region</code> is given in. Walks are named in <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> form, and <code>haplotypes</code> selects them by <code>sample#haplotype</code>.</p>
+<p>With <code>--refs GRCh38</code>, <code>region</code> takes GRCh38 coordinates. <code>haplotypes</code> picks walks by their <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> name, <code>sample#haplotype</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="docs">Docs<a class="anchor" aria-label="anchor" href="#docs"></a>

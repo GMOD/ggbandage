@@ -5,12 +5,13 @@ R ggplot2 style plotting of
 by Ryan Wick and colleagues ([Wick et
 al. 2015](https://doi.org/10.1093/bioinformatics/btv383)).
 
-ggbandage draws the layouts that
-[`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core) computes
-as ordinary ggplot2 layers, so a graph works with scales, themes,
-`patchwork` and vector output like any other plot. ggbandage is a
-[GMOD](https://gmod.org) project, like [JBrowse](https://jbrowse.org)
-and its graph genome viewer.
+- The layouts come from
+  [`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core), the
+  engine behind BandageJS and the JBrowse graph genome viewer
+- Figures are ordinary ggplot2 plots, so scales, themes, `patchwork` and
+  vector output work as usual
+- ggbandage is a [GMOD](https://gmod.org) project, like
+  [JBrowse](https://jbrowse.org)
 
 The package is not on CRAN yet, so install it from GitHub:
 
@@ -60,25 +61,24 @@ gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md).
 
 ## Loading data
 
-[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-reads a GFA file from disk or a URL, including an assembly graph that
-has no walks.
-
-A whole-genome pangenome is too large to load in full. Index it with
-[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths),
-then pass `region` to read one locus. The Usage example reads HPRC v2.1,
-which is already indexed on jbrowse.org. To index another graph, install
-gfa-to-tabix 5.0 or later from its
-[releases](https://github.com/GMOD/gfa-to-tabix/releases) and run:
+- **A GFA file**, local or from a URL, with or without walks:
+  `bandage_layout("graph.gfa")`
+- **A region of a whole-genome pangenome**, read from a
+  [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths)
+  index with `region`, as in Usage. HPRC v2.1 on GRCh38 is hosted at the
+  URL there.
+- **Your own pangenome**: install gfa-to-tabix 5.0 or later from its
+  [releases](https://github.com/GMOD/gfa-to-tabix/releases) and index
+  it:
 
 ``` console
 vg convert -f graph.gbz > graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 ```
 
-`--refs` sets the genome whose coordinates `region` is given in. Walks
-are named in [PanSN](https://github.com/pangenome/PanSN-spec) form, and
-`haplotypes` selects them by `sample#haplotype`.
+With `--refs GRCh38`, `region` takes GRCh38 coordinates. `haplotypes`
+picks walks by their [PanSN](https://github.com/pangenome/PanSN-spec)
+name, `sample#haplotype`.
 
 ## Docs
 
