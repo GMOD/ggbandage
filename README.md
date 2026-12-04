@@ -87,26 +87,10 @@ covers the steps for HPRC's graphs.
   its bars
 - [The graph spec, as R spells it](docs/spec.md): every argument of
   `bandage_layout()` and `bandage_spec()` and the spec key it states
+- [How it works](docs/how-it-works.md): the JavaScript libraries ggbandage
+  runs in V8, shared with BandageJS and the JBrowse graph genome viewer
 - [Developing](docs/developing.md): for contributors, with the file readers,
   the engine bundle, the gallery and the test fixtures
-
-## How it works
-
-ggbandage runs the same JavaScript as
-[BandageJS](https://github.com/GMOD/BandageJS) and the JBrowse graph genome
-viewer plugin, bundled into `inst/js/bandage.js`, which R runs in the embedded
-V8 engine:
-
-- [@jbrowse/bandage-core](https://github.com/GMOD/bandage-core): layout and
-  drawing
-- [@jbrowse/graph-fmmm-layout](https://github.com/GMOD/graph-fmmm-layout):
-  Bandage's force-directed layout (FMMM), compiled from C++ to wasm
-- [@jbrowse/graph-stress-layout](https://github.com/GMOD/graph-stress-layout):
-  the reference-anchored stress layout
-- [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix): writes walk files and
-  node and link indexes
-- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js): cuts a region out of
-  a walk file or a node and link index
 
 ## See also
 

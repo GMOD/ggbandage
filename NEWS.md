@@ -1,0 +1,20 @@
+# ggbandage 0.1.0
+
+The first release.
+
+- `bandage_layout()` lays out a GFA file, or a region of a gfa-to-tabix walk
+  file or node and link index, with bandage-core 21.0.0, and returns its
+  nodes, edges, walks and labels as data frames. `autoplot()` draws them, and
+  the `geom_bandage_*()` layers draw them one part at a time
+- Name walks in `walks` to lift them out of the graph and `facet = "walk"`
+  for a panel each. `layout` takes Bandage's force-directed layout, the
+  default, or one with the reference along x
+- `bandage_walk_rows()` gives each walk as a bar on its own bp, with the
+  blocks of sequence several walks share, `bandage_walk_steps()` the bp each
+  step covers, and `bandage_pass_bar()` a walk's copies by pass
+- `bandage_gfa()` writes a region's cut as GFA, for ggtubemap or other tools
+- `bandage_spec()` writes the graph spec a figure states, which BandageJS and
+  the JBrowse graph genome viewer read
+- `scale_colour_bandage_*()` and `scale_fill_bandage_*()` give Bandage's
+  colour schemes, and `vcf_frequencies()` turns a graph VCF into each node's
+  passes per haplotype, for `bandage_layout(frequencies = )`
