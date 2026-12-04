@@ -61,16 +61,12 @@ vg convert -f graph.gbz > graph.gfa
 gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 ```
 
-That writes `graph.GRCh38.walks.gz` with its `graph.GRCh38.walks.gz.idx`
-directory beside it, in walk format 8. `--refs` names the genome whose
-coordinates `region` uses. ggbandage reads format 8 only, so rebuild an older
-walk file with gfa-to-tabix 5.0 or later. From a URL, only the blocks under the
-region are fetched: the KIV-2 cut above takes about 3 s from the hosted 1.2 GB
-HPRC file.
-
-Walks get [PanSN](https://github.com/pangenome/PanSN-spec) names,
-`sample#haplotype#contig`, and `haplotypes` picks them by `sample#haplotype`.
-JBrowse's
+That writes `graph.GRCh38.walks.gz` and its `.idx` directory, with
+gfa-to-tabix 5.0 or later. `--refs` names the genome whose coordinates `region`
+uses, and `haplotypes` picks walks by their
+[PanSN](https://github.com/pangenome/PanSN-spec) `sample#haplotype`. From a URL,
+only the blocks under the region are fetched: the KIV-2 cut above takes about
+3 s from the hosted 1.2 GB HPRC file. JBrowse's
 [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/)
 covers the steps for HPRC's graphs.
 
@@ -88,14 +84,13 @@ covers the steps for HPRC's graphs.
 
 ## See also
 
-- [BandageJS](https://github.com/GMOD/BandageJS) - the same graphs in a web
+- [BandageJS](https://github.com/GMOD/BandageJS): the same graphs in a web
   browser
-- [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer) -
-  JBrowse 2 plugin that browses them by locus
-- [ggtubemap](https://github.com/GMOD/ggtubemap) - tube maps from the GFA that
+- [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
+  the same graphs in JBrowse 2
+- [ggtubemap](https://github.com/GMOD/ggtubemap): tube maps of the GFA
   `bandage_gfa()` returns
-- [ggjbrowse](https://github.com/GMOD/ggjbrowse) - gene tracks to stack above
-  these figures
+- [ggjbrowse](https://github.com/GMOD/ggjbrowse): gene tracks to stack above
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
 
 ## License
