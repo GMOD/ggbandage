@@ -301,6 +301,15 @@ Rscript scripts/gallery.R --check    # what CI runs: offline, draws nothing
 packages nor the libraries the snippet loads define, or
 when `docs/gallery.md` or the README cards differ from what the script writes.
 
+## The site
+
+`.github/workflows/pkgdown.yaml` builds the pkgdown site on each push to main
+and publishes it to the `gh-pages` branch, served at
+<https://gmod.github.io/ggbandage/>. `Rscript -e 'pkgdown::build_site()'`
+builds it into `site/`. The README links the gallery and its images by
+absolute URL so the site's home page shows them; pkgdown copies images from
+`man/figures` and `vignettes`.
+
 ## The syng graphs
 
 `inst/extdata/*.syng.gfa.gz` are the gallery's region syng graphs, from

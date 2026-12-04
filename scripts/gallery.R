@@ -425,7 +425,7 @@ anchor <- function(title) {
 readme_text <- function() {
   cell <- function(f) {
     sprintf(
-      '<td width="25%%"><a href="docs/gallery.md#%s"><img src="gallery/%s.png" alt="%s" width="100%%"></a><br>%s</td>',
+      '<td width="25%%"><a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#%s"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/%s.png" alt="%s" width="100%%"></a><br>%s</td>',
       anchor(f$title), f$id, f$alt, f$title
     )
   }

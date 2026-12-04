@@ -14,3 +14,5 @@
 ^\.oxlintrc\.json$
 ^\.oxfmtrc\.json$
 ^tsconfig\.json$
+^_pkgdown\.yml$
+^site$
