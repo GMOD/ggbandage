@@ -57,8 +57,8 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="ggbandage">ggbandage<a class="anchor" aria-label="anchor" href="#ggbandage"></a>
 </h1></div>
-<p>R ggplot2 style plotting of <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a></p>
-<p>Bandage’s layouts, from <a href="https://github.com/GMOD/bandage-core" class="external-link"><code>@jbrowse/bandage-core</code></a>, drawn as ordinary ggplot2 layers that take scales, themes, <code>patchwork</code> and vector output.</p>
+<p>R ggplot2 style plotting of <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>, the assembly graph viewer by Ryan Wick and colleagues (<a href="https://doi.org/10.1093/bioinformatics/btv383" class="external-link">Wick et al. 2015</a>).</p>
+<p>Bandage’s layouts, from <a href="https://github.com/GMOD/bandage-core" class="external-link"><code>@jbrowse/bandage-core</code></a>, drawn as ordinary ggplot2 layers that take scales, themes, <code>patchwork</code> and vector output. ggbandage is part of <a href="https://gmod.org" class="external-link">GMOD</a>, with <a href="https://jbrowse.org" class="external-link">JBrowse</a> and its graph genome viewer.</p>
 <p>The package is not on CRAN yet, so install it from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"GMOD/ggbandage"</span><span class="op">)</span></span></code></pre></div>
@@ -175,13 +175,19 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 </ul>
 </div>
 
+<div class="derived-from">
+<h2 data-toc-skip>Derived from</h2>
+<ul class="list-unstyled">
+<li><p><a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>, by Ryan Wick and colleagues: <a href="https://doi.org/10.1093/bioinformatics/btv383" class="external-link">Wick et al. 2015</a>, Bioinformatics 31(20)</p></li>
+</ul>
+</div>
+
 <div class="license">
 <h2 data-toc-skip>License</h2>
 <ul class="list-unstyled">
 <li>GPL (&gt;= 3)</li>
 </ul>
 </div>
-
 
 <div class="citation">
 <h2 data-toc-skip>Citation</h2>
@@ -204,7 +210,7 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Colin Diesh.</p>
+  <p>Part of <a href="https://gmod.org" class="external-link">GMOD</a>, with <a href="https://jbrowse.org" class="external-link">JBrowse</a>. Layouts after <a href="https://github.com/rrwick/Bandage" class="external-link">Bandage</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

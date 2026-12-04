@@ -1,11 +1,15 @@
 # ggbandage
 
-R ggplot2 style plotting of [Bandage](https://github.com/rrwick/Bandage)
+R ggplot2 style plotting of
+[Bandage](https://github.com/rrwick/Bandage), the assembly graph viewer
+by Ryan Wick and colleagues ([Wick et
+al. 2015](https://doi.org/10.1093/bioinformatics/btv383)).
 
 Bandage’s layouts, from
 [`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core), drawn
 as ordinary ggplot2 layers that take scales, themes, `patchwork` and
-vector output.
+vector output. ggbandage is part of [GMOD](https://gmod.org), with
+[JBrowse](https://jbrowse.org) and its graph genome viewer.
 
 The package is not on CRAN yet, so install it from GitHub:
 
