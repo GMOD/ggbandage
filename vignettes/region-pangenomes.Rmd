@@ -7,23 +7,27 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-A whole-genome pangenome is too large to load into R.
-[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) indexes it once by
-reference coordinate, and ggbandage reads the graph of one region from that
-index. The index can be a local file or a URL, and the region comes back as a
-figure, as GFA for other tools, or as a syng graph of that region.
+A whole-genome pangenome is too large to load into R, so ggbandage works on one
+region at a time:
 
-ggbandage downloads the blocks under the region and no more: a cut at KIV-2
-with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC walk file.
+- [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) indexes the graph once
+  by reference coordinate
+- ggbandage reads the graph of one region from that index, which can be a local
+  file or a URL
+- You get the region back as a figure, as GFA for other tools, or as a syng
+  graph of that region
+
+ggbandage downloads only the blocks under the region. It reads KIV-2 with five
+haplotypes from the hosted 1.2 GB HPRC walk file in about 3 s.
 
 ## Genome graphs
 
 - A **genome graph** stores DNA as sequence segments (nodes) joined by links
-  (edges). [GFA](https://gfa-spec.github.io/GFA-spec/GFA1.html) is its file
-  format
-- A **pangenome graph** holds many genomes, each haplotype as a **walk**: the
-  segments it passes through. HPRC names a walk `sample#haplotype#contig`, such
-  as `HG00097#1#JBIRDD010000043.1`
+  (edges). [GFA](https://gfa-spec.github.io/GFA-spec/GFA1.html) is the file
+  format for genome graphs
+- A **pangenome graph** holds many genomes and stores each haplotype as a
+  **walk**, the list of segments the haplotype passes through. HPRC names a
+  walk `sample#haplotype#contig`, such as `HG00097#1#JBIRDD010000043.1`
 - ggbandage also draws de novo assembly graphs, which have no walks
 
 ## Two kinds of index
@@ -34,41 +38,44 @@ with five haplotypes takes about 3 s from the hosted 1.2 GB HPRC walk file.
 | Command    | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph` | `gfa-to-tabix graph.sv.gfa.gz -o graph` |
 | Files      | `graph.GRCh38.walks.gz` and its `.idx`      | `graph.graph.bed.gz` and its `.tbi`                 |
 | Holds      | every haplotype's walk through the region   | the segments and links under the region             |
-| Draw it as | walks lifted or faceted, and walk rows      | the graph's shape, over megabases                   |
+| Draw it as | walks lifted or faceted, and walk rows      | the graph's structure, over megabases               |
 
-`bandage_layout()` and `bandage_gfa()` read either file, given a `region`.
-`bandage_walk_rows()` needs a walk file.
+- `bandage_layout()` and `bandage_gfa()` read either kind of index, given a
+  `region`
+- `bandage_walk_rows()` needs a walk file
 
-gfa-to-tabix before 2.0, or with `--format 1`, writes a segment index as two
-files, `graph.segs.bed.gz` and `graph.links.bed.gz`. ggbandage reads that
-pair too, given the `.segs.bed.gz` or the prefix `graph`.
+Versions of gfa-to-tabix before 2.0, and later versions run with `--format 1`,
+write a segment index as two files, `graph.segs.bed.gz` and
+`graph.links.bed.gz`. ggbandage also reads that pair, given the path to the
+`.segs.bed.gz` file or the prefix `graph`.
 
 ## Making a walk file
 
 Install gfa-to-tabix 5.0 or later from its
-[releases](https://github.com/GMOD/gfa-to-tabix/releases), or with
-`cargo install gfa-to-tabix`. Version 5.0 writes walk format 8, the one
-ggbandage reads, so rebuild any walk file made with an older version.
+[releases](https://github.com/GMOD/gfa-to-tabix/releases) or with
+`cargo install gfa-to-tabix`. Version 5.0 writes walk format 8, which is the
+format ggbandage reads. Rebuild any walk file made with an older version.
 
-- Convert the graph to GFA if it ships as `.gbz`, as HPRC's do:
+- If the graph comes as a `.gbz` file, as HPRC graphs do, convert it to GFA:
 
   ```console
   vg convert -f graph.gbz > graph.gfa
   ```
 
-- Index it, naming the genome whose coordinates `region` will use:
+- Index the graph. `--refs` names the genome whose coordinates you will give in
+  `region`:
 
   ```console
   gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   ```
 
-  That writes `graph.GRCh38.walks.gz` and its directory
+  The command writes `graph.GRCh38.walks.gz` and the directory
   `graph.GRCh38.walks.gz.idx`
 
-- Read it from disk, or put the `.walks.gz` and its `.idx` on a web server.
-  A server that answers range requests, as Amazon S3 does, sends each tile
-  ggbandage asks for. One without range support, such as
-  `python -m http.server`, sends the whole file on every read
+- Read the walk file from disk, or put the `.walks.gz` file and its `.idx`
+  directory on a web server. A server that supports range requests, such as
+  Amazon S3, sends just the tiles ggbandage asks for. A server without range
+  support, such as `python -m http.server`, sends the whole file on every read
 
 ## Reading a region
 
@@ -79,28 +86,30 @@ walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
 g <- bandage_layout(walks, region = "chr1:196,640,001-196,900,000", haplotypes = c("HG00097#1", "HG02055#1"))
 ```
 
-- `region` takes a locus as a genome browser writes it. `"chr6"` stands for
-  `GRCh38#0#chr6` when exactly one sequence ends that way
-- `haplotypes` picks the `sample#haplotype` walks to cut, every one by default
-- `context` keeps that many bp of reference past each end, by default what
-  the browser readers keep
-- `links` picks the links drawn: `"walked"`, the default, those walked by the
-  haplotypes shown, or `"between"`, those taken by any haplotype between the
-  nodes shown
+- `region` takes a locus written the way a genome browser writes it. `"chr6"`
+  matches `GRCh38#0#chr6` when exactly one sequence name ends that way
+- `haplotypes` lists the `sample#haplotype` walks to include. The default is
+  every walk
+- `context` adds that many bp of reference past each end of the region. The
+  default is the amount the browser readers keep
+- `links` chooses which links to draw:
+  - `"walked"`, the default, draws the links that the shown haplotypes walk
+  - `"between"` draws the links that any haplotype takes between the shown
+    nodes
 
 ## Exporting a region
 
-`bandage_gfa()` returns the region as GFA text, so the cut can feed any tool
-that reads GFA, such as odgi or ggtubemap's `read_gfa()`:
+`bandage_gfa()` returns the region as GFA text. You can pass the text to any
+tool that reads GFA, such as odgi or ggtubemap's `read_gfa()`:
 
 ```{r export, eval = FALSE}
 gfa <- bandage_gfa(walks, region = "chr6:160,616,004-160,646,753", haplotypes = c("HG00097#1", "HG00133#2"))
 writeLines(gfa, "kiv2.gfa")
 ```
 
-Each W line names the haplotype's contig and its span there, such as
-`W HG00133 2 CM090065.1 162127148 162293018`, so the cut also locates each
-haplotype's sequence in its assembly.
+Each W line in the output contains the haplotype's contig and the walk's span
+on that contig, such as `W HG00133 2 CM090065.1 162127148 162293018`. These
+spans locate each haplotype's sequence in its assembly.
 
 ## A syng graph of a region
 
@@ -112,18 +121,20 @@ HPRC walk file, with no alignment step:
 scripts/build-syng-region.sh chr1:25,250,000-25,450,000 rhd HG01258#2,HG01106#1
 ```
 
-- `bandage_gfa()` cuts the region, and its W lines give each haplotype's
-  contig span
-- The script fetches each span from GenBank, and GRCh38's and CHM13's from
-  UCSC, all on GRCh38's strand
+- The script calls `bandage_gfa()` to read the region, and takes each
+  haplotype's contig span from the W lines
+- The script fetches each haplotype's span from GenBank and the GRCh38 and
+  CHM13 spans from UCSC, all on GRCh38's strand
 - [impg](https://github.com/pangenome/impg) builds the syng graph and writes
   `rhd.syng.gfa.gz`
 
-ggbandage ships the RHD graph the script built, and the gallery draws it:
+The `IMPG` environment variable sets the impg binary the script runs. The
+default is `impg` on the `PATH`.
+
+ggbandage includes the RHD graph the script built, and the gallery shows a
+figure of it:
 
 ```{r syng, eval = FALSE}
 rhd <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")
 autoplot(bandage_layout(rhd))
 ```
-
-`IMPG` names the impg binary, `impg` on the `PATH` by default.
