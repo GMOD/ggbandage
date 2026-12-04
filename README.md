@@ -76,21 +76,15 @@ covers the steps for HPRC's graphs.
 
 ## Docs
 
-- [Gallery](docs/gallery.md): every figure with its code, including your own
-  colours and stacking loci with patchwork
-- [Region-specific pangenomes](vignettes/region-pangenomes.Rmd): the two kinds
-  of index, exporting a region as GFA, and a region's syng graph
-- [Layout options](vignettes/layout-options.Rmd): `walks`, `facet`, `layout`,
-  `genes`, mapping the spec's fields with `aes()` and `scale_*_bandage_*()`, and
-  `bandage_spec()` for BandageJS and JBrowse
-- [Walk rows](vignettes/walk-rows.Rmd): `bandage_walk_rows()` and how to read
-  its bars
-- [The graph spec, as R spells it](docs/spec.md): every argument of
-  `bandage_layout()` and `bandage_spec()` and the spec key it states
-- [How it works](docs/how-it-works.md): the JavaScript libraries ggbandage
-  runs in V8, shared with BandageJS and the JBrowse graph genome viewer
-- [Developing](docs/developing.md): for contributors, with the file readers,
-  the engine bundle, the gallery and the test fixtures
+- [Gallery](docs/gallery.md): every figure with its code
+- [Region-specific pangenomes](vignettes/region-pangenomes.Rmd): indexes,
+  exporting GFA and syng graphs
+- [Layout options](vignettes/layout-options.Rmd): walks, facets, layouts, genes
+  and scales
+- [Walk rows](vignettes/walk-rows.Rmd): reading the bars
+- [The graph spec](docs/spec.md): every argument and the key it sets
+- [How it works](docs/how-it-works.md): the JavaScript libraries behind it
+- [Developing](docs/developing.md): for contributors
 
 ## See also
 
