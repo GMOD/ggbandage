@@ -5,7 +5,7 @@ layers: each channel of `nodes.encoding` and `links.encoding` with a
 field becomes an `aes()` mapping of that field's column and the
 `scale_*_bandage_*()` scale that paints it, over the domain core
 measured, so `+` another scale redraws the graph in it and
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes the plot back as a spec. Where `resolve.scale.color` keeps
 colours independent, the default, a lifted walk's lanes take core's
 colours through [`I()`](https://rdrr.io/r/base/AsIs.html); where it is

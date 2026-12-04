@@ -7,7 +7,7 @@ Bandage view gives it, with a leader to its loop where the label stands
 off. A walk lifted by pass has each pass named in the pass's colour
 beside one of its threads, with a leader in that colour to a dot on the
 thread.
-[autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 adds it.
 
 ## Usage

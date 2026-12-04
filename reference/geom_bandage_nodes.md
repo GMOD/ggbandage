@@ -5,11 +5,11 @@ gives it, through [`I()`](https://rdrr.io/r/base/AsIs.html). Map
 `colour`, `alpha` or `linewidth` to a field of the node table, a column
 named as the graph spec names it (`node`, `order`, `depth`, `length`,
 `rank`, `position`, `frequency`), and give a scale, such as
-[`scale_colour_bandage_rainbow()`](https://gmod.github.io/ggbandage/reference/scale_colour_bandage.md)
+[`scale_colour_bandage_rainbow()`](https://gmod.org/ggbandage/reference/scale_colour_bandage.md)
 or
-[`scale_linewidth_bandage()`](https://gmod.github.io/ggbandage/reference/scale_linewidth_bandage.md),
+[`scale_linewidth_bandage()`](https://gmod.org/ggbandage/reference/scale_linewidth_bandage.md),
 to draw it your own way;
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes the mapping back as the spec's `nodes.encoding`. `frequency` is
 the node's passes per haplotype, `NA` with neither walks nor
 `frequencies` to give it. `position` is the reference bp at the node's

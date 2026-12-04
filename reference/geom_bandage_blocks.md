@@ -5,7 +5,7 @@ Letters each block that
 letters on walk rows at the block's node furthest from the middle of the
 drawing, so block A in the rows can be found in the graph above them.
 Add it to the plot of a
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 of the same graph. It finds a block's nodes on the first row that walks
 the block.
 
@@ -20,12 +20,12 @@ geom_bandage_blocks(rows, steps, size = 4)
 - rows:
 
   a
-  [`bandage_walk_rows()`](https://gmod.github.io/ggbandage/reference/bandage_walk_rows.md)
+  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
   result
 
 - steps:
 
-  [`bandage_walk_steps()`](https://gmod.github.io/ggbandage/reference/bandage_walk_steps.md)
+  [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   of the same graph, with the rows' haplotypes
 
 - size:

@@ -55,7 +55,7 @@ bandage_gfa(
   turn round a repeat that only a haplotype left out of `haplotypes`
   has. The nodes are the same either way. A GFA file or an index takes
   no notice of it. The spec's `data.links`, which
-  [`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+  [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   takes in its `data`
 
 ## Value

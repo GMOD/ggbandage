@@ -9,10 +9,10 @@ spells it, so
 `nodes = list(encoding = list(color = list(field = "depth")))` colours
 the nodes by depth. Core refuses a key the grammar does not have, naming
 the keys its part takes. The layout keeps the spec as stated, which
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes back, and the spec as resolved on the graph, every default filled
 and each domain measured, as `meta$spec`, which
-[autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 maps with `aes()` and scales.
 
 ## Usage
@@ -69,7 +69,7 @@ bandage_layout(
   the lane rows' `pass` column counts them, with a `name` each, or
   states them by `start` and `end` in bp from the walk's first base, for
   a walk that steps no node twice.
-  [`bandage_pass_bar()`](https://gmod.github.io/ggbandage/reference/bandage_pass_bar.md)
+  [`bandage_pass_bar()`](https://gmod.org/ggbandage/reference/bandage_pass_bar.md)
   draws the passes along the walk
 
 - facet:
@@ -86,7 +86,7 @@ bandage_layout(
   the size in px, 1/96 in, of the pane the drawing is fit to and its
   labels placed in, as a browser's canvas. The layout's `pane` is that
   pane in the drawing's units, `x` and `y` limits, which
-  [autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+  [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
   draws as the panel. Give the size the panel is drawn at: a node's
   length and a gene's name are written in 10 and 11 px text, which only
   at that size stand where bandage-core left room for them, and `width`
@@ -112,7 +112,7 @@ bandage_layout(
   whose `contigs` give the name the file gives each backbone contig it
   names otherwise (a name differing only by a `chr` prefix needs none)
   and whose `names` keep only those genes.
-  [`geom_bandage_genes()`](https://gmod.github.io/ggbandage/reference/geom_bandage_genes.md)
+  [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)
   draws them
 
 - haplotypes:
@@ -130,7 +130,7 @@ bandage_layout(
 
   each node's passes per haplotype, as a data frame of `name` and
   `frequency` such as
-  [`vcf_frequencies()`](https://gmod.github.io/ggbandage/reference/vcf_frequencies.md)
+  [`vcf_frequencies()`](https://gmod.org/ggbandage/reference/vcf_frequencies.md)
   returns, or a numeric vector named by node. They override any `AF` tag
   and what the walks give. The spec's `data.frequencies`, which the
   `frequency` field reads

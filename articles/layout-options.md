@@ -1,12 +1,12 @@
 # Layout options
 
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 builds a graph spec in bandage-core’s grammar, the spec BandageJS,
 JBrowse’s graph plugin and `bandage-figure` read too. Its arguments
 build the spec’s `data`, `layout`, `walks`, `facet`, `genes`, `width`
 and `height`; `...` takes any other part, spelled as the grammar spells
 it.
-[`?bandage_layout`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`?bandage_layout`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 lists every argument, and bandage-core’s [GraphSpec
 reference](https://github.com/GMOD/bandage-core/blob/main/docs/spec.md)
 every key of the spec with its default.
@@ -20,7 +20,7 @@ filled and each domain measured, as `$meta$spec`.
 | Argument | Effect |
 |----|----|
 | `walks = c("GRCh38", "HG00097#1")` | Haplotypes to colour, each named in full or by a prefix |
-| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | A walk coloured by pass: each trip it makes round nodes it steps again takes its own colour. `passes = data.frame(pass = 0:1, name = c("first", "second"))` names them, counted from 0. Its walk row under `hues = "walk"` takes the same colours, and [`bandage_pass_bar()`](https://gmod.github.io/ggbandage/reference/bandage_pass_bar.md) draws the passes along the walk alone |
+| `walks = list(list(name = "HG01106#1", encoding = list(color = list(field = "pass"))))` | A walk coloured by pass: each trip it makes round nodes it steps again takes its own colour. `passes = data.frame(pass = 0:1, name = c("first", "second"))` names them, counted from 0. Its walk row under `hues = "walk"` takes the same colours, and [`bandage_pass_bar()`](https://gmod.org/ggbandage/reference/bandage_pass_bar.md) draws the passes along the walk alone |
 | `facet = "walk", ncol = 2` | One panel per walk, two across |
 | `layout = list(engine = "stress")` | Reference drawn straight, variants hanging off it. Default is Bandage’s force-directed layout |
 | `layout = list(spread = "compress")` | Long and short nodes drawn nearer the mean length, so one long insertion doesn’t fill the figure. Default draws length proportional to bp |
@@ -74,15 +74,15 @@ ggplot(g) +
 
 ## Writing a plot back as a spec
 
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes a plot back as a spec, a list that
 `jsonlite::toJSON(auto_unbox = TRUE)` turns into the JSON BandageJS and
 JBrowse read:
 
 - A field mapped with `aes()` on
-  [`geom_bandage_nodes()`](https://gmod.github.io/ggbandage/reference/geom_bandage_nodes.md)
+  [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   or
-  [`geom_bandage_edges()`](https://gmod.github.io/ggbandage/reference/geom_bandage_edges.md)
+  [`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
   becomes that part’s channel `field`: `colour` the `color` channel,
   `linewidth` `strokeWidth` and `alpha` `opacity`
 - The scale `+` gives that aesthetic becomes the channel’s `scale`

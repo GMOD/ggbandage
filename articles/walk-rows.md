@@ -1,6 +1,6 @@
 # Walk rows
 
-[`bandage_walk_rows()`](https://gmod.github.io/ggbandage/reference/bandage_walk_rows.md)
+[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
 draws each walk as a bar of the bp it has between the reference nodes
 flanking the region, with the reference on top and the walks that reach
 both flanks below it, longest first. A repeat expansion shows as a

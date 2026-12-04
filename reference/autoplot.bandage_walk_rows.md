@@ -65,7 +65,7 @@ autoplot(
 - hues:
 
   `"viridis"`; `"rainbow"` for the Bandage view's position hues, as
-  [`scale_fill_bandage_rainbow()`](https://gmod.github.io/ggbandage/reference/scale_colour_bandage.md)
+  [`scale_fill_bandage_rainbow()`](https://gmod.org/ggbandage/reference/scale_colour_bandage.md)
   draws them, to set walk rows under a layout coloured by position; or
   `"walk"` for each row in the colours `layout` lifts its walk in, a
   flat colour or a progress ramp, to set rows under walks lifted

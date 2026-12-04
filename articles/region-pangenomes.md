@@ -31,11 +31,11 @@ walk file.
 | Holds | every haplotype’s walk through the region | the segments and links under the region |
 | Draw it as | walks lifted or faceted, and walk rows | the graph’s shape, over megabases |
 
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 and
-[`bandage_gfa()`](https://gmod.github.io/ggbandage/reference/bandage_gfa.md)
+[`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
 read either file, given a `region`.
-[`bandage_walk_rows()`](https://gmod.github.io/ggbandage/reference/bandage_walk_rows.md)
+[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
 needs a walk file.
 
 gfa-to-tabix before 2.0, or with `--format 1`, writes a segment index as
@@ -91,7 +91,7 @@ g <- bandage_layout(walks, region = "chr1:196,640,001-196,900,000", haplotypes =
 
 ## Exporting a region
 
-[`bandage_gfa()`](https://gmod.github.io/ggbandage/reference/bandage_gfa.md)
+[`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
 returns the region as GFA text, so the cut can feed any tool that reads
 GFA, such as odgi or ggtubemap’s `read_gfa()`:
 
@@ -115,7 +115,7 @@ the HPRC walk file, with no alignment step:
 scripts/build-syng-region.sh chr1:25,250,000-25,450,000 rhd HG01258#2,HG01106#1
 ```
 
-- [`bandage_gfa()`](https://gmod.github.io/ggbandage/reference/bandage_gfa.md)
+- [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   cuts the region, and its W lines give each haplotype’s contig span
 - The script fetches each span from GenBank, and GRCh38’s and CHM13’s
   from UCSC, all on GRCh38’s strand

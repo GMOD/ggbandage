@@ -1,11 +1,11 @@
 # A plot written back as a graph spec
 
 The spec of the plot's layout, as
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 stated it, with what the plot changes: a field mapped with `aes()` on
-[`geom_bandage_nodes()`](https://gmod.github.io/ggbandage/reference/geom_bandage_nodes.md)
+[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
 or
-[`geom_bandage_edges()`](https://gmod.github.io/ggbandage/reference/geom_bandage_edges.md)
+[`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
 becomes the channel's `field`, `colour` the `color`, `linewidth` the
 `strokeWidth` and `alpha` the `opacity`, and the scale `+` gives that
 aesthetic becomes the channel's `scale`: a `scale_*_bandage_*()` scale

@@ -10,10 +10,10 @@ circle that `order` takes; `random`, a hue hashed from each value,
 stable across cuts, for `node`; `rank`, rank 0 blue and then a gradient;
 `depth` and `length`, a gradient each; and the walk families `grey`,
 `blue`, `red`, `purple`, `green` and `orange`.
-[autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 adds the one the spec's node colour names, over the domain core
 measured, with no guide, since the graph's key names it;
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes it back as the channel's scale.
 
 ## Usage
@@ -86,7 +86,7 @@ scale_fill_bandage_orange(...)
 - scheme:
 
   one of
-  [`bandage_schemes()`](https://gmod.github.io/ggbandage/reference/bandage_schemes.md)
+  [`bandage_schemes()`](https://gmod.org/ggbandage/reference/bandage_schemes.md)
 
 - name:
 

@@ -5,9 +5,9 @@ limits, drawn at px / `.pt`: proportional from zero, so the domain's top
 is drawn at the range's top and nothing thinner than the range's bottom
 but a zero, which is a hairline beneath it. A `"log"` width runs between
 the range's ends.
-[autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 adds the one the spec's node width states;
-[`bandage_spec()`](https://gmod.github.io/ggbandage/reference/bandage_spec.md)
+[`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes it back as the channel's scale.
 
 ## Usage

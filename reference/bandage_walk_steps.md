@@ -1,11 +1,11 @@
 # Each walk's steps, with the bp each covers
 
 The walks (W and P lines) of the GFA that
-[`bandage_gfa()`](https://gmod.github.io/ggbandage/reference/bandage_gfa.md)
+[`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
 returns, a row per step in walk order. A walk that passes a node more
 than once has a row per pass, numbered from 0 in walk order across all
 the lines that hold pieces of it, as
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 numbers a lifted walk's threads, so a step joins to its thread on `name`
 and `pass`. A step on a segment with no length, or with no S line,
 covers 0 bp.

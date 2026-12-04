@@ -4,7 +4,7 @@ Outlines each exon round the stretch of node that carries it, under the
 nodes, on the nodes the drawing strokes, and names each gene where the
 Bandage view places its name, with a leader to its pin. Needs a layout
 made with `genes`; add it before
-[`geom_bandage_nodes()`](https://gmod.github.io/ggbandage/reference/geom_bandage_nodes.md)
+[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
 so the nodes draw over the outline. A gene whose row is dropped from the
 layout's `genes` goes unnamed, and one dropped from its `exons`
 unoutlined.

@@ -6,7 +6,7 @@ haplotype that leaves or rejoins the reference outside the region, or
 the reference itself. A faded tip is stroked opaque in its colour mixed
 with the background, as the faded nodes are. `ends = list(show = FALSE)`
 in
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 leaves the layout's `tips` table empty.
 
 ## Usage

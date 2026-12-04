@@ -22,5 +22,5 @@ geom_bandage_keys(data = NULL, text = TRUE)
   already does. A bar without its words stands just above the panel,
   clear of the drawing, so it needs a coord with `clip = "off"` and room
   under the panel's title, as
-  [autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+  [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
   gives it

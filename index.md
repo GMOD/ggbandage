@@ -39,7 +39,7 @@ skips](https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/kiv2_walks.
 GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded yellow
 to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips
 
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 takes a graph and returns its nodes, edges and walks as data frames,
 laid out as Bandage lays them out;
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -55,7 +55,7 @@ gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md).
 
 ## Loading data
 
-[`bandage_layout()`](https://gmod.github.io/ggbandage/reference/bandage_layout.md)
+[`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 reads a GFA file, local or a URL, including a de novo assembly graph
 with no walks. A whole-genome pangenome is too large to load, so
 [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix#haplotype-paths)
@@ -75,21 +75,21 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 
 ## Docs
 
-The [site](https://gmod.github.io/ggbandage/) has the articles and a
-reference page for every function.
+The [site](https://gmod.org/ggbandage/) has the articles and a reference
+page for every function.
 
 - [Gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md):
   every figure with its code
 - [Your own
-  data](https://gmod.github.io/ggbandage/articles/region-pangenomes.html):
+  data](https://gmod.org/ggbandage/articles/region-pangenomes.html):
   building, hosting and exporting a region of a graph
 - [Layout
-  options](https://gmod.github.io/ggbandage/articles/layout-options.html):
+  options](https://gmod.org/ggbandage/articles/layout-options.html):
   walks, facets, layouts, genes, scales and the spec
-- [Walk rows](https://gmod.github.io/ggbandage/articles/walk-rows.html):
+- [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html):
   reading the bars
-- [Reference](https://gmod.github.io/ggbandage/reference/): every
-  function and its arguments
+- [Reference](https://gmod.org/ggbandage/reference/): every function and
+  its arguments
 
 ## See also
 
@@ -98,7 +98,7 @@ reference page for every function.
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   the same graphs in JBrowse 2
 - [ggtubemap](https://github.com/GMOD/ggtubemap): tube maps of the GFA
-  [`bandage_gfa()`](https://gmod.github.io/ggbandage/reference/bandage_gfa.md)
+  [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   returns
 - [ggjbrowse](https://github.com/GMOD/ggjbrowse): gene tracks to stack
   above

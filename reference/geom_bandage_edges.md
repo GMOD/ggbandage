@@ -6,9 +6,9 @@ it, is the only mark of what it joins, and a plain link whose ends the
 layout lays apart along the nodes would be hidden under them, so draw
 these over the nodes they meet: plain links with `over_nodes = FALSE`
 before
-[`geom_bandage_nodes()`](https://gmod.github.io/ggbandage/reference/geom_bandage_nodes.md),
+[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md),
 and these with `over_nodes = TRUE` after it, as
-[autoplot()](https://gmod.github.io/ggbandage/reference/autoplot.bandage_layout.md)
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 and the Bandage view do. Map `colour`, `alpha` or `linewidth` to a link
 field, `from`, `to`, `depth` or `skipped`, to draw the links your own
 way.
