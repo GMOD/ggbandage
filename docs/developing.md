@@ -285,9 +285,9 @@ the bundle's first import, defines each one when V8 lacks it:
 ## The gallery
 
 `scripts/gallery.R` holds each gallery figure's code, title and alt text. It
-draws `gallery/*.png` from the hosted files, then writes `docs/gallery.md` and
-the README's cards from the same list, a card for each figure marked
-`readme = TRUE`:
+draws `vignettes/articles/gallery/*.png` from the hosted files, then writes the
+site's gallery article, `vignettes/articles/gallery.Rmd`, and the README's cards
+from the same list, a card for each figure marked `readme = TRUE`:
 
 ```console
 Rscript scripts/gallery.R            # every figure
@@ -296,7 +296,7 @@ Rscript scripts/gallery.R --check    # what CI runs: offline, draws nothing
 ```
 
 `--check` fails when a snippet calls a function that neither R's default
-packages nor the libraries the snippet loads define, or when `docs/gallery.md`
+packages nor the libraries the snippet loads define, or when the gallery article
 or the README cards differ from what the script writes.
 
 ## The site

@@ -1,7 +1,7 @@
 root <- test_path("..", "..")
 docs <- c(
-  file.path(root, c("README.md", file.path("docs", "gallery.md"))),
-  list.files(file.path(root, "vignettes"), "\\.Rmd$", full.names = TRUE)
+  file.path(root, "README.md"),
+  list.files(file.path(root, "vignettes"), "\\.Rmd$", full.names = TRUE, recursive = TRUE)
 )
 
 test_that("the README, gallery and vignettes read the format 8 HPRC walk file", {

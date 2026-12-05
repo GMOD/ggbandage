@@ -9,7 +9,7 @@
 ^\.Rproj\.user$
 ^.*\.Rproj$
 ^docs$
-^gallery$
+^vignettes/articles$
 ^agent-docs$
 ^\.oxlintrc\.json$
 ^\.oxfmtrc\.json$

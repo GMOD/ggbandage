@@ -132,8 +132,9 @@ scripts/build-syng-region.sh chr1:25,250,000-25,450,000 rhd HG01258#2,HG01106#1
 The `IMPG` environment variable sets the impg binary the script runs. The
 default is `impg` on the `PATH`.
 
-ggbandage includes the RHD graph the script built, and the gallery shows a
-figure of it:
+ggbandage includes the RHD graph the script built, and
+[the gallery](https://gmod.org/ggbandage/articles/gallery.html#rhd-deletion-and-duplication-in-an-impg-syng-graph)
+shows a figure of it:
 
 ```{r syng, eval = FALSE}
 rhd <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")

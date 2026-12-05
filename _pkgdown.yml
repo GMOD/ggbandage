@@ -9,7 +9,17 @@ navbar:
   components:
     gallery:
       text: Gallery
-      href: https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md
+      href: articles/gallery.html
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - region-pangenomes
+      - layout-options
+      - walk-rows
+  - title: internal
+    contents:
+      - articles/gallery
 home:
   sidebar:
     structure: [links, credits, license, citation, authors, dev]

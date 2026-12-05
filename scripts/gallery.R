@@ -1,4 +1,5 @@
-# Draws gallery/*.png from hosted files, and writes docs/gallery.md
+# Draws vignettes/articles/gallery/*.png from hosted files, and writes the
+# site's gallery article
 # and the README's gallery table from the same code:
 #   Rscript scripts/gallery.R            every figure
 #   Rscript scripts/gallery.R c4_genes   one figure, and the docs
@@ -377,7 +378,7 @@ draw <- function(f) {
   started <- Sys.time()
   p <- eval(parse(text = standalone(f$code)), new.env())
   ggplot2::ggsave(
-    file.path("gallery", paste0(f$id, ".png")), p,
+    file.path(images, paste0(f$id, ".png")), p,
     width = f$width, height = f$height, dpi = 150, bg = "white"
   )
   message(sprintf("%s %.1f s", f$id, as.numeric(Sys.time() - started, units = "secs")))
@@ -385,9 +386,11 @@ draw <- function(f) {
 
 docs_text <- function() {
   out <- c(
-    "# Gallery",
+    "---",
+    'title: "Gallery"',
+    "---",
     "",
-    "Every snippet runs on its own. `scripts/gallery.R` draws them all.",
+    "Every snippet runs on its own, reading the hosted files below.",
     "",
     "## The data files",
     "",
@@ -400,7 +403,7 @@ docs_text <- function() {
     "",
     "The HPRC graphs are the files behind the",
     "[JBrowse HPRC tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/).",
-    "[Your own data](../vignettes/region-pangenomes.Rmd) has the steps for another graph."
+    "[Your own data](region-pangenomes.html) has the steps for another graph."
   )
   more <- FALSE
   for (f in figures) {
@@ -411,7 +414,7 @@ docs_text <- function() {
     out <- c(
       out, "", paste(if (f$readme) "##" else "###", f$title), "", paste0("`", f$locus, "`"), "",
       if (!is.null(f$note)) c(f$note, ""),
-      sprintf("![%s](../gallery/%s.png)", f$alt, f$id), "",
+      sprintf("![%s](gallery/%s.png)", f$alt, f$id), "",
       "```r", standalone(f$code), "```"
     )
   }
@@ -425,7 +428,7 @@ anchor <- function(title) {
 readme_text <- function() {
   cell <- function(f) {
     sprintf(
-      '<td width="25%%"><a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#%s"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/%s.png" alt="%s" width="100%%"></a><br>%s</td>',
+      '<td width="25%%"><a href="https://gmod.org/ggbandage/articles/gallery.html#%s"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/%s.png" alt="%s" width="100%%"></a><br>%s</td>',
       anchor(f$title), f$id, f$alt, f$title
     )
   }
@@ -463,7 +466,7 @@ check <- function() {
   }
   problems <- c(
     unlist(lapply(figures, unresolved)),
-    stale(file.path("docs", "gallery.md"), docs_text()),
+    stale(article, docs_text()),
     stale("README.md", readme_text())
   )
   if (length(problems)) {
@@ -474,14 +477,16 @@ check <- function() {
 }
 
 pkgload::load_all(quiet = TRUE)
+article <- file.path("vignettes", "articles", "gallery.Rmd")
+images <- file.path("vignettes", "articles", "gallery")
 wanted <- commandArgs(TRUE)
 if (identical(wanted, "--check")) {
   check()
 } else {
-  dir.create("gallery", showWarnings = FALSE)
+  dir.create(images, showWarnings = FALSE)
   for (f in figures) {
     if (!length(wanted) || f$id %in% wanted) draw(f)
   }
-  writeLines(docs_text(), file.path("docs", "gallery.md"))
+  writeLines(docs_text(), article)
   writeLines(readme_text(), "README.md")
 }

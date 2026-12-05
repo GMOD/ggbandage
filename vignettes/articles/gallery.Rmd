@@ -1,6 +1,8 @@
-# Gallery
+---
+title: "Gallery"
+---
 
-Every snippet runs on its own. `scripts/gallery.R` draws them all.
+Every snippet runs on its own, reading the hosted files below.
 
 ## The data files
 
@@ -13,13 +15,13 @@ Every snippet runs on its own. `scripts/gallery.R` draws them all.
 
 The HPRC graphs are the files behind the
 [JBrowse HPRC tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_hprc/).
-[Your own data](../vignettes/region-pangenomes.Rmd) has the steps for another graph.
+[Your own data](region-pangenomes.html) has the steps for another graph.
 
 ## CFHR3 and CFHR1 deleted in one haplotype
 
 `chr1:196,640,001-196,900,000`
 
-![Force-directed CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. GRCh38 and HG00097 run the loop through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, its lane drawn along the edge as an arc round the outside of the loop. Walk rows below, each on its walk's ramp, give the lengths, GRCh38 and HG00097 260 kb and HG02055 175 kb, and the ribbons from HG00097 down to HG02055 break across the 85 kb HG02055 lacks](../gallery/cfh_overlay.png)
+![Force-directed CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. GRCh38 and HG00097 run the loop through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, its lane drawn along the edge as an arc round the outside of the loop. Walk rows below, each on its walk's ramp, give the lengths, GRCh38 and HG00097 260 kb and HG02055 175 kb, and the ribbons from HG00097 down to HG02055 break across the 85 kb HG02055 lacks](gallery/cfh_overlay.png)
 
 ```r
 library(ggbandage)
@@ -44,7 +46,7 @@ autoplot(g) / autoplot(rows, hues = "walk", layout = g) + plot_layout(heights = 
 - GRCh38 is the shortest row, and 462 of the 463 HPRC haplotypes in the walk
   file are longer than GRCh38 here
 
-![Walk rows at KIV-2 on a bp-from-flank axis: between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the non-reference sequence several rows share falls into three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C, walked by two. HG02055#1 walks block A in place of nearly all of GRCh38's array](../gallery/kiv2_rows.png)
+![Walk rows at KIV-2 on a bp-from-flank axis: between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the non-reference sequence several rows share falls into three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C, walked by two. HG02055#1 walks block A in place of nearly all of GRCh38's array](gallery/kiv2_rows.png)
 
 ```r
 library(ggbandage)
@@ -63,7 +65,7 @@ autoplot(rows) +
 
 `chr1:103,540,000-103,780,000`
 
-![Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers: across the region, against GRCh38's 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box](../gallery/amylase_rows.png)
+![Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers: across the region, against GRCh38's 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box](gallery/amylase_rows.png)
 
 ```r
 library(ggbandage)
@@ -79,7 +81,7 @@ autoplot(rows)
 
 `chr22:42,118,000-42,136,000`
 
-![Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from NDUFA6-DT in red to CYP2D7 in magenta, exons outlined in gold: GRCh38 runs down the left, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a dashed edge crosses from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter dashed edge beside NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops off the reference at the left and the right](../gallery/cyp2d6_deletion.png)
+![Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from NDUFA6-DT in red to CYP2D7 in magenta, exons outlined in gold: GRCh38 runs down the left, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a dashed edge crosses from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter dashed edge beside NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops off the reference at the left and the right](gallery/cyp2d6_deletion.png)
 
 ```r
 library(ggbandage)
@@ -107,7 +109,7 @@ autoplot(g)
 - A loop is longer where the walk carries more sequence, but not to scale with
   GRCh38's line, so read lengths off the rows
 
-![Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs straight from left to right, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one narrow loop near the right, with a boxed letter A at its tip, the nodes of block A. Of the three walks shown, only HG00133 runs the long loop at the right and the small loop near the left, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length and in the rows below, not in the number of loops. Walk rows below, each on its walk's ramp under a grey strip where it runs on the GRCh38 path, give the lengths: GRCh38 31 kb, HG00133 164 kb and HG00097 53 kb, with block A outlined in both](../gallery/kiv2_overlay.png)
+![Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs straight from left to right, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one narrow loop near the right, with a boxed letter A at its tip, the nodes of block A. Of the three walks shown, only HG00133 runs the long loop at the right and the small loop near the left, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length and in the rows below, not in the number of loops. Walk rows below, each on its walk's ramp under a grey strip where it runs on the GRCh38 path, give the lengths: GRCh38 31 kb, HG00133 164 kb and HG00097 53 kb, with block A outlined in both](gallery/kiv2_overlay.png)
 
 ```r
 library(ggbandage)
@@ -143,7 +145,7 @@ graph with [impg](https://github.com/pangenome/impg). ggbandage ships it in
   skip RHD, the deletion that most often makes blood RhD-negative. HG01258#2, in
   purple, is one
 
-![Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb (+69 kb) and HG01258#2 132 kb (−70 kb)](../gallery/syng_rhd.png)
+![Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb (+69 kb) and HG01258#2 132 kb (−70 kb)](gallery/syng_rhd.png)
 
 ```r
 library(ggbandage)
@@ -185,7 +187,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
 - The snippet turns off each graph's key, since side by side each key would
   run into the other column
 
-![Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in blue, under a bracket for each C4 copy, labelled with its length: copy 1 orange from 8.5 to 41 kb, 31.5 kb; copy 2 indigo to 74 kb, 32.6 kb; and copy 3 olive to 107 kb, 29.1 kb. Left, titled Minigraph-Cactus lays the three copies out in a line, the HPRC walk file's C4 with GRCh38 in grey: copy 1 is an orange loop off GRCh38's path at the lower left, labelled beside it, copy 2 starts indigo on the loop's last stretch and runs along GRCh38's line past C4A, and copy 3 runs olive on along it past C4B to the right, with arrowheads pointing the way the walk runs. Right, titled syng folds them onto one ring, the impg syng graph: orange, indigo and olive threads run side by side round one ring that also carries the two C4 genes' names in one label (C4A, C4B), each thread labelled with its copy, and the walk's flanks leave the ring in blue](../gallery/c4_two_graphs.png)
+![Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in blue, under a bracket for each C4 copy, labelled with its length: copy 1 orange from 8.5 to 41 kb, 31.5 kb; copy 2 indigo to 74 kb, 32.6 kb; and copy 3 olive to 107 kb, 29.1 kb. Left, titled Minigraph-Cactus lays the three copies out in a line, the HPRC walk file's C4 with GRCh38 in grey: copy 1 is an orange loop off GRCh38's path at the lower left, labelled beside it, copy 2 starts indigo on the loop's last stretch and runs along GRCh38's line past C4A, and copy 3 runs olive on along it past C4B to the right, with arrowheads pointing the way the walk runs. Right, titled syng folds them onto one ring, the impg syng graph: orange, indigo and olive threads run side by side round one ring that also carries the two C4 genes' names in one label (C4A, C4B), each thread labelled with its copy, and the walk's flanks leave the ring in blue](gallery/c4_two_graphs.png)
 
 ```r
 library(ggbandage)
@@ -242,7 +244,7 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
   skip by the grey edge, and against a reference without GSTM1 the grey edge
   would be the common route and the GSTM1 loop an insertion
 
-![The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands, flecked pale grey where the links of small variants cross them. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes and that the grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb](../gallery/gstm1_core.png)
+![The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands, flecked pale grey where the links of small variants cross them. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes and that the grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb](gallery/gstm1_core.png)
 
 ```r
 library(ggbandage)
@@ -318,7 +320,7 @@ in jbrowse-plugin-graphgenomeviewer cuts it from odgi's C4 test haplotypes.
 - The loop at the left is the HERV-K in C4's intron 9, which makes a C4 long.
   GRCh38's C4A and C4B both contain it, and both of HG01952#1's copies lack it
 
-![The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. Walk rows below, each on its walk's ramp under a grey strip where it runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb and HG01952#1 71 kb](../gallery/syng_overlay.png)
+![The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. Walk rows below, each on its walk's ramp under a grey strip where it runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb and HG01952#1 71 kb](gallery/syng_overlay.png)
 
 ```r
 library(ggbandage)
@@ -347,7 +349,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
 - Both of HG01952#1's copies are short, so its row is 13 kb shorter than
   grch38's, whose two copies are long. Each 13 kb gap is two HERV-K insertions
 
-![The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey, all three blue and one purple side by side, and the green innermost, closing to a point inside the purple. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb](../gallery/syng_copies.png)
+![The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey, all three blue and one purple side by side, and the green innermost, closing to a point inside the purple. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb](gallery/syng_copies.png)
 
 ```r
 library(ggbandage)
@@ -378,7 +380,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
 - The snippet draws the edges that skip GRCh38 sequence after the nodes, as
   `autoplot()` does, so none hides under the nodes it skips.
 
-![The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop.](../gallery/own_colours.png)
+![The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop.](gallery/own_colours.png)
 
 ```r
 library(ggbandage)
@@ -411,7 +413,7 @@ ggplot(g) +
 
 `chr6:160,616,004-160,646,753`
 
-![Force-directed layout of the KIV-2 array cut from the walk file for HG00097, GRCh38 and HG00097 each lifted in a separate panel and shaded yellow to red along its length: HG00097 walks one loop of sequence GRCh38 does not have, drawn faded in GRCh38's panel. The panel titles give GRCh38 90.8 kb and HG00097 113 kb, each the region plus flank either side, and a key below the panels names the shading, the faded nodes and the node thickness, and counts the small sites it leaves out](../gallery/kiv2_walks.png)
+![Force-directed layout of the KIV-2 array cut from the walk file for HG00097, GRCh38 and HG00097 each lifted in a separate panel and shaded yellow to red along its length: HG00097 walks one loop of sequence GRCh38 does not have, drawn faded in GRCh38's panel. The panel titles give GRCh38 90.8 kb and HG00097 113 kb, each the region plus flank either side, and a key below the panels names the shading, the faded nodes and the node thickness, and counts the small sites it leaves out](gallery/kiv2_walks.png)
 
 ```r
 library(ggbandage)
@@ -432,7 +434,7 @@ autoplot(g)
 
 `chr6:160,616,004-160,646,753`
 
-![Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the upper right, LPA's exons outlined in gold: GRCh38's nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest sweeping round the lower left. Two dashed edges skip reference sequence, one from the red stretch across to the blue ones and a shorter one on to the purple ones](../gallery/kiv2_exons.png)
+![Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the upper right, LPA's exons outlined in gold: GRCh38's nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest sweeping round the lower left. Two dashed edges skip reference sequence, one from the red stretch across to the blue ones and a shorter one on to the purple ones](gallery/kiv2_exons.png)
 
 ```r
 library(ggbandage)
@@ -449,7 +451,7 @@ autoplot(g)
 
 `chr6:31,978,000-32,040,000`
 
-![Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position and its genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below C4A and one below C4B](../gallery/c4_genes.png)
+![Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position and its genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below C4A and one below C4B](gallery/c4_genes.png)
 
 ```r
 library(ggbandage)
@@ -475,7 +477,7 @@ autoplot(g)
   HPRC's own `hprc-v2.1-mc-grch38.raw.vcf.gz`, or a cohort genotyped with
   `vg call`. Pass its table to `bandage_layout(frequencies = )`.
 
-![Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the loop through UGT2B17 half width, and a solid grey edge as wide as the loop runs under it, from the red stretch where the loop starts to the blue where the flank begins, skipping the loop. A few off-reference alleles hang off the loop as small dark hooks, a hairline wide, two thin grey arches skip small curls in the loop, and the key's last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking the loop and 49% taking the grey edge, and a key gives node widths of 100%, 50% and 10% of haplotypes and link widths of 464, 232 and 1 to 46 walks](../gallery/ugt2b17_frequency.png)
+![Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the loop through UGT2B17 half width, and a solid grey edge as wide as the loop runs under it, from the red stretch where the loop starts to the blue where the flank begins, skipping the loop. A few off-reference alleles hang off the loop as small dark hooks, a hairline wide, two thin grey arches skip small curls in the loop, and the key's last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking the loop and 49% taking the grey edge, and a key gives node widths of 100%, 50% and 10% of haplotypes and link widths of 464, 232 and 1 to 46 walks](gallery/ugt2b17_frequency.png)
 
 ```r
 library(ggbandage)
