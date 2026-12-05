@@ -40,7 +40,7 @@ bandage_schemes <- function() {
 
 # A continuous scale whose map hands each value to core's own scale, as
 # stated in the grammar with the domain from the scale's limits, so a value
-# is drawn in R as BandageJS draws it. `core` is the grammar's scale less its
+# is drawn in R as panbandage draws it. `core` is the grammar's scale less its
 # domain; `paint` maps values through it
 ScaleBandageContinuous <- ggplot2::ggproto("ScaleBandageContinuous", ggplot2::ScaleContinuous,
   core = list(),
@@ -95,7 +95,7 @@ bandage_colour_scale <- function(aesthetics, core, name = ggplot2::waiver(),
 #'
 #' A ggplot2 scale that paints each value as bandage-core does: the colour
 #' comes from core's own scale in the bundle, over the scale's limits, so a
-#' graph drawn in R takes the colours BandageJS and JBrowse give it.
+#' graph drawn in R takes the colours panbandage and JBrowse give it.
 #' `scale_colour_bandage_*()` and `scale_fill_bandage_*()` name a scheme each,
 #' as the graph spec's `scale.scheme` does: `rainbow`, the reference ramp red
 #' to magenta that `position` takes; `wheel`, Bandage's whole hue circle that

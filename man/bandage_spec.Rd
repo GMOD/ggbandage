@@ -30,7 +30,7 @@ drawn in core's colours through \code{I()} leave the walks' encodings as the
 spec states them. A facet's \code{ncol} becomes the facet's \code{columns}.
 What \code{autoplot()} drew from the spec and the plot leaves alone stays as the
 spec states it. Core reads the result, so a field the grammar has no column
-for is refused with the reason. The list is JSON-able as BandageJS, JBrowse's
+for is refused with the reason. The list is JSON-able as panbandage, JBrowse's
 graph plugin and \code{bandage-figure} read it:
 \code{jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)}.
 }

@@ -143,7 +143,7 @@ walk_origin <- function(walk) {
 #' Lay out a GFA graph with the Bandage engine
 #'
 #' Builds a graph spec in bandage-core's grammar from the arguments, the spec
-#' BandageJS, JBrowse's graph plugin and `bandage-figure` read too, and lays
+#' panbandage, JBrowse's graph plugin and `bandage-figure` read too, and lays
 #' the graph out and draws it as tables. The R arguments build the spec's
 #' `data`, `layout`, `walks`, `facet`, `genes`, `width` and `height`; `...`
 #' takes any other part of it, spelled as the grammar spells it, so

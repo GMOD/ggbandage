@@ -114,7 +114,7 @@ grey when \code{NA}}
 \description{
 A ggplot2 scale that paints each value as bandage-core does: the colour
 comes from core's own scale in the bundle, over the scale's limits, so a
-graph drawn in R takes the colours BandageJS and JBrowse give it.
+graph drawn in R takes the colours panbandage and JBrowse give it.
 \verb{scale_colour_bandage_*()} and \verb{scale_fill_bandage_*()} name a scheme each,
 as the graph spec's \code{scale.scheme} does: \code{rainbow}, the reference ramp red
 to magenta that \code{position} takes; \code{wheel}, Bandage's whole hue circle that

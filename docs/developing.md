@@ -3,7 +3,7 @@
 ## How ggbandage works
 
 ggbandage runs the same JavaScript as
-[BandageJS](https://github.com/GMOD/BandageJS) and the JBrowse graph genome
+[panbandage](https://github.com/GMOD/panbandage) and the JBrowse graph genome
 viewer plugin, bundled into `inst/js/bandage.js`, which R runs in the embedded
 V8 engine:
 
@@ -46,7 +46,7 @@ every byte it reads.
   `new WalkFile({ walksFilehandle, idxFilehandle })`, where `openFile` gives
   each a handle over the R byte-range callback below: one for the file and one
   for its `.idx`, named from the file's location, before any query string. It
-  then calls `getGraphForRange`, as BandageJS does
+  then calls `getGraphForRange`, as panbandage does
 - `bandage_layout()` and `bandage_walk_rows()` send the cut's request, not its
   text: `bandage.figure` and `bandage.walkRows` cut in V8 and hand the tables to
   bandage-core's `loadGraph`. GFA has no line for a departure or for the bp a
@@ -72,10 +72,10 @@ every byte it reads.
   by any haplotype between the nodes shown. `bandage_walk_rows()` and
   `bandage_walk_steps()` read walks alone, so their cuts stay on `"walked"`
 - The cut takes gfa-tabix's `CUT_PRESETS.figure`: the browser readers'
-  `context`, `contained` and `attachBp`, so a region draws the graph BandageJS,
+  `context`, `contained` and `attachBp`, so a region draws the graph panbandage,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and
   departure-read budgets lifted, since R asks for one region and waits. It reads
-  every abridged walk in full, where BandageJS draws one as a block
+  every abridged walk in full, where panbandage draws one as a block
 - A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted format
   5 file
 

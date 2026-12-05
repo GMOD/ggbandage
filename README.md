@@ -6,7 +6,7 @@ assembly graph viewer by Ryan Wick and colleagues
 
 - The layouts come from
   [`@jbrowse/bandage-core`](https://github.com/GMOD/bandage-core), the engine
-  behind BandageJS and the JBrowse graph genome viewer
+  behind panbandage and the JBrowse graph genome viewer
 - Figures are ordinary ggplot2 plots, so scales, themes, `patchwork` and vector
   output work as usual
 - ggbandage is a [GMOD](https://gmod.org) project, like
@@ -89,7 +89,7 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 
 ## See also
 
-- [BandageJS](https://github.com/GMOD/BandageJS): the same graphs in a web
+- [panbandage](https://github.com/GMOD/panbandage): the same graphs in a web
   browser
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   the same graphs in JBrowse 2

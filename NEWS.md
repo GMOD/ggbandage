@@ -15,7 +15,7 @@ The first release.
   of sequence several walks share, `bandage_walk_steps()` the bp each step
   covers, and `bandage_pass_bar()` a walk's copies by pass
 - `bandage_gfa()` writes a region's cut as GFA, for ggtubemap or other tools
-- `bandage_spec()` writes the graph spec a figure states, which BandageJS and
+- `bandage_spec()` writes the graph spec a figure states, which panbandage and
   the JBrowse graph genome viewer read
 - `scale_colour_bandage_*()` and `scale_fill_bandage_*()` give Bandage's colour
   schemes, and `vcf_frequencies()` turns a graph VCF into each node's passes per
