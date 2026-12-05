@@ -12,7 +12,7 @@ stable across cuts, for `node`; `rank`, rank 0 blue and then a gradient;
 `blue`, `red`, `purple`, `green` and `orange`.
 [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 adds the one the spec's node colour names, over the domain core
-measured, with no guide, since the graph's key names it;
+measured, with no guide, since the graph's key names the colour;
 [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes it back as the channel's scale.
 

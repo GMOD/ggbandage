@@ -48,6 +48,12 @@
 <li>A cut that leaves walks abridged says how many in a message</li>
 <li>Breaking: in <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code>’s <code>runs</code>, a stretch with its length only has the <code>kind</code> <code>abridged</code>, where it had bandage-core’s label <code>nodes not shown</code>. The label, now <code>length only: sequence not read yet</code>, is the object’s <code>abridged$label</code>, which <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> writes in the key; the object’s <code>not_loaded</code> is <code>abridged</code>
 </li>
+<li>The graph’s key names a node colour by <code>depth</code>, <code>length</code>, <code>rank</code>, <code>order</code> or <code>frequency</code> as a bar of its colours, such as <code>nodes by depth</code> over <code>1 to 5</code>, and one by <code>node</code> as <code>a random hue per node</code>, with bandage-core 22.1.0. Only <code>position</code> had a key entry, so a node colour by any other field had no key</li>
+<li>
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> gives a node width scale a guide, titled by its field, where the graph’s key does not name it</li>
+<li>Adding any scale with <code>+</code>, a <code>scale_*_bandage_*()</code> one included, removes its channel’s entry from the graph’s key, and the new scale’s guide names the channel in its place. A bandage scale used to leave the entry in place, even where its limits or scheme differed from the entry’s</li>
+<li>
+<code><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes()</a></code> and <code><a href="../reference/geom_bandage_edges.html">geom_bandage_edges()</a></code> take a constant in <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code>, such as <code>aes(alpha = 0.5)</code>, which they refused with an rlang error, and <code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> reads a field mapped through the <code>.data</code> pronoun</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="ggbandage-010">ggbandage 0.1.0<a class="anchor" aria-label="anchor" href="#ggbandage-010"></a></h2>
