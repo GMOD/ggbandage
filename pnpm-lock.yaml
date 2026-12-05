@@ -12,14 +12,14 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^10.2.0
-        version: 10.2.0
+        specifier: ^10.3.0
+        version: 10.3.0
       '@gmod/tabix':
         specifier: 3.13.1
         version: 3.13.1
       '@jbrowse/bandage-core':
-        specifier: ^21.0.0
-        version: 21.0.0
+        specifier: ^22.0.0
+        version: 22.0.0
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -201,8 +201,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@10.2.0':
-    resolution: {integrity: sha512-mmnb17gNXmYG2Cb9sg8rjBgFFFpAOot6jE6hG4bJx9X+E6oFOERUZXxTs9aXGpsYkiH2eYRslh7D3gsxPIgn9Q==}
+  '@gmod/gfa-tabix@10.3.0':
+    resolution: {integrity: sha512-22XjHRn6W9jwy5QaDuJKUEzgqFVZjtHvZ7w5R90yrM48sDku8twKlN2ZqFqAKFBAqayyu8MYw8/Gs6iZBr+OfQ==}
     engines: {node: '>=20'}
 
   '@gmod/shared-read-cache@2.1.0':
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@21.0.0':
-    resolution: {integrity: sha512-4NXSOEb5y4MS5wzGDvhhr6/wFzfaMxePo8YHuwpKo5J+V1z+qFA2VfoLO/w+yz9lBwWlwJDb3qViKrqrtGOHoQ==}
+  '@jbrowse/bandage-core@22.0.0':
+    resolution: {integrity: sha512-MNjzPrk57Ke7P9priUiTaqIVcr33CODjkDJ8BVSSG9qwSf03s7xRGfGDS0qh2QrxsSKBgg/AmGjsbdlNRIZfMw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -674,9 +674,10 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.5.1
 
-  '@gmod/gfa-tabix@10.2.0':
+  '@gmod/gfa-tabix@10.3.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
+      '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.5.1
 
   '@gmod/shared-read-cache@2.1.0': {}
@@ -688,10 +689,10 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.5.1
 
-  '@jbrowse/bandage-core@21.0.0':
+  '@jbrowse/bandage-core@22.0.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
-      '@gmod/gfa-tabix': 10.2.0
+      '@gmod/gfa-tabix': 10.3.0
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.0.2
       '@jbrowse/graph-fold': 2.0.0
