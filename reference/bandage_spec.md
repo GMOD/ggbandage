@@ -23,7 +23,7 @@ What
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
 drew from the spec and the plot leaves alone stays as the spec states
 it. Core reads the result, so a field the grammar has no column for is
-refused with the reason. The list is JSON-able as BandageJS, JBrowse's
+refused with the reason. The list is JSON-able as panbandage, JBrowse's
 graph plugin and `bandage-figure` read it:
 `jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)`.
 

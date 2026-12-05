@@ -1,7 +1,7 @@
 # Layout options
 
 [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-builds a graph spec in bandage-core’s grammar. BandageJS, JBrowse’s
+builds a graph spec in bandage-core’s grammar. panbandage, JBrowse’s
 graph plugin and `bandage-figure` read the same spec.
 
 - The arguments build the spec’s `data`, `layout`, `walks`, `facet`,
@@ -66,7 +66,7 @@ maps the field with
 [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and adds the
 `scale_*_bandage_*()` scale for bandage-core’s scheme. The scale uses
 bandage-core’s colours, so a field is drawn in the same colours in R and
-in BandageJS.
+in panbandage.
 
 ``` r
 
@@ -85,7 +85,7 @@ ggplot(g) +
 [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes a plot back as a spec. The spec is an R list, and
 `jsonlite::toJSON(auto_unbox = TRUE)` turns it into the JSON that
-BandageJS and JBrowse read.
+panbandage and JBrowse read.
 
 - A field mapped with
   [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) on

@@ -26,8 +26,8 @@ The first release.
 - [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   writes a region’s cut as GFA, for ggtubemap or other tools
 - [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
-  writes the graph spec a figure states, which BandageJS and the JBrowse
-  graph genome viewer read
+  writes the graph spec a figure states, which panbandage and the
+  JBrowse graph genome viewer read
 - `scale_colour_bandage_*()` and `scale_fill_bandage_*()` give Bandage’s
   colour schemes, and
   [`vcf_frequencies()`](https://gmod.org/ggbandage/reference/vcf_frequencies.md)

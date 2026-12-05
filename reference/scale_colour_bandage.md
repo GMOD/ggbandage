@@ -2,7 +2,7 @@
 
 A ggplot2 scale that paints each value as bandage-core does: the colour
 comes from core's own scale in the bundle, over the scale's limits, so a
-graph drawn in R takes the colours BandageJS and JBrowse give it.
+graph drawn in R takes the colours panbandage and JBrowse give it.
 `scale_colour_bandage_*()` and `scale_fill_bandage_*()` name a scheme
 each, as the graph spec's `scale.scheme` does: `rainbow`, the reference
 ramp red to magenta that `position` takes; `wheel`, Bandage's whole hue

@@ -70,7 +70,7 @@
     
     
 <p><code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> builds a graph spec in bandage-core’s
-grammar. BandageJS, JBrowse’s graph plugin and
+grammar. panbandage, JBrowse’s graph plugin and
 <code>bandage-figure</code> read the same spec.</p>
 <ul>
 <li>The arguments build the spec’s <code>data</code>,
@@ -221,7 +221,7 @@ and <code>skipped</code>
 <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps the field with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> and adds
 the <code>scale_*_bandage_*()</code> scale for bandage-core’s scheme.
 The scale uses bandage-core’s colours, so a field is drawn in the same
-colours in R and in BandageJS.</p>
+colours in R and in panbandage.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">gfa</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>                                   <span class="co"># by position, scale_colour_bandage_rainbow()</span></span>
@@ -237,7 +237,7 @@ colours in R and in BandageJS.</p>
 </h2>
 <p><code><a href="../reference/bandage_spec.html">bandage_spec()</a></code> writes a plot back as a spec. The spec is
 an R list, and <code>jsonlite::toJSON(auto_unbox = TRUE)</code> turns it
-into the JSON that BandageJS and JBrowse read.</p>
+into the JSON that panbandage and JBrowse read.</p>
 <ul>
 <li>A field mapped with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> on
 <code><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes()</a></code> or <code><a href="../reference/geom_bandage_edges.html">geom_bandage_edges()</a></code>
