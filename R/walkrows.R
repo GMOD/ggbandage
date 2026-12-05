@@ -38,9 +38,12 @@
 #'   `outside`, and `heldBp`, the bp a stretch away from the window holds
 #'   where it is drawn shorter; `causes`, the words bandage-core gives each
 #'   cause, which a gap's `kind` takes. Each row reads its walk's contig as
-#'   it is stored. A stretch whose nodes the cut did not
-#'   load has the `kind` `nodes not shown`, and its row, which ribbons and
-#'   blocks leave out, ends its line and readout `not compared`;
+#'   it is stored. A stretch of an abridged walk the cut did not read, which
+#'   has its length alone, has the `kind` `abridged`, a level that stays
+#'   whatever words the key gives it: [autoplot()] labels it with the object's
+#'   `abridged$label`, bandage-core's `length only: sequence not read yet`.
+#'   Its row, which ribbons and blocks leave out, ends its line and readout
+#'   `not compared`, and `unabridged` reads such a walk in full;
 #'   and `links`, a row per ribbon from row
 #'   `row` to the next, `a0`/`a1` along the upper bar and `b0`/`b1` along the
 #'   lower, `b0 > b1` where the lower walks it backwards; and `blocks`, a row
@@ -51,10 +54,12 @@
 #'   another row can split one.
 #' @export
 bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
-                              context = NULL, reference = NULL,
+                              unabridged = "auto", context = NULL,
+                              reference = NULL,
                               sort = c("length", "shared"), join = NULL) {
   sort <- match.arg(sort)
-  src <- graph_source(gfa, region, haplotypes, context)
+  unabridged <- unabridged_option(unabridged)
+  src <- graph_source(gfa, region, haplotypes, unabridged, context)
   rows <- Filter(Negate(is.null), list(
     kept = if (length(haplotypes)) as.list(haplotypes),
     sort = if (sort == "shared") sort
@@ -73,27 +78,27 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
     await = TRUE
   )
   d <- jsonlite::fromJSON(d)
+  note_abridged(d$abridged, unabridged)
   warn_unmatched(d)
   rows <- frame(d$rows)
   runs <- frame(d$runs)
   causes <- unlist(d$causes)
   runs$xmin <- runs$start
   runs$xmax <- runs$start + runs$bp
-  not_loaded <- d$notLoaded
   kind <- ifelse(
-    runs$unloaded, not_loaded$text,
+    runs$unloaded, ABRIDGED,
     ifelse(runs$onReference, ON_PATH, OFF_PATH)
   )
   runs$kind <- factor(
     ifelse(runs$gap, causes[as.character(runs$cause)], kind),
-    levels = unique(c(ON_PATH, OFF_PATH, causes, not_loaded$text))
+    levels = unique(c(ON_PATH, OFF_PATH, causes, ABRIDGED))
   )
   runs$label <- rows$label[runs$row + 1]
   rows$xmax <- rows$end
   rows$end <- NULL
   compared <- ifelse(
     !rows$linked, paste0(PART, "no ribbons"),
-    ifelse(rows$unloadedBp > 0, paste0(PART, not_loaded$notCompared), "")
+    ifelse(rows$unloadedBp > 0, paste0(PART, d$abridgedKey$notCompared), "")
   )
   rows$readout <- paste0(rows$readout, compared)
   rows$line <- paste0(rows$line, compared)
@@ -107,7 +112,7 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
   structure(
     list(
       rows = rows, runs = runs, links = frame(d$links), blocks = blocks, breaks = frame(d$breaks),
-      causes = causes, marks = d$marks, not_loaded = not_loaded, origin = d$origin, reference = d$reference
+      causes = causes, marks = d$marks, abridged = d$abridgedKey, origin = d$origin, reference = d$reference
     ),
     class = "bandage_walk_rows"
   )
@@ -302,8 +307,9 @@ bar_tiles <- function(runs, tile) {
 #' letter marks a block of non-reference nodes that two or more drawn rows
 #' walk, the same letter wherever the block recurs, and the three largest
 #' blocks are filled and the rest grey, except under `hues = "walk"`, which
-#' outlines every block. A hollow grey box is a stretch whose nodes the cut
-#' did not load, drawn as the graph draws its placeholder. White chevrons
+#' outlines every block. A hollow grey box is a stretch of an abridged walk
+#' the cut did not read, which has its length alone, drawn as the graph draws
+#' its placeholder and keyed `length only: sequence not read yet`. White chevrons
 #' pointing left mark a stretch walked against the reference's strand. White
 #' is sequence the bar does not draw: for a cut from a walk file, dashed where
 #' the walk is away from the window, elsewhere on the reference or left out of
@@ -364,7 +370,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   all$y <- y[all$row + 1]
   all$ink <- inks$colour
   on <- all$kind == ON_PATH
-  marks <- rows_key(reference, object$causes, object$not_loaded, walk_hued)
+  marks <- rows_key(reference, object$causes, object$abridged, walk_hued)
 
   tiles <- all[on | (walk_hued & all$kind == OFF_PATH), ]
   tiles$fill <- ifelse(is.na(tiles$ink), "#9A9A9A", tiles$ink)
@@ -397,7 +403,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   outline <- if (length(shown)) {
     ggplot2::scale_colour_manual(
       NULL,
-      values = marks$outline, breaks = shown,
+      values = marks$outline, breaks = shown, labels = unname(marks$text[shown]),
       guide = ggplot2::guide_legend(
         order = 2, nrow = if (length(shown) > 4) 2, byrow = TRUE, override.aes = list(
           fill = unname(marks$fill[shown]), linewidth = 0.25, linetype = unname(marks$dash[shown])
@@ -512,6 +518,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
 }
 
 ON_PATH <- "on the reference's path"
+ABRIDGED <- "abridged"
 OFF_PATH <- "off the reference's path"
 RIBBON <- "ribbon: next row walks the same nodes"
 INVERTED <- "ribbon: next row walks them backwards"
@@ -530,14 +537,14 @@ tile_stretches <- function(tiles, at) {
   )
 }
 
-# The rows' key in the order it is drawn, as each entry's `fill`, `outline`
-# and `dash` by its label. `off` names sequence off the reference's path, or
+# The rows' key in the order it is drawn, as each entry's `text`, `fill`,
+# `outline` and `dash` by its label, or for an abridged stretch by its kind. `off` names sequence off the reference's path, or
 # under walk hues the grey strip over sequence on it, and `more` the shared
 # blocks past the filled ones
-rows_key <- function(reference, causes, not_loaded, walk_hued) {
+rows_key <- function(reference, causes, abridged, walk_hued) {
   off <- paste(if (walk_hued) "grey above: on the" else "off the", reference, "path")
   more <- if (walk_hued) "outlined: a block several rows walk" else "more shared blocks"
-  entry <- function(label, fill, outline, dash = "solid") data.frame(label, fill, outline, dash)
+  entry <- function(label, fill, outline, dash = "solid", text = label) data.frame(label, fill, outline, dash, text)
   entries <- rbind(
     entry(off, if (walk_hued) STRIP_FILL else CHARCOAL, if (walk_hued) NA else CHARCOAL),
     entry(causes[["away"]], "white", "#9a9a9a", "22"),
@@ -547,13 +554,16 @@ rows_key <- function(reference, causes, not_loaded, walk_hued) {
     entry(causes[["own"]], "white", "#9a9a9a", "12"),
     entry(causes[["mixed"]], "white", "#6e6e6e", "12"),
     entry(causes[["unread"]], "white", "#6e6e6e", "22"),
-    entry(not_loaded$text, not_loaded$fill, not_loaded$rim),
+    entry(ABRIDGED, abridged$fill, abridged$rim, text = abridged$label),
     entry(RIBBON, "#cfe0f2", "#cfe0f2"),
     entry(INVERTED, "#b9abdb", "#b9abdb"),
     entry(more, if (walk_hued) NA else "#e8e8e8", "#7a7a7a")
   )
   by_label <- function(column) stats::setNames(entries[[column]], entries$label)
-  list(off = off, more = more, fill = by_label("fill"), outline = by_label("outline"), dash = by_label("dash"))
+  list(
+    off = off, more = more, text = by_label("text"),
+    fill = by_label("fill"), outline = by_label("outline"), dash = by_label("dash")
+  )
 }
 
 ribbon_key <- function(links) ifelse(links$b0 > links$b1, INVERTED, RIBBON)

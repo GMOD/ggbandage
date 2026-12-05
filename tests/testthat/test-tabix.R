@@ -104,7 +104,7 @@ test_that("a URL's query, as a signed URL carries, stays on every file read besi
     sibling("https://host/d/x.graph.json?token=1", "sub/idx"),
     "https://host/d/sub/idx?token=1"
   )
-  gfa <- graph_source(url(test_path("testdata", "ecoli_pggb_subgraph.gfa")), NULL, NULL, 0)
+  gfa <- graph_source(url(test_path("testdata", "ecoli_pggb_subgraph.gfa")), NULL, NULL, "auto", 0)
   expect_equal(gfa$name, "ecoli_pggb_subgraph.gfa")
 })
 

@@ -3,7 +3,7 @@ import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
 import {
   GAP_CAUSE_TEXT,
-  NOT_LOADED_TEXT,
+  NOT_READ_KEY_TEXT,
 } from '@jbrowse/bandage-core/gfa/departures'
 import {
   GRAPH_DEFAULTS,
@@ -60,6 +60,7 @@ async function held(source, spec) {
   return source.walks
     ? walkCut(source.walks)
     : {
+        abridged: [],
         graph: source.text,
         region:
           spec.data?.format?.type !== 'tabix' && spec.data?.region
@@ -108,7 +109,7 @@ function paneOf(layout, spec) {
 
 export async function figure(source, name, given, genes) {
   const stated = graphSpecOf(given)
-  const { graph: read, region } = await held(source, stated)
+  const { graph: read, region, abridged } = await held(source, stated)
   const spec = withRegion(stated, region)
   const { graph, layout } = await laidOutGraph(read, name, spec)
   const pins = geneSource(genes)
@@ -116,6 +117,7 @@ export async function figure(source, name, given, genes) {
   const d = figureData(graph, layout, { spec, genes: pinned.genes })
   return {
     ...d,
+    abridged,
     fadedAlpha: graphPaint(d.meta.spec, graph).fadedAlpha,
     pane: paneOf(layout, spec),
     // as JSON, so R reads its lists as lists
@@ -153,7 +155,7 @@ function columns(records, keys) {
 // share and blocks lettering the stretches off the reference several rows walk
 export async function walkRows(source, name, given, join) {
   const spec = graphSpecOf(given)
-  const { graph: read, region } = await held(source, spec)
+  const { graph: read, region, abridged } = await held(source, spec)
   const graph = loadGraph(read, name, { referencePath: spec.data?.reference })
   const cut = cutRows(graph, region, undefined, { visits: true })
   if (!cut) {
@@ -205,8 +207,9 @@ export async function walkRows(source, name, given, join) {
       outside: gapStyle(undefined).label,
     },
     marks: { reversed: reversedText(cut.reference.label) },
-    notLoaded: {
-      text: NOT_LOADED_TEXT,
+    abridged,
+    abridgedKey: {
+      label: NOT_READ_KEY_TEXT,
       fill: abgrHex(NOT_LOADED_FILL_COLOR),
       rim: abgrHex(NOT_LOADED_COLOR),
       notCompared: NOT_COMPARED_TEXT,

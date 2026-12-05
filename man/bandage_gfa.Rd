@@ -8,6 +8,7 @@ bandage_gfa(
   gfa,
   region = NULL,
   haplotypes = NULL,
+  unabridged = "auto",
   context = NULL,
   links = c("walked", "between")
 )
@@ -28,6 +29,18 @@ the core crops to. The spec's \code{data.region}, which core reads 0-based}
 
 \item{haplotypes}{on a walk file, the \code{sample#haplotype} walks to cut, every
 one when \code{NULL}. The spec's \code{data.haplotypes}}
+
+\item{unabridged}{on a walk file, the abridged walks to read in full. A
+walk file stores the costliest walks of a dense stretch apart, abridged,
+and a cut that does not read one gets only the length of each stretch it
+walks off the reference, drawn as a hollow grey mark. \code{"auto"}, the
+default, reads every one in full where the cut then keeps to the browser
+readers' budgets, and none where it does not; \code{TRUE} reads every one
+whatever it takes, which can be slow over a dense region; \code{FALSE} reads
+none; and a character vector reads those it names by sample (\code{"HG002"}),
+haplotype (\code{"HG002#1"}) or full walk name (\code{"HG002#1#chr6"}). A cut that
+leaves walks abridged says how many in a message, unless \code{FALSE} asked
+for that. The spec's \code{data.unabridged}}
 
 \item{context}{on a walk file, bp of reference kept past each end of
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's

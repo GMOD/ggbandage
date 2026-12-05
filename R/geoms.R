@@ -179,7 +179,7 @@ GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
 #'   `NULL` for all
 #' @param encoded `TRUE` for only the strokes the spec's node encoding paints,
 #'   `FALSE` for only those drawn in core's own inks: a lifted walk's lanes, a
-#'   placeholder for sequence not loaded, a collapsed site's band, a path's
+#'   placeholder for sequence not read, a collapsed site's band, a path's
 #'   stripe and a run through folded sites, `NULL` for all. The `mark` column
 #'   names which each row is
 #' @param lanes `TRUE` for only a lifted walk's lanes, whose `walk`, `lane`,
@@ -390,7 +390,7 @@ placed_labels <- function(data, kinds, ink, params, mapping = ggplot2::aes(),
 
 #' Node lengths and pass names, where the Bandage view writes them
 #'
-#' Each placeholder's length, the bp of a stretch the cut did not load, and
+#' Each placeholder's length, the bp of a stretch the cut did not read, and
 #' every node's where node lengths are on (`nodeLengths` when the layout is
 #' made, else bandage-core's default), on a pale backing at the place the Bandage view gives it, with a leader to its loop
 #' where the label stands off. A walk lifted by pass has each pass named in

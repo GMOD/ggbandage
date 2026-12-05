@@ -11,6 +11,7 @@ Lays out a GFA pangenome graph with the Bandage engine from '@jbrowse/bandage-co
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://gmod.org/ggbandage/}
   \item \url{https://github.com/GMOD/ggbandage}
   \item Report bugs at \url{https://github.com/GMOD/ggbandage/issues}
 }

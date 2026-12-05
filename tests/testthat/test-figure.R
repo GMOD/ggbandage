@@ -801,18 +801,22 @@ test_that("walk rows draw a stretch the cut did not load hollow, key it as the g
   on.exit(unlink(gfa))
   writeLines(unloaded_gfa, gfa)
   w <- bandage_walk_rows(gfa)
-  expect_equal(as.character(w$runs$kind[w$runs$row == 1]), c("on the reference's path", "nodes not shown", "on the reference's path"))
+  expect_equal(as.character(w$runs$kind[w$runs$row == 1]), c("on the reference's path", "abridged", "on the reference's path"))
   expect_equal(w$rows$readout, c("75 kb", "120 kb (+45 kb) \u00b7 not compared"))
   expect_equal(w$rows$line, c("75 kb", "120 kb (+45 kb) \u00b7 not compared"))
   g <- bandage_layout(gfa, walks = c("R", "A"))
-  expect_equal(c(w$not_loaded$fill, w$not_loaded$rim), c(g$meta$inks$placeholderFill, g$meta$inks$placeholderRim))
+  expect_equal(c(w$abridged$fill, w$abridged$rim), c(g$meta$inks$placeholderFill, g$meta$inks$placeholderRim))
   built <- ggplot2::ggplot_build(autoplot(w))
   hollow <- Filter(function(d) nrow(d) == 1 && !is.na(d$colour[1]) && "xmin" %in% names(d), built$data)
   expect_length(hollow, 1)
   expect_equal(c(hollow[[1]]$xmin, hollow[[1]]$xmax), c(20000, 95000), tolerance = 0.01)
-  expect_equal(as.character(hollow[[1]]$fill), w$not_loaded$fill)
-  expect_equal(hollow[[1]]$colour, w$not_loaded$rim)
-  expect_equal(as.vector(built$plot$scales$get_scales("colour")$get_breaks()), "nodes not shown")
+  expect_equal(as.character(hollow[[1]]$fill), w$abridged$fill)
+  expect_equal(hollow[[1]]$colour, w$abridged$rim)
+  outline <- built$plot$scales$get_scales("colour")
+  expect_equal(as.vector(outline$get_breaks()), "abridged")
+  expect_equal(outline$get_labels(), "length only: sequence not read yet")
+  expect_equal(w$abridged$label, "length only: sequence not read yet")
+  expect_false(w$abridged$label %in% levels(w$runs$kind))
 })
 
 test_that("a placeholder's length is labelled as the Bandage view labels it, and with labels.lengths every node's but the reference's", {
@@ -825,7 +829,7 @@ test_that("a placeholder's length is labelled as the Bandage view labels it, and
   p <- ggplot2::autoplot(g)
   drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "75 kb")
-  expect_true("nodes not shown" %in% g$graph_key$text)
+  expect_true("length only: sequence not read yet" %in% g$graph_key$text)
   every <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
   expect_equal(every$labels$kind[1], "placeholder")
   expect_setequal(every$labels$text, "75 kb")
@@ -912,7 +916,7 @@ test_that("laid out at the size its panel is drawn at, each length and gene name
   expect_true(all(backing$h <= room$h))
 })
 
-test_that("placeholders on one spot take one length, the longest, and the key counts the rest under nodes not shown", {
+test_that("placeholders on one spot take one length, the longest, and the key counts the rest under its length only row", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(one_spot_gfa, gfa)
@@ -922,7 +926,7 @@ test_that("placeholders on one spot take one length, the longest, and the key co
   drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "700 bp")
   note <- "2 unlabelled, 500 bp or less each"
-  expect_equal(g$graph_key$under[g$graph_key$text == "nodes not shown"], note)
+  expect_equal(g$graph_key$under[g$graph_key$text == "length only: sequence not read yet"], note)
   expect_true(note %in% drawn_keys(ggplot2::autoplot(g), 8)$labels)
 })
 
@@ -1509,13 +1513,84 @@ test_that("a walk the file abridged cuts in full, as from a file that did not", 
   expect_equal(rows(abridged), rows(walk_file), ignore_attr = TRUE)
 })
 
+abridged_file <- test_path("testdata", "ecoli_pggb_abridged.K12.walks.gz")
+abridged_region <- "chr:1004500-1004961"
+abridged_rows <- function(...) bandage_walk_rows(abridged_file, abridged_region, ..., context = 0)
+abridged_bp <- function(w) stats::setNames(w$rows$unloadedBp, w$rows$sample)[c("IAI39", "Sakai")]
+
+test_that('unabridged = "auto", the default, reads every abridged walk in full where the cut fits, and says nothing', {
+  expect_no_message(w <- abridged_rows())
+  expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
+  expect_false("abridged" %in% w$runs$kind)
+  expect_equal(w$runs, abridged_rows(unabridged = "auto")$runs)
+})
+
+test_that("unabridged = TRUE reads every abridged walk in full", {
+  expect_no_message(w <- abridged_rows(unabridged = TRUE))
+  expect_equal(w$runs, abridged_rows()$runs)
+})
+
+test_that("unabridged = FALSE reads none, their stretches off the reference the kind abridged, and says nothing of what was asked for", {
+  expect_no_message(w <- abridged_rows(unabridged = FALSE))
+  expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
+  expect_true("abridged" %in% w$runs$kind)
+})
+
+test_that("unabridged takes names by sample, haplotype or full walk name, and a message counts the walks left abridged", {
+  for (name in c("IAI39", "IAI39#1", "IAI39#1#chr")) {
+    expect_message(
+      w <- abridged_rows(unabridged = name),
+      "^1 walk has only the length .*\\(Sakai#1#chr\\).*`unabridged = TRUE` reads every walk in full, which can be slow"
+    )
+    expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 6))
+  }
+  expect_no_message(w <- abridged_rows(unabridged = c("IAI39", "Sakai#1")))
+  expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
+})
+
+test_that("every function that cuts a walk file takes unabridged", {
+  placeholders <- function(gfa) sum(grepl("\tnl:i:1", strsplit(gfa, "\n", fixed = TRUE)[[1]]))
+  expect_equal(placeholders(bandage_gfa(abridged_file, abridged_region, context = 0)), 0)
+  expect_gt(placeholders(bandage_gfa(abridged_file, abridged_region, unabridged = FALSE, context = 0)), 0)
+  steps <- function(...) nrow(bandage_walk_steps(abridged_file, abridged_region, ..., context = 0))
+  expect_lt(steps(unabridged = FALSE), steps())
+  key <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)$graph_key$text
+  hollow <- "length only: sequence not read yet"
+  expect_false(hollow %in% key())
+  expect_true(hollow %in% key(unabridged = FALSE))
+  expect_message(named <- key(unabridged = "IAI39"), "^1 walk has only the length")
+  expect_true(hollow %in% named)
+})
+
+test_that("a layout's unabridged and its data's are one option, stated in the spec, and refused where they differ", {
+  layout <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)
+  expect_null(layout()$spec$data$unabridged)
+  expect_identical(layout(unabridged = FALSE)$spec$data$unabridged, FALSE)
+  from_data <- layout(data = list(unabridged = FALSE))
+  expect_identical(from_data$spec$data$unabridged, FALSE)
+  expect_true("length only: sequence not read yet" %in% from_data$graph_key$text)
+  suppressMessages(named <- layout(data = list(unabridged = "IAI39")))
+  expect_identical(named$spec$data$unabridged, list("IAI39"))
+  expect_identical(bandage_spec(autoplot(named))$data$unabridged, list("IAI39"))
+  expect_identical(layout(unabridged = FALSE, data = list(unabridged = FALSE))$spec$data$unabridged, FALSE)
+  expect_error(layout(unabridged = TRUE, data = list(unabridged = FALSE)), "state different walks")
+  expect_error(layout(data = list(expand = "IAI39")), "expand")
+})
+
+test_that("unabridged refuses what is not auto, a flag or names", {
+  for (bad in list(NA, 3, NULL, character(), c(TRUE, FALSE), NA_character_, "")) {
+    expect_error(abridged_rows(unabridged = bad), '`unabridged` is "auto", TRUE, FALSE or a character vector')
+  }
+  expect_error(bandage_gfa(pggb, unabridged = 3), "`unabridged` is")
+})
+
 test_that("a region is a 1-based locus on a GFA and a walk file alike", {
   expect_equal(
     bandage_layout(pggb, region = "K12#1#chr:1004501-1004961")$spec$data$region,
     "K12#1#chr:1004500-1004961"
   )
   expect_equal(
-    graph_source(walk_file, "chr:1004501-1004961", NULL, 0)$source$walks[c("refName", "start", "end")],
+    graph_source(walk_file, "chr:1004501-1004961", NULL, "auto", 0)$source$walks[c("refName", "start", "end")],
     list(refName = "chr", start = 1004500, end = 1004961)
   )
   g <- bandage_layout(walk_file, region = "chr:1004600-1004600", context = 50)
@@ -1556,16 +1631,16 @@ link_lines <- function(gfa) grep("^L\t", strsplit(gfa, "\n", fixed = TRUE)[[1]],
 
 test_that("a walk file cut lists the links its haplotypes walk unless asked for more", {
   cut <- function(...) bandage_gfa(records, "chr1:1-10000", haplotypes = "HG002#1", context = 0, ...)
-  expect_equal(graph_source(records, "chr1:1-10000", "HG002#1", 0)$source$walks$links, "walked")
+  expect_equal(graph_source(records, "chr1:1-10000", "HG002#1", "auto", 0)$source$walks$links, "walked")
   expect_identical(cut(), cut(links = "walked"))
-  unset <- graph_source(records, "chr1:1-10000", "HG002#1", 0)$source$walks
+  unset <- graph_source(records, "chr1:1-10000", "HG002#1", "auto", 0)$source$walks
   unset$links <- NULL
-  expect_identical(engine()$call("bandage.cutWalks", unset, await = TRUE), cut())
+  expect_identical(engine()$call("bandage.cutWalks", unset, await = TRUE)$gfa, cut())
 })
 
 test_that("data.links \"between\" adds the links another haplotype takes between the cut's nodes", {
   cut <- function(links) bandage_gfa(records, "chr1:1-10000", haplotypes = "HG002#1", context = 0, links = links)
-  expect_equal(graph_source(records, "chr1:1-10000", "HG002#1", 0, "between")$source$walks$links, "between")
+  expect_equal(graph_source(records, "chr1:1-10000", "HG002#1", "auto", 0, "between")$source$walks$links, "between")
   walked <- link_lines(cut("walked"))
   between <- link_lines(cut("between"))
   only_hg003_walks <- c("L\t3\t+\t19\t+\t0M", "L\t20\t+\t4\t+\t0M")

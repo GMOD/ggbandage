@@ -34,13 +34,13 @@ is_walk_file <- function(x) grepl("\\.walks(\\.bed)?\\.gz$", bare_name(x))
 # which is the region already, as the spec's format `tabix` says. For a walk file it is the cut to make, which
 # the engine reads as tables, since GFA text has no line for the cut's
 # departures, and anchors the region to the sequence it resolves
-graph_source <- function(gfa, region, haplotypes, context, links = "walked") {
+graph_source <- function(gfa, region, haplotypes, unabridged, context, links = "walked") {
   if (is_walk_file(gfa) || is_tabix_graph(gfa)) {
     if (is.null(region)) {
       stop("an index holds a whole genome's graph; give the `region` to draw")
     }
     source <- if (is_walk_file(gfa)) {
-      list(walks = walk_request(gfa, region, haplotypes, context, links))
+      list(walks = walk_request(gfa, region, haplotypes, unabridged, context, links))
     } else {
       list(text = cut_tabix(engine(), gfa, region))
     }
@@ -70,14 +70,17 @@ core_region <- function(region) {
 #'   spec's `data.links`, which [bandage_layout()] takes in its `data`
 #' @return GFA text, one string
 #' @export
-bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, context = NULL,
-                        links = c("walked", "between")) {
+bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, unabridged = "auto",
+                        context = NULL, links = c("walked", "between")) {
   links <- match.arg(links)
-  source <- graph_source(gfa, region, haplotypes, context, links)$source
+  unabridged <- unabridged_option(unabridged)
+  source <- graph_source(gfa, region, haplotypes, unabridged, context, links)$source
   if (is.null(source$walks)) {
     source$text
   } else {
-    engine()$call("bandage.cutWalks", source$walks, await = TRUE)
+    cut <- engine()$call("bandage.cutWalks", source$walks, await = TRUE)
+    note_abridged(cut$abridged, unabridged)
+    cut$gfa
   }
 }
 
@@ -94,8 +97,9 @@ bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, context = NULL,
 #'   a W line or the path's name for a P line; `step`, from 1 in each line;
 #'   `node`; `pass`; and `start` and `end`, bp from the line's first base
 #' @export
-bandage_walk_steps <- function(gfa, region = NULL, haplotypes = NULL, context = NULL) {
-  lines <- strsplit(bandage_gfa(gfa, region, haplotypes, context), "\n", fixed = TRUE)[[1]]
+bandage_walk_steps <- function(gfa, region = NULL, haplotypes = NULL, unabridged = "auto",
+                               context = NULL) {
+  lines <- strsplit(bandage_gfa(gfa, region, haplotypes, unabridged, context), "\n", fixed = TRUE)[[1]]
   records <- function(tag) strsplit(lines[startsWith(lines, tag)], "\t", fixed = TRUE)
   segments <- records("S\t")
   bp <- stats::setNames(vapply(segments, segment_bp, 0), vapply(segments, `[`, "", 2))
@@ -204,6 +208,17 @@ walk_origin <- function(walk) {
 #'   whose `names` keep only those genes. [geom_bandage_genes()] draws them
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
 #'   one when `NULL`. The spec's `data.haplotypes`
+#' @param unabridged on a walk file, the abridged walks to read in full. A
+#'   walk file stores the costliest walks of a dense stretch apart, abridged,
+#'   and a cut that does not read one gets only the length of each stretch it
+#'   walks off the reference, drawn as a hollow grey mark. `"auto"`, the
+#'   default, reads every one in full where the cut then keeps to the browser
+#'   readers' budgets, and none where it does not; `TRUE` reads every one
+#'   whatever it takes, which can be slow over a dense region; `FALSE` reads
+#'   none; and a character vector reads those it names by sample (`"HG002"`),
+#'   haplotype (`"HG002#1"`) or full walk name (`"HG002#1#chr6"`). A cut that
+#'   leaves walks abridged says how many in a message, unless `FALSE` asked
+#'   for that. The spec's `data.unabridged`
 #' @param context on a walk file, bp of reference kept past each end of
 #'   `region`; `NULL` keeps what the browser readers keep, gfa-tabix's
 #'   `WALK_CONTEXT`. The spec's `data.context`
@@ -230,13 +245,16 @@ walk_origin <- function(walk) {
 bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
                            ncol = NULL, width = 1000, height = 800,
                            region = NULL, genes = NULL, haplotypes = NULL,
-                           context = NULL, frequencies = NULL, ...) {
+                           unabridged = "auto", context = NULL,
+                           frequencies = NULL, ...) {
   parts <- list(...)
   links <- if (is.null(parts$data$links)) "walked" else parts$data$links
-  src <- graph_source(gfa, region, haplotypes, context, links)
+  unabridged <- stated_unabridged(unabridged, !missing(unabridged), parts$data$unabridged)
+  parts$data$unabridged <- NULL
+  src <- graph_source(gfa, region, haplotypes, unabridged, context, links)
   spec <- graph_spec(
     gfa, layout, walks, facet, ncol, width, height, region, genes,
-    haplotypes, context, frequencies, parts
+    haplotypes, unabridged, context, frequencies, parts
   )
   json <- engine()$call(
     "(source, name, spec, genes) => bandage.figure(source, name, spec, genes).then(JSON.stringify)",
@@ -244,6 +262,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
+  note_abridged(d$abridged, unabridged)
   warn_unmatched(d, unlist(d$unmatchedWalks))
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
@@ -255,12 +274,13 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
 # The spec the arguments state, in the grammar's spelling, lists where JSON
 # needs arrays
 graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
-                       genes, haplotypes, context, frequencies, parts) {
+                       genes, haplotypes, unabridged, context, frequencies, parts) {
   data <- Filter(Negate(is.null), list(
     url = gfa,
     format = list(type = if (is_walk_file(gfa)) "walks" else if (is_tabix_graph(gfa)) "tabix" else "gfa"),
     region = if (!is.null(region)) core_region(region),
     haplotypes = if (length(haplotypes)) as.list(haplotypes),
+    unabridged = if (!identical(unabridged, "auto")) unabridged,
     context = context,
     frequencies = if (!is.null(frequencies)) frequency_map(frequencies)
   ))
@@ -368,13 +388,57 @@ unbound_genes <- function(genes, unbound) {
 
 # The engine reads the file's directory, `.idx` after its name, by the same
 # location
-walk_request <- function(file, region, haplotypes, context, links) {
+walk_request <- function(file, region, haplotypes, unabridged, context, links) {
   c(
-    list(file = file, links = links),
+    list(file = file, links = links, unabridged = unabridged),
     if (!is.null(context)) list(context = context),
     if (length(haplotypes)) list(haplotypes = as.list(haplotypes)),
     parse_region(region)
   )
+}
+
+# `unabridged` as the walk file reader takes it, its names an array however
+# few there are
+unabridged_option <- function(unabridged) {
+  named <- if (is.list(unabridged)) unlist(unabridged) else unabridged
+  flag <- is.logical(named) && length(named) == 1 && !is.na(named)
+  names <- is.character(named) && length(named) > 0 && !anyNA(named) && all(nzchar(named))
+  if (!flag && !names) {
+    stop(
+      '`unabridged` is "auto", TRUE, FALSE or a character vector of walks to read in full, ',
+      'each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); it was ',
+      paste(utils::capture.output(utils::str(unabridged, give.head = TRUE)), collapse = " "),
+      call. = FALSE
+    )
+  }
+  if (flag || identical(named, "auto")) named else as.list(named)
+}
+
+# The argument and the spec's `data.unabridged` as one value, refused where
+# both are stated and differ
+stated_unabridged <- function(unabridged, given, data) {
+  argument <- unabridged_option(unabridged)
+  if (is.null(data)) {
+    argument
+  } else {
+    spec <- unabridged_option(data)
+    if (given && !identical(argument, spec)) {
+      stop("`unabridged` and `data = list(unabridged = )` state different walks to read in full; give one", call. = FALSE)
+    }
+    spec
+  }
+}
+
+# What a cut left abridged, said once a cut; `FALSE` asked for it
+note_abridged <- function(abridged, unabridged) {
+  n <- NROW(abridged)
+  if (n > 0 && !isFALSE(unabridged)) {
+    message(sprintf(
+      "%d %s (%s): the sequence there is not read yet. `unabridged = TRUE` reads every walk in full, which can be slow",
+      n, if (n == 1) "walk has only the length of a stretch off the reference" else "walks have only the length of a stretch off the reference",
+      listed(abridged$name, 3)
+    ))
+  }
 }
 
 cut_tabix <- function(ctx, index, region) {

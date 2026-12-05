@@ -14,7 +14,7 @@ the leaders and the labels of the lengths, then the leaders, the
 dots and the names of the passes, five layers
 }
 \description{
-Each placeholder's length, the bp of a stretch the cut did not load, and
+Each placeholder's length, the bp of a stretch the cut did not read, and
 every node's where node lengths are on (\code{nodeLengths} when the layout is
 made, else bandage-core's default), on a pale backing at the place the Bandage view gives it, with a leader to its loop
 where the label stands off. A walk lifted by pass has each pass named in

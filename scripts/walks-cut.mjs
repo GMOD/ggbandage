@@ -1,5 +1,5 @@
 import { graphTablesGFA } from '@jbrowse/bandage-core/gfa/graphTables'
-import { CUT_PRESETS, WalkFile } from '@gmod/gfa-tabix'
+import { CUT_PRESETS, WalkFile, abridgedWalks } from '@gmod/gfa-tabix'
 
 import { openFile } from './tabix-cut.mjs'
 
@@ -9,8 +9,7 @@ import { openFile } from './tabix-cut.mjs'
 // the cut, which no GFA line states, and the region on the sequence the cut
 // anchored to. The cut follows the browser readers'
 // rules, gfa-tabix's figure preset, so a region draws the graph they draw;
-// R asks for one region and waits, so the preset lifts every budget, and this
-// cut reads every abridged walk in full.
+// R asks for one region and waits, so the preset lifts every budget.
 export async function walkCut({
   file,
   refName,
@@ -18,6 +17,7 @@ export async function walkCut({
   end,
   haplotypes,
   context,
+  unabridged = 'auto',
   links = 'walked',
 }) {
   const { tables: graph, refName: anchor } = await new WalkFile({
@@ -27,13 +27,18 @@ export async function walkCut({
     ...CUT_PRESETS.figure,
     ...(context === undefined ? {} : { context }),
     haplotypes,
-    expand: () => true,
+    unabridged,
     links,
   })
-  return { graph, region: { refName: anchor, start, end } }
+  return {
+    graph,
+    region: { refName: anchor, start, end },
+    abridged: abridgedWalks(graph),
+  }
 }
 
 // The cut's nodes, links and walks as GFA text, which drops its departures
 export async function cutWalks(request) {
-  return graphTablesGFA((await walkCut(request)).graph)
+  const { graph, abridged } = await walkCut(request)
+  return { gfa: graphTablesGFA(graph), abridged }
 }

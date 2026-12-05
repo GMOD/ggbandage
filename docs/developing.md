@@ -74,8 +74,17 @@ every byte it reads.
 - The cut takes gfa-tabix's `CUT_PRESETS.figure`: the browser readers'
   `context`, `contained` and `attachBp`, so a region draws the graph panbandage,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and
-  departure-read budgets lifted, since R asks for one region and waits. It reads
-  every abridged walk in full, where panbandage draws one as a block
+  departure-read budgets lifted, since R asks for one region and waits
+- `unabridged` reaches the cut as gfa-tabix's option of the same name and
+  values, from the argument or `bandage_layout()`'s
+  `data = list(unabridged = )`, which `stated_unabridged` makes one value. Under
+  `"auto"` gfa-tabix first reads every abridged walk in full under its own
+  `WALK_BUDGETS`, and where that throws `RegionTooLargeError` cuts again under
+  the preset with none read in full. `walkCut` returns gfa-tabix's
+  `abridgedWalks` of the tables, which `note_abridged` counts in a message
+- A walk row's stretch with its length only has the `kind` `abridged` in `runs`;
+  bandage-core's `NOT_READ_KEY_TEXT` is the key's label, the object's
+  `abridged$label`
 - A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted format
   5 file
 
