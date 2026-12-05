@@ -40,7 +40,7 @@ autoplot(g)
 
 ![GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded
 yellow to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38
-skips](https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/kiv2_walks.png)
+skips](https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/kiv2_walks.png)
 
 GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded yellow
 to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips
@@ -58,7 +58,7 @@ to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips
 [TABLE]
 
 More, with code, in [the
-gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md).
+gallery](https://gmod.org/ggbandage/articles/gallery.html).
 
 ## Loading data
 
@@ -83,11 +83,8 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 
 ## Docs
 
-The [site](https://gmod.org/ggbandage/) has the articles and a reference
-page for every function.
-
-- [Gallery](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md):
-  every figure with its code
+- [Gallery](https://gmod.org/ggbandage/articles/gallery.html): every
+  figure with its code
 - [Your own
   data](https://gmod.org/ggbandage/articles/region-pangenomes.html):
   building, hosting and exporting a region of a graph
@@ -195,10 +192,10 @@ GPL-3.0-or-later, the license of
 
 # Articles
 
-### All vignettes
+### Articles
 
-- [Layout
-  options](https://gmod.org/ggbandage/articles/layout-options.md):
 - [Your own
   data](https://gmod.org/ggbandage/articles/region-pangenomes.md):
+- [Layout
+  options](https://gmod.org/ggbandage/articles/layout-options.md):
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.md):

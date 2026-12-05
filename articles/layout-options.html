@@ -32,12 +32,14 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
-    <li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
+<li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
+    <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
     <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/gallery.html">Gallery</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -216,17 +218,17 @@ and <code>skipped</code>
 </li>
 </ul>
 <p>For each channel in the spec that has a field,
-<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps the field with <code>aes()</code> and adds
+<code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> maps the field with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> and adds
 the <code>scale_*_bandage_*()</code> scale for bandage-core’s scheme.
 The scale uses bandage-core’s colours, so a field is drawn in the same
 colours in R and in BandageJS.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">gfa</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>                                   <span class="co"># by position, scale_colour_bandage_rainbow()</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span> <span class="fu">scale_colour_viridis_c</span><span class="op">(</span><span class="op">)</span>        <span class="co"># the same field, another scale</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_colour_viridis_c</a></span><span class="op">(</span><span class="op">)</span>        <span class="co"># the same field, another scale</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/geom_bandage_edges.html">geom_bandage_edges</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes</a></span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>colour <span class="op">=</span> <span class="va">depth</span>, linewidth <span class="op">=</span> <span class="va">depth</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">depth</span>, linewidth <span class="op">=</span> <span class="va">depth</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_colour_bandage.html">scale_colour_bandage_depth</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/scale_linewidth_bandage.html">scale_linewidth_bandage</a></span><span class="op">(</span>range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span>    <span class="co"># widths in px</span></span></code></pre></div>
 </div>
@@ -237,7 +239,7 @@ colours in R and in BandageJS.</p>
 an R list, and <code>jsonlite::toJSON(auto_unbox = TRUE)</code> turns it
 into the JSON that BandageJS and JBrowse read.</p>
 <ul>
-<li>A field mapped with <code>aes()</code> on
+<li>A field mapped with <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> on
 <code><a href="../reference/geom_bandage_nodes.html">geom_bandage_nodes()</a></code> or <code><a href="../reference/geom_bandage_edges.html">geom_bandage_edges()</a></code>
 becomes the <code>field</code> of a channel on that part.
 <code>colour</code> maps to the <code>color</code> channel,

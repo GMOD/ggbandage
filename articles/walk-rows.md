@@ -6,9 +6,9 @@ between the reference nodes that flank the region. The reference is on
 top, and below it are the walks that reach both flanks, longest first. A
 repeat expansion shows as a longer bar, which a node layout does not
 show. The gallery has
-[KIV-2](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#kiv-2-copy-number-as-walk-rows)
+[KIV-2](https://gmod.org/ggbandage/articles/gallery.html#kiv-2-copy-number-as-walk-rows)
 and
-[amylase](https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#amylase-haplotypes-from-146-to-474-kb)
+[amylase](https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-from-146-to-474-kb)
 examples.
 
 ``` r

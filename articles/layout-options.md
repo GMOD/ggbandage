@@ -62,9 +62,11 @@ A channel’s `field` names a column of one of the layout’s tables:
 
 For each channel in the spec that has a field,
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-maps the field with `aes()` and adds the `scale_*_bandage_*()` scale for
-bandage-core’s scheme. The scale uses bandage-core’s colours, so a field
-is drawn in the same colours in R and in BandageJS.
+maps the field with
+[`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) and adds the
+`scale_*_bandage_*()` scale for bandage-core’s scheme. The scale uses
+bandage-core’s colours, so a field is drawn in the same colours in R and
+in BandageJS.
 
 ``` r
 
@@ -85,7 +87,8 @@ writes a plot back as a spec. The spec is an R list, and
 `jsonlite::toJSON(auto_unbox = TRUE)` turns it into the JSON that
 BandageJS and JBrowse read.
 
-- A field mapped with `aes()` on
+- A field mapped with
+  [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) on
   [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   or
   [`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
