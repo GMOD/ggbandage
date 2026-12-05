@@ -1333,6 +1333,8 @@ test_that("a scale + replaces takes its key entry out of the graph's key, and it
   expect_true("node-color" %in% by_depth$graph_key$section)
   expect_match(keyed(ggplot2::autoplot(by_depth))[1], "^nodes by depth")
   expect_false(any(grepl("^nodes by depth", keyed(ggplot2::autoplot(by_depth) + ggplot2::scale_colour_viridis_c("depth")))))
+  expect_false(any(grepl("^nodes by depth", keyed(ggplot2::autoplot(by_depth) + scale_colour_bandage_depth(limits = c(0, 10))))))
+  expect_match(keyed(ggplot2::autoplot(by_depth) + ggplot2::theme_minimal())[1], "^nodes by depth")
 })
 
 test_that("bandage_spec writes autoplot's plot back as the spec stated, and a plot's changes as the grammar spells them", {

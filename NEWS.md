@@ -13,13 +13,16 @@
   `nodes not shown`. The label, now `length only: sequence not read yet`, is the
   object's `abridged$label`, which `autoplot()` writes in the key; the object's
   `not_loaded` is `abridged`
-- `autoplot()` gives a node colour or width scale a guide, titled by its field,
-  where the graph's key does not name it
 - The graph's key names a node colour by `depth`, `length`, `rank`, `order` or
   `frequency` as a bar of its colours, such as `nodes by depth` over `1 to 5`,
-  and one by `node` as `a random hue per node`, with bandage-core 22.1.0, where
-  only `position` had a key entry. `autoplot()` gives such a colour no guide of
-  its own, and a scale `+` takes its entry out of the key
+  and one by `node` as `a random hue per node`, with bandage-core 22.1.0. Only
+  `position` had a key entry, so a node colour by any other field had no key
+- `autoplot()` gives a node width scale a guide, titled by its field, where the
+  graph's key does not name it
+- Adding any scale with `+`, a `scale_*_bandage_*()` one included, removes its
+  channel's entry from the graph's key, and the new scale's guide names the
+  channel in its place. A bandage scale used to leave the entry in place, even
+  where its limits or scheme differed from the entry's
 - `geom_bandage_nodes()` and `geom_bandage_edges()` take a constant in `aes()`,
   such as `aes(alpha = 0.5)`, which they refused with an rlang error, and
   `bandage_spec()` reads a field mapped through the `.data` pronoun

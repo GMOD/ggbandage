@@ -122,7 +122,7 @@ to magenta that \code{position} takes; \code{wheel}, Bandage's whole hue circle 
 for \code{node}; \code{rank}, rank 0 blue and then a gradient; \code{depth} and \code{length},
 a gradient each; and the walk families \code{grey}, \code{blue}, \code{red}, \code{purple},
 \code{green} and \code{orange}. \link[=autoplot.bandage_layout]{autoplot()} adds the one
-the spec's node colour names, over the domain core measured, with a
-guide only where the graph's key does not name it, as it names
-every node colour field; \code{\link[=bandage_spec]{bandage_spec()}} writes it back as the channel's scale.
+the spec's node colour names, over the domain core measured, with no
+guide, since the graph's key names the colour; \code{\link[=bandage_spec]{bandage_spec()}}
+writes it back as the channel's scale.
 }

@@ -213,7 +213,7 @@ ggplot_build.bandage_faceted <- function(plot, ...) {
 replaced_sections <- function(plot) {
   replaced <- function(aesthetic) {
     sc <- plot$scales$get_scales(aesthetic)
-    !is.null(sc) && !inherits(sc, c("ScaleBandageContinuous", "ScaleBandageDiscrete"))
+    !is.null(sc) && !isTRUE(sc$from_spec)
   }
   c(
     if (replaced("colour")) NODE_COLOUR_SECTIONS,
