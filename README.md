@@ -74,14 +74,14 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 - `haplotypes` picks walks by the `sample#haplotype` part of their
   [PanSN](https://github.com/pangenome/PanSN-spec) name
 - `unabridged` chooses the abridged walks to read in full. A walk file stores
-  the costliest walks of a dense stretch apart, and by default a cut reads
-  them when that stays quick. Otherwise it draws a hollow grey mark the length
-  of each stretch, and `unabridged = TRUE` reads them all
+  the costliest walks of a dense stretch apart, and by default a cut reads them
+  when that stays quick. Otherwise it draws a hollow grey mark the length of
+  each stretch, and `unabridged = TRUE` reads them all
 
 ## Docs
 
-- [Gallery](https://gmod.org/ggbandage/articles/gallery.html): every
-  figure with its code
+- [Gallery](https://gmod.org/ggbandage/articles/gallery.html): every figure with
+  its code
 - [Your own data](https://gmod.org/ggbandage/articles/region-pangenomes.html):
   building, hosting and exporting a region of a graph
 - [Layout options](https://gmod.org/ggbandage/articles/layout-options.html):
