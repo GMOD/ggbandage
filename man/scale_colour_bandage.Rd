@@ -124,5 +124,5 @@ a gradient each; and the walk families \code{grey}, \code{blue}, \code{red}, \co
 \code{green} and \code{orange}. \link[=autoplot.bandage_layout]{autoplot()} adds the one
 the spec's node colour names, over the domain core measured, with a
 guide only where the graph's key does not name it, as it names
-\code{position}; \code{\link[=bandage_spec]{bandage_spec()}} writes it back as the channel's scale.
+every node colour field; \code{\link[=bandage_spec]{bandage_spec()}} writes it back as the channel's scale.
 }

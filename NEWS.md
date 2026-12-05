@@ -14,8 +14,12 @@
   object's `abridged$label`, which `autoplot()` writes in the key; the object's
   `not_loaded` is `abridged`
 - `autoplot()` gives a node colour or width scale a guide, titled by its field,
-  where the graph's key does not name it. A node colour by `depth`, `length`,
-  `rank`, `order`, `node` or `frequency` had no key at all
+  where the graph's key does not name it
+- The graph's key names a node colour by `depth`, `length`, `rank`, `order` or
+  `frequency` as a bar of its colours, such as `nodes by depth` over `1 to 5`,
+  and one by `node` as `a random hue per node`, with bandage-core 22.1.0, where
+  only `position` had a key entry. `autoplot()` gives such a colour no guide of
+  its own, and a scale `+` takes its entry out of the key
 - `geom_bandage_nodes()` and `geom_bandage_edges()` take a constant in `aes()`,
   such as `aes(alpha = 0.5)`, which they refused with an rlang error, and
   `bandage_spec()` reads a field mapped through the `.data` pronoun

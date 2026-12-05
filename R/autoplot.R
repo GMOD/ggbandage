@@ -169,7 +169,7 @@ encoded_channels <- function(object) {
     links = if (length(link_aes)) do.call(ggplot2::aes, link_aes),
     lanes = if (mapped(lane)) ggplot2::aes(colour = !!rlang::sym(lane$field)),
     scales = Filter(Negate(is.null), list(
-      if (mapped(colour)) channel_scale("colour", colour, "ramp" %in% sections),
+      if (mapped(colour)) channel_scale("colour", colour, any(NODE_COLOUR_SECTIONS %in% sections)),
       if (mapped(lane)) channel_scale("colour", lane, TRUE),
       if (mapped(width)) channel_scale("linewidth", width, "node-width" %in% sections)
     ))
@@ -183,6 +183,8 @@ shared_lane_channel <- function(walks) {
   one <- if (length(channels) == 1) channels[[1]]
   if (!is.null(one$field) && one$field %in% c("progress", "position")) one
 }
+
+NODE_COLOUR_SECTIONS <- c("ramp", "node-color")
 
 #' @exportS3Method ggplot2::ggplot_build
 ggplot_build.bandage_plot <- function(plot, ...) {
@@ -214,7 +216,7 @@ replaced_sections <- function(plot) {
     !is.null(sc) && !inherits(sc, c("ScaleBandageContinuous", "ScaleBandageDiscrete"))
   }
   c(
-    if (replaced("colour")) "ramp",
+    if (replaced("colour")) NODE_COLOUR_SECTIONS,
     if (replaced("linewidth")) c("node-width", "link-width"),
     if (replaced("alpha")) "opacity"
   )

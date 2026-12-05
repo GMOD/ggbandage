@@ -1329,6 +1329,10 @@ test_that("a scale + replaces takes its key entry out of the graph's key, and it
   replaced <- ggplot2::autoplot(g) + ggplot2::scale_colour_viridis_c("where")
   expect_false(any(grepl("^position on ", keyed(replaced))))
   expect_true("Thickness" %in% keyed(replaced))
+  by_depth <- bandage_layout(pggb, nodes = list(encoding = list(color = list(field = "depth"))))
+  expect_true("node-color" %in% by_depth$graph_key$section)
+  expect_match(keyed(ggplot2::autoplot(by_depth))[1], "^nodes by depth")
+  expect_false(any(grepl("^nodes by depth", keyed(ggplot2::autoplot(by_depth) + ggplot2::scale_colour_viridis_c("depth")))))
 })
 
 test_that("bandage_spec writes autoplot's plot back as the spec stated, and a plot's changes as the grammar spells them", {
@@ -1383,8 +1387,10 @@ test_that("autoplot gives a channel's scale a guide named by its field only wher
   }
   expect_equal(guide_of(ggplot2::autoplot(bandage_layout(pggb)), "colour")$guide, "none")
   by_depth <- bandage_layout(pggb, nodes = list(encoding = list(color = list(field = "depth"))))
-  expect_equal(guide_of(ggplot2::autoplot(by_depth), "colour"), list(guide = "colourbar", name = "depth"))
+  expect_equal(guide_of(ggplot2::autoplot(by_depth), "colour")$guide, "none")
   expect_equal(guide_of(ggplot2::autoplot(by_depth), "linewidth")$guide, "none")
+  by_length <- bandage_layout(pggb, nodes = list(encoding = list(strokeWidth = list(field = "length"))))
+  expect_equal(guide_of(ggplot2::autoplot(by_length), "linewidth"), list(guide = "legend", name = "length"))
 })
 
 test_that("a key the grammar lacks, such as a retired flat field, is refused", {

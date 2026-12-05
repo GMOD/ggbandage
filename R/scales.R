@@ -105,7 +105,7 @@ bandage_colour_scale <- function(aesthetics, core, name = ggplot2::waiver(),
 #' `green` and `orange`. [autoplot()][autoplot.bandage_layout] adds the one
 #' the spec's node colour names, over the domain core measured, with a
 #' guide only where the graph's key does not name it, as it names
-#' `position`; [bandage_spec()] writes it back as the channel's scale.
+#' every node colour field; [bandage_spec()] writes it back as the channel's scale.
 #' @param scheme one of [bandage_schemes()]
 #' @param name the scale's title
 #' @param limits the domain, `domainMin` and `domainMax`, the data's range
