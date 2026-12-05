@@ -29,6 +29,7 @@ bandage_layout(
   region = NULL,
   genes = NULL,
   haplotypes = NULL,
+  unabridged = "auto",
   context = NULL,
   frequencies = NULL,
   ...
@@ -119,6 +120,20 @@ bandage_layout(
 
   on a walk file, the `sample#haplotype` walks to cut, every one when
   `NULL`. The spec's `data.haplotypes`
+
+- unabridged:
+
+  on a walk file, the abridged walks to read in full. A walk file stores
+  the costliest walks of a dense stretch apart, abridged, and a cut that
+  does not read one gets only the length of each stretch it walks off
+  the reference, drawn as a hollow grey mark. `"auto"`, the default,
+  reads every one in full where the cut then keeps to the browser
+  readers' budgets, and none where it does not; `TRUE` reads every one
+  whatever it takes, which can be slow over a dense region; `FALSE`
+  reads none; and a character vector reads those it names by sample
+  (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
+  (`"HG002#1#chr6"`). A cut that leaves walks abridged says how many in
+  a message, unless `FALSE` asked for that. The spec's `data.unabridged`
 
 - context:
 

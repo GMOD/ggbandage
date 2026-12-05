@@ -7,6 +7,8 @@ Lays out a GFA pangenome graph with the Bandage engine from
 
 Useful links:
 
+- <https://gmod.org/ggbandage/>
+
 - <https://github.com/GMOD/ggbandage>
 
 - Report bugs at <https://github.com/GMOD/ggbandage/issues>

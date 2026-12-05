@@ -43,7 +43,12 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>, <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code>, <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> and <code><a href="../reference/bandage_walk_steps.html">bandage_walk_steps()</a></code> take <code>unabridged</code>, the abridged walks of a walk file to read in full: <code>"auto"</code>, the default, reads every one where the cut then keeps to the browser readers’ budgets and none where it does not, <code>TRUE</code> every one, <code>FALSE</code> none, and a character vector those it names. It is the spec’s <code>data.unabridged</code>. A cut used to read every one, which <code>TRUE</code> still does, and a dense region could take very long</li>
+<li>A cut that leaves walks abridged says how many in a message</li>
+<li>Breaking: in <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code>’s <code>runs</code>, a stretch with its length only has the <code>kind</code> <code>abridged</code>, where it had bandage-core’s label <code>nodes not shown</code>. The label, now <code>length only: sequence not read yet</code>, is the object’s <code>abridged$label</code>, which <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> writes in the key; the object’s <code>not_loaded</code> is <code>abridged</code>
+</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="ggbandage-010">ggbandage 0.1.0<a class="anchor" aria-label="anchor" href="#ggbandage-010"></a></h2>
 <p>The first release.</p>

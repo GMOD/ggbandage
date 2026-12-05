@@ -10,23 +10,24 @@ the reference, as an extra repeat copy does. A letter marks a block of
 non-reference nodes that two or more drawn rows walk, the same letter
 wherever the block recurs, and the three largest blocks are filled and
 the rest grey, except under `hues = "walk"`, which outlines every block.
-A hollow grey box is a stretch whose nodes the cut did not load, drawn
-as the graph draws its placeholder. White chevrons pointing left mark a
-stretch walked against the reference's strand. White is sequence the bar
-does not draw: for a cut from a walk file, dashed where the walk is away
-from the window, elsewhere on the reference or left out of the graph,
-drawn no wider than a small fixed share of the reference's bar and
-crossed by a slash where that shortens it, solid dark where a departure
-says the graph lacks it or the haplotype has no step on the reference
-across the window, and dotted where it is the walk's own sequence the
-cut did not read. The line past a bar gives `// N kb` for the bp its
-slashes stand for; the rest, as where a walk went on nodes filed
-elsewhere in the file and "placement choice" where a departure's place
-was the walk file writer's choice, is in the rows' `readout` column.
-Ribbons join the graph nodes neighbouring rows share, violet where one
-row walks them backwards. Inside a repeat, the ribbons show one pairing
-of the copies that keeps both rows in order, and a missing ribbon does
-not mean the rows share nothing there.
+A hollow grey box is a stretch of an abridged walk the cut did not read,
+which has its length alone, drawn as the graph draws its placeholder and
+keyed `length only: sequence not read yet`. White chevrons pointing left
+mark a stretch walked against the reference's strand. White is sequence
+the bar does not draw: for a cut from a walk file, dashed where the walk
+is away from the window, elsewhere on the reference or left out of the
+graph, drawn no wider than a small fixed share of the reference's bar
+and crossed by a slash where that shortens it, solid dark where a
+departure says the graph lacks it or the haplotype has no step on the
+reference across the window, and dotted where it is the walk's own
+sequence the cut did not read. The line past a bar gives `// N kb` for
+the bp its slashes stand for; the rest, as where a walk went on nodes
+filed elsewhere in the file and "placement choice" where a departure's
+place was the walk file writer's choice, is in the rows' `readout`
+column. Ribbons join the graph nodes neighbouring rows share, violet
+where one row walks them backwards. Inside a repeat, the ribbons show
+one pairing of the copies that keeps both rows in order, and a missing
+ribbon does not mean the rows share nothing there.
 
 ## Usage
 

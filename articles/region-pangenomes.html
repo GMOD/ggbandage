@@ -207,6 +207,27 @@ exactly one sequence name ends that way</li>
 <code>haplotypes</code> lists the <code>sample#haplotype</code>
 walks to include. The default is every walk</li>
 <li>
+<code>unabridged</code> chooses which abridged walks to read in
+full. A walk file stores the costliest walks of a dense stretch apart,
+and a cut that does not read one gets only the length of each stretch it
+walks off the reference, which draws as a hollow grey mark:
+<ul>
+<li>
+<code>"auto"</code>, the default, reads every abridged walk in full
+when the cut then stays within the budgets the browser readers use, and
+none otherwise</li>
+<li>
+<code>TRUE</code> reads every one, which can be slow over a dense
+region</li>
+<li>
+<code>FALSE</code> reads none</li>
+<li>
+<code>c("HG00097", "HG02055#1")</code> reads the walks it names, by
+sample, haplotype or full walk name</li>
+<li>A message says how many walks a cut left abridged</li>
+</ul>
+</li>
+<li>
 <code>context</code> adds that many bp of reference past each end of
 the region. The default is the amount the browser readers keep</li>
 <li>

@@ -92,6 +92,18 @@ g <- bandage_layout(walks, region = "chr1:196,640,001-196,900,000", haplotypes =
   that way
 - `haplotypes` lists the `sample#haplotype` walks to include. The
   default is every walk
+- `unabridged` chooses which abridged walks to read in full. A walk file
+  stores the costliest walks of a dense stretch apart, and a cut that
+  does not read one gets only the length of each stretch it walks off
+  the reference, which draws as a hollow grey mark:
+  - `"auto"`, the default, reads every abridged walk in full when the
+    cut then stays within the budgets the browser readers use, and none
+    otherwise
+  - `TRUE` reads every one, which can be slow over a dense region
+  - `FALSE` reads none
+  - `c("HG00097", "HG02055#1")` reads the walks it names, by sample,
+    haplotype or full walk name
+  - A message says how many walks a cut left abridged
 - `context` adds that many bp of reference past each end of the region.
   The default is the amount the browser readers keep
 - `links` chooses which links to draw:

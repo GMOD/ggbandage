@@ -15,6 +15,7 @@ bandage_walk_rows(
   gfa,
   region = NULL,
   haplotypes = NULL,
+  unabridged = "auto",
   context = NULL,
   reference = NULL,
   sort = c("length", "shared"),
@@ -46,6 +47,20 @@ bandage_walk_rows(
   the walks to draw under the reference, by sample or
   `sample#haplotype`, every one when `NULL`: the spec's `rows.kept`. On
   a walk file, also the walks to cut, its `data.haplotypes`
+
+- unabridged:
+
+  on a walk file, the abridged walks to read in full. A walk file stores
+  the costliest walks of a dense stretch apart, abridged, and a cut that
+  does not read one gets only the length of each stretch it walks off
+  the reference, drawn as a hollow grey mark. `"auto"`, the default,
+  reads every one in full where the cut then keeps to the browser
+  readers' budgets, and none where it does not; `TRUE` reads every one
+  whatever it takes, which can be slow over a dense region; `FALSE`
+  reads none; and a character vector reads those it names by sample
+  (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
+  (`"HG002#1#chr6"`). A cut that leaves walks abridged says how many in
+  a message, unless `FALSE` asked for that. The spec's `data.unabridged`
 
 - context:
 
@@ -92,12 +107,17 @@ reference's strand, and on a gap, the `cause` a walk-file cut states:
 `outside`, and `heldBp`, the bp a stretch away from the window holds
 where it is drawn shorter; `causes`, the words bandage-core gives each
 cause, which a gap's `kind` takes. Each row reads its walk's contig as
-it is stored. A stretch whose nodes the cut did not load has the `kind`
-`nodes not shown`, and its row, which ribbons and blocks leave out, ends
-its line and readout `not compared`; and `links`, a row per ribbon from
-row `row` to the next, `a0`/`a1` along the upper bar and `b0`/`b1` along
-the lower, `b0 > b1` where the lower walks it backwards; and `blocks`, a
-row per stretch of a block of nodes off the reference's path that two or
+it is stored. A stretch of an abridged walk the cut did not read, which
+has its length alone, has the `kind` `abridged`, a level that stays
+whatever words the key gives it:
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+labels it with the object's `abridged$label`, bandage-core's
+`length only: sequence not read yet`. Its row, which ribbons and blocks
+leave out, ends its line and readout `not compared`, and `unabridged`
+reads such a walk in full; and `links`, a row per ribbon from row `row`
+to the next, `a0`/`a1` along the upper bar and `b0`/`b1` along the
+lower, `b0 > b1` where the lower walks it backwards; and `blocks`, a row
+per stretch of a block of nodes off the reference's path that two or
 more rows walk, `letter` A for the block with the most bp over every
 visit. A block counts once a stretch of it reaches 1.2% of the longest
 bar, wide enough to draw and letter. Which rows are drawn decides the

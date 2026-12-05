@@ -152,6 +152,8 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 <code>--refs GRCh38</code> means <code>region</code> is given in GRCh38 coordinates</li>
 <li>
 <code>haplotypes</code> picks walks by the <code>sample#haplotype</code> part of their <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> name</li>
+<li>
+<code>unabridged</code> chooses the abridged walks to read in full. A walk file stores the costliest walks of a dense stretch apart, and by default a cut reads them when that stays quick. Otherwise it draws a hollow grey mark the length of each stretch, and <code>unabridged = TRUE</code> reads them all</li>
 </ul>
 </div>
 <div class="section level2">

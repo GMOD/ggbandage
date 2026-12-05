@@ -2,6 +2,27 @@
 
 ## ggbandage (development version)
 
+- [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md),
+  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md),
+  [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
+  and
+  [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
+  take `unabridged`, the abridged walks of a walk file to read in full:
+  `"auto"`, the default, reads every one where the cut then keeps to the
+  browser readers’ budgets and none where it does not, `TRUE` every one,
+  `FALSE` none, and a character vector those it names. It is the spec’s
+  `data.unabridged`. A cut used to read every one, which `TRUE` still
+  does, and a dense region could take very long
+- A cut that leaves walks abridged says how many in a message
+- Breaking: in
+  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)’s
+  `runs`, a stretch with its length only has the `kind` `abridged`,
+  where it had bandage-core’s label `nodes not shown`. The label, now
+  `length only: sequence not read yet`, is the object’s
+  `abridged$label`, which
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  writes in the key; the object’s `not_loaded` is `abridged`
+
 ## ggbandage 0.1.0
 
 The first release.

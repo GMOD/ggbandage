@@ -89,6 +89,7 @@ default filled and each domain measured, as <code>meta$spec</code>, which
 <span>  region <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  genes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  haplotypes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  unabridged <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  context <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  frequencies <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -175,6 +176,20 @@ whose <code>names</code> keep only those genes. <code><a href="geom_bandage_gene
 <dt id="arg-haplotypes">haplotypes<a class="anchor" aria-label="anchor" href="#arg-haplotypes"></a></dt>
 <dd><p>on a walk file, the <code>sample#haplotype</code> walks to cut, every
 one when <code>NULL</code>. The spec's <code>data.haplotypes</code></p></dd>
+
+
+<dt id="arg-unabridged">unabridged<a class="anchor" aria-label="anchor" href="#arg-unabridged"></a></dt>
+<dd><p>on a walk file, the abridged walks to read in full. A
+walk file stores the costliest walks of a dense stretch apart, abridged,
+and a cut that does not read one gets only the length of each stretch it
+walks off the reference, drawn as a hollow grey mark. <code>"auto"</code>, the
+default, reads every one in full where the cut then keeps to the browser
+readers' budgets, and none where it does not; <code>TRUE</code> reads every one
+whatever it takes, which can be slow over a dense region; <code>FALSE</code> reads
+none; and a character vector reads those it names by sample (<code>"HG002"</code>),
+haplotype (<code>"HG002#1"</code>) or full walk name (<code>"HG002#1#chr6"</code>). A cut that
+leaves walks abridged says how many in a message, unless <code>FALSE</code> asked
+for that. The spec's <code>data.unabridged</code></p></dd>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>

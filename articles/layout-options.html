@@ -169,6 +169,15 @@ counted on the key’s last line</td>
 scheme</td>
 </tr>
 <tr class="odd">
+<td><code>unabridged = TRUE</code></td>
+<td>On a walk file, reads every abridged walk in full, which can be slow
+over a dense region. The default, <code>"auto"</code>, reads them when
+the cut then stays within the browser readers’ budgets, and otherwise
+draws each stretch off the reference as a hollow grey mark of its
+length. <code>FALSE</code> reads none, and <code>c("HG00097#1")</code>
+reads the walks it names</td>
+</tr>
+<tr class="even">
 <td><code>data = list(links = "between")</code></td>
 <td>On a walk file, draws the links any haplotype takes between the
 nodes shown. By default the layout draws only the links that the shown

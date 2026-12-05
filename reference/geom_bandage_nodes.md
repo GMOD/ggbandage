@@ -56,7 +56,7 @@ geom_bandage_nodes(
 
   `TRUE` for only the strokes the spec's node encoding paints, `FALSE`
   for only those drawn in core's own inks: a lifted walk's lanes, a
-  placeholder for sequence not loaded, a collapsed site's band, a path's
+  placeholder for sequence not read, a collapsed site's band, a path's
   stripe and a run through folded sites, `NULL` for all. The `mark`
   column names which each row is
 

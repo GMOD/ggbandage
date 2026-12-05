@@ -144,11 +144,13 @@ largest blocks</td>
 </tr>
 <tr class="even">
 <td>Hollow grey box</td>
-<td>nodes not shown</td>
-<td>A stretch whose nodes the cut did not load, drawn like the
-placeholder in a graph drawing. The row gets no ribbons or letters, and
-its line ends <code>not compared</code>
-</td>
+<td>length only: sequence not read yet</td>
+<td>A stretch of an abridged walk that the cut did not read, so only its
+length is known. It is drawn like the placeholder in a graph drawing,
+and its <code>kind</code> in <code>rows$runs</code> is
+<code>abridged</code>. The row gets no ribbons or letters, and its line
+ends <code>not compared</code>. <code>unabridged = TRUE</code> reads
+every such walk in full. Walk files only</td>
 </tr>
 <tr class="odd">
 <td>White, dashed outline</td>

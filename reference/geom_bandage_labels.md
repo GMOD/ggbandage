@@ -1,6 +1,6 @@
 # Node lengths and pass names, where the Bandage view writes them
 
-Each placeholder's length, the bp of a stretch the cut did not load, and
+Each placeholder's length, the bp of a stretch the cut did not read, and
 every node's where node lengths are on (`nodeLengths` when the layout is
 made, else bandage-core's default), on a pale backing at the place the
 Bandage view gives it, with a leader to its loop where the label stands

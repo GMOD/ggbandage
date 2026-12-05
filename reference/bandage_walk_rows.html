@@ -70,6 +70,7 @@ and no line beside its bar.</p>
 <span>  <span class="va">gfa</span>,</span>
 <span>  region <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  haplotypes <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  unabridged <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  context <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reference <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"length"</span>, <span class="st">"shared"</span><span class="op">)</span>,</span>
@@ -102,6 +103,20 @@ the core crops to. The spec's <code>data.region</code>, which core reads 0-based
 <dd><p>the walks to draw under the reference, by sample or
 <code>sample#haplotype</code>, every one when <code>NULL</code>: the spec's <code>rows.kept</code>. On a
 walk file, also the walks to cut, its <code>data.haplotypes</code></p></dd>
+
+
+<dt id="arg-unabridged">unabridged<a class="anchor" aria-label="anchor" href="#arg-unabridged"></a></dt>
+<dd><p>on a walk file, the abridged walks to read in full. A
+walk file stores the costliest walks of a dense stretch apart, abridged,
+and a cut that does not read one gets only the length of each stretch it
+walks off the reference, drawn as a hollow grey mark. <code>"auto"</code>, the
+default, reads every one in full where the cut then keeps to the browser
+readers' budgets, and none where it does not; <code>TRUE</code> reads every one
+whatever it takes, which can be slow over a dense region; <code>FALSE</code> reads
+none; and a character vector reads those it names by sample (<code>"HG002"</code>),
+haplotype (<code>"HG002#1"</code>) or full walk name (<code>"HG002#1#chr6"</code>). A cut that
+leaves walks abridged says how many in a message, unless <code>FALSE</code> asked
+for that. The spec's <code>data.unabridged</code></p></dd>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>
@@ -148,9 +163,12 @@ and on a gap, the <code>cause</code> a walk-file cut states:
 <code>outside</code>, and <code>heldBp</code>, the bp a stretch away from the window holds
 where it is drawn shorter; <code>causes</code>, the words bandage-core gives each
 cause, which a gap's <code>kind</code> takes. Each row reads its walk's contig as
-it is stored. A stretch whose nodes the cut did not
-load has the <code>kind</code> <code>nodes not shown</code>, and its row, which ribbons and
-blocks leave out, ends its line and readout <code>not compared</code>;
+it is stored. A stretch of an abridged walk the cut did not read, which
+has its length alone, has the <code>kind</code> <code>abridged</code>, a level that stays
+whatever words the key gives it: <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> labels it with the object's
+<code>abridged$label</code>, bandage-core's <code>length only: sequence not read yet</code>.
+Its row, which ribbons and blocks leave out, ends its line and readout
+<code>not compared</code>, and <code>unabridged</code> reads such a walk in full;
 and <code>links</code>, a row per ribbon from row
 <code>row</code> to the next, <code>a0</code>/<code>a1</code> along the upper bar and <code>b0</code>/<code>b1</code> along the
 lower, <code>b0 &gt; b1</code> where the lower walks it backwards; and <code>blocks</code>, a row
