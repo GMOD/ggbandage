@@ -13,11 +13,12 @@
 }
 \description{
 The layout's spec, as core resolved it on the graph, drawn as ggplot2
-layers: each channel of \code{nodes.encoding} and \code{links.encoding} with a field
-becomes an \code{aes()} mapping of that field's column and the
-\verb{scale_*_bandage_*()} scale that paints it, over the domain core measured,
-so \code{+} another scale redraws the graph in it and \code{\link[=bandage_spec]{bandage_spec()}} writes
-the plot back as a spec. Where \code{resolve.scale.color} keeps colours
+layers: the node colour and width, and the link width where it shares the
+nodes' scale, each with a field, become an \code{aes()} mapping of that field's
+column and the \verb{scale_*_bandage_*()} scale that paints it, over the domain
+core measured, so \code{+} another scale redraws the graph in it and
+\code{\link[=bandage_spec]{bandage_spec()}} writes the plot back as a spec. Other channels keep
+core's colours, opacities and widths through \code{I()}. Where \code{resolve.scale.color} keeps colours
 independent, the default, a lifted walk's lanes take core's colours through
 \code{I()}; where it is \code{shared} and every lifted walk takes one channel by
 \code{progress} or \code{position}, the lanes map it with \code{aes()} too. Placeholders,

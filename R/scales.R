@@ -103,9 +103,9 @@ bandage_colour_scale <- function(aesthetics, core, name = ggplot2::waiver(),
 #' for `node`; `rank`, rank 0 blue and then a gradient; `depth` and `length`,
 #' a gradient each; and the walk families `grey`, `blue`, `red`, `purple`,
 #' `green` and `orange`. [autoplot()][autoplot.bandage_layout] adds the one
-#' the spec's node colour names, over the domain core measured, with no
-#' guide, since the graph's key names it; [bandage_spec()] writes it back as
-#' the channel's scale.
+#' the spec's node colour names, over the domain core measured, with a
+#' guide only where the graph's key does not name it, as it names
+#' `position`; [bandage_spec()] writes it back as the channel's scale.
 #' @param scheme one of [bandage_schemes()]
 #' @param name the scale's title
 #' @param limits the domain, `domainMin` and `domainMax`, the data's range
@@ -217,7 +217,8 @@ scale_fill_bandage_orange <- function(...) scale_fill_bandage("orange", ...)
 #' drawn at the range's top and nothing thinner than the range's bottom but a
 #' zero, which is a hairline beneath it. A `"log"` width runs between the
 #' range's ends. [autoplot()][autoplot.bandage_layout] adds the one the spec's
-#' node width states; [bandage_spec()] writes it back as the channel's scale.
+#' node width states, with a guide only where the graph's key has no
+#' thickness entries; [bandage_spec()] writes it back as the channel's scale.
 #' @inheritParams scale_colour_bandage
 #' @param range the widths in px, 1/96 in, at the domain's ends
 #' @param guide a guide, a legend by default
@@ -242,15 +243,17 @@ bandage_width_scale <- function(core, name = ggplot2::waiver(), limits = NULL,
   sc
 }
 
-# The grammar's channel scale as the ggplot2 scale that draws it, over the
-# domain the resolver measured, keyed by the graph's own key
-channel_scale <- function(aesthetic, scale) {
+# The grammar's channel as the ggplot2 scale that draws it, over the domain
+# the resolver measured, with a guide named by its field unless the graph's
+# key names it
+channel_scale <- function(aesthetic, channel, keyed) {
+  scale <- channel$scale
   limits <- c(scale$domainMin, scale$domainMax)
   limits <- if (length(limits) == 2) unlist(limits)
   sc <- if (aesthetic == "linewidth") {
-    bandage_width_scale(scale, limits = limits, guide = "none")
+    bandage_width_scale(scale, channel$field, limits, guide = if (keyed) "none" else "legend")
   } else {
-    bandage_colour_scale(aesthetic, scale, limits = limits, guide = "none")
+    bandage_colour_scale(aesthetic, scale, channel$field, limits, guide = if (keyed) "none")
   }
   sc$from_spec <- TRUE
   sc

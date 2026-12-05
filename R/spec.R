@@ -108,16 +108,18 @@ mapped_fields <- function(plot, part, aesthetics, picked) {
   fields
 }
 
-# The field a mapping names, NULL for a constant through I(), refused for an
-# expression, which no column of the grammar's tables holds
+# The field a mapping names, bare or through the .data pronoun; NULL for a
+# constant, through I() or not; refused for an expression, which no column of
+# the grammar's tables holds
 mapped_field <- function(quo, aesthetic) {
-  e <- rlang::quo_get_expr(quo)
-  if (is.call(e) && identical(e[[1]], quote(I))) {
+  e <- rlang::quo_get_expr(rlang::as_quosure(quo))
+  pronoun <- (rlang::is_call(e, "$", 2) || rlang::is_call(e, "[[", 2)) && identical(e[[2]], quote(.data))
+  if (rlang::is_call(e, "I") || rlang::is_syntactic_literal(e)) {
     NULL
   } else if (is.symbol(e)) {
     as.character(e)
-  } else if (is.character(e) && length(e) == 1) {
-    NULL
+  } else if (pronoun && (is.symbol(e[[3]]) || rlang::is_string(e[[3]]))) {
+    as.character(e[[3]])
   } else {
     stop(
       sprintf(

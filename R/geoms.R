@@ -234,10 +234,7 @@ path_layer <- function(geom, mapping, data, pick, background, rows, ...) {
     colour = I(color), linewidth = I(px_linewidth(width)), alpha = I(alpha),
     fade = fade
   ))
-  asis <- vapply(mapping, function(q) {
-    e <- rlang::quo_get_expr(q)
-    is.call(e) && identical(e[[1]], quote(I))
-  }, TRUE)
+  asis <- vapply(mapping, function(q) rlang::is_call(rlang::quo_get_expr(rlang::as_quosure(q)), "I"), TRUE)
   l <- ggplot2::layer(
     geom = geom, stat = "identity", position = "identity",
     data = table_from(data, pick),

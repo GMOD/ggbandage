@@ -35,5 +35,6 @@ limits, drawn at px / \code{.pt}: proportional from zero, so the domain's top is
 drawn at the range's top and nothing thinner than the range's bottom but a
 zero, which is a hairline beneath it. A \code{"log"} width runs between the
 range's ends. \link[=autoplot.bandage_layout]{autoplot()} adds the one the spec's
-node width states; \code{\link[=bandage_spec]{bandage_spec()}} writes it back as the channel's scale.
+node width states, with a guide only where the graph's key has no
+thickness entries; \code{\link[=bandage_spec]{bandage_spec()}} writes it back as the channel's scale.
 }

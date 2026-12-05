@@ -1,11 +1,12 @@
 #' The graph as the Bandage view draws it
 #'
 #' The layout's spec, as core resolved it on the graph, drawn as ggplot2
-#' layers: each channel of `nodes.encoding` and `links.encoding` with a field
-#' becomes an `aes()` mapping of that field's column and the
-#' `scale_*_bandage_*()` scale that paints it, over the domain core measured,
-#' so `+` another scale redraws the graph in it and [bandage_spec()] writes
-#' the plot back as a spec. Where `resolve.scale.color` keeps colours
+#' layers: the node colour and width, and the link width where it shares the
+#' nodes' scale, each with a field, become an `aes()` mapping of that field's
+#' column and the `scale_*_bandage_*()` scale that paints it, over the domain
+#' core measured, so `+` another scale redraws the graph in it and
+#' [bandage_spec()] writes the plot back as a spec. Other channels keep
+#' core's colours, opacities and widths through `I()`. Where `resolve.scale.color` keeps colours
 #' independent, the default, a lifted walk's lanes take core's colours through
 #' `I()`; where it is `shared` and every lifted walk takes one channel by
 #' `progress` or `position`, the lanes map it with `aes()` too. Placeholders,
@@ -147,6 +148,7 @@ encoded_channels <- function(object) {
   nodes <- spec$nodes$encoding
   links <- spec$links$encoding
   lift <- any(object$nodes$mark == "lane")
+  sections <- object$graph_key$section
   same_scale <- function(a, b) {
     identical(lapply(a[order(names(a))], unlist), lapply(b[order(names(b))], unlist))
   }
@@ -167,9 +169,9 @@ encoded_channels <- function(object) {
     links = if (length(link_aes)) do.call(ggplot2::aes, link_aes),
     lanes = if (mapped(lane)) ggplot2::aes(colour = !!rlang::sym(lane$field)),
     scales = Filter(Negate(is.null), list(
-      if (mapped(colour)) channel_scale("colour", colour$scale),
-      if (mapped(lane)) channel_scale("colour", lane$scale),
-      if (mapped(width)) channel_scale("linewidth", width$scale)
+      if (mapped(colour)) channel_scale("colour", colour, "ramp" %in% sections),
+      if (mapped(lane)) channel_scale("colour", lane, TRUE),
+      if (mapped(width)) channel_scale("linewidth", width, "node-width" %in% sections)
     ))
   )
 }

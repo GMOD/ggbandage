@@ -1362,6 +1362,31 @@ test_that("bandage_spec writes autoplot's plot back as the spec stated, and a pl
   expect_error(bandage_spec(ggplot2::ggplot(mtcars)), "bandage_layout")
 })
 
+test_that("a constant mapping draws and leaves the spec alone, and the .data pronoun names a field", {
+  plain <- bandage_layout(pggb)
+  for (constant in list(ggplot2::aes(alpha = 0.5), ggplot2::aes(colour = "red"))) {
+    p <- ggplot2::ggplot(plain) + geom_bandage_nodes(constant)
+    expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
+    expect_null(bandage_spec(p)$nodes)
+  }
+  for (pronoun in list(ggplot2::aes(colour = .data$depth), ggplot2::aes(colour = .data[["depth"]]))) {
+    p <- ggplot2::ggplot(plain) + geom_bandage_nodes(pronoun)
+    expect_equal(bandage_spec(p)$nodes$encoding$color, list(field = "depth"))
+  }
+})
+
+test_that("autoplot gives a channel's scale a guide named by its field only where the graph's key does not name it", {
+  guide_of <- function(p, aesthetic) {
+    built <- ggplot2::ggplot_build(p)
+    sc <- built$plot$scales$get_scales(aesthetic)
+    list(guide = sc$guide, name = sc$name)
+  }
+  expect_equal(guide_of(ggplot2::autoplot(bandage_layout(pggb)), "colour")$guide, "none")
+  by_depth <- bandage_layout(pggb, nodes = list(encoding = list(color = list(field = "depth"))))
+  expect_equal(guide_of(ggplot2::autoplot(by_depth), "colour"), list(guide = "colourbar", name = "depth"))
+  expect_equal(guide_of(ggplot2::autoplot(by_depth), "linewidth")$guide, "none")
+})
+
 test_that("a key the grammar lacks, such as a retired flat field, is refused", {
   expect_error(bandage_layout(pggb, nodeWidth = "uniform"), "nodeWidth is no key here")
   expect_error(bandage_layout(pggb, colorScheme = "depth"), "colorScheme is no key here")

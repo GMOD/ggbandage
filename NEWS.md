@@ -13,6 +13,12 @@
   `nodes not shown`. The label, now `length only: sequence not read yet`, is the
   object's `abridged$label`, which `autoplot()` writes in the key; the object's
   `not_loaded` is `abridged`
+- `autoplot()` gives a node colour or width scale a guide, titled by its field,
+  where the graph's key does not name it. A node colour by `depth`, `length`,
+  `rank`, `order`, `node` or `frequency` had no key at all
+- `geom_bandage_nodes()` and `geom_bandage_edges()` take a constant in `aes()`,
+  such as `aes(alpha = 0.5)`, which they refused with an rlang error, and
+  `bandage_spec()` reads a field mapped through the `.data` pronoun
 
 # ggbandage 0.1.0
 
