@@ -58,7 +58,7 @@
   `abridged$marks` for the count under them and the words inside each mark; the
   object's `not_loaded` is `abridged`
 - The bundle is built from `@gmod/gfa-tabix` 12.1.0 and `@jbrowse/bandage-core`
-  24.0.0
+  24.0.1
 - The graph's key names a node colour by `depth`, `length`, `rank`, `order` or
   `frequency` as a bar of its colours, such as `nodes by depth` over `1 to 5`,
   and one by `node` as `a random hue per node`, with bandage-core 22.1.0. Only

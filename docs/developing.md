@@ -92,9 +92,9 @@ every byte it reads.
   `unabridgedStepBudget` through the request's `limits`
 - `walkCut` is the one place that reads gfa-tabix's result. The read returns
   whether or not it read the haplotypes asked for, so `walkCut` stops itself:
-  with gfa-tabix's `unmatchedText` for print where `abridged.unmatched` has a
-  name that matches no haplotype of the cut, and with its `missedErrorText`
-  where `missedWalks(abridged)` is not empty
+  with gfa-tabix's `unmatchedText` for print, which bandage-core re-exports,
+  where `abridged.unmatched` has a name that matches no haplotype of the cut,
+  and with its `missedErrorText` where `missedWalks(abridged)` is not empty
 - `walkCut` returns the cut's `abridged`, its `walks` each with a `status` and
   its `haplotypes`, for bandage-core's keys, which `bandage.figure` passes to
   `figureData`, and `message`, which `say_length_only` prints: gfa-tabix's

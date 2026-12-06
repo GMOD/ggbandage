@@ -1,3 +1,4 @@
+import { unmatchedText } from '@jbrowse/bandage-core/abridgedKey'
 import { graphTablesGFA } from '@jbrowse/bandage-core/gfa/graphTables'
 import {
   CUT_PRESETS,
@@ -9,7 +10,6 @@ import {
   hollowMessageText,
   missedErrorText,
   sequenceUnreadText,
-  unmatchedText,
   unreadErrorText,
 } from '@gmod/gfa-tabix/text'
 
