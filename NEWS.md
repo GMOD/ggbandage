@@ -53,10 +53,15 @@
   `4 of 8 haplotypes are drawn as length only over c:1-30`, and adds a line for
   each whose sequence could not be read. Nothing is printed when every one was
   read, or with `FALSE` or `list(only = )`, which ask for that
-- A haplotype read for certain that is too large to read in full, or whose
-  sequence could not be read, is an error in the reader's words. So is a name in
-  `unabridged` that matches no haplotype of the cut, such as a misspelt sample:
-  `No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("Y"), haplotype ("Y#1") or sequence ("Y#1#c")`
+- A haplotype read for certain that is too large to read in full, that was left
+  length only to make room for the others read in full, or whose sequence could
+  not be read, is an error in the reader's words, a sentence for each case, such
+  as
+  `Y#1 stays length only to make room for the haplotypes read in full. Read fewer haplotypes in full.`
+  A figure's cut has no limit on what it reads, so a haplotype is too large or
+  left for room only where a caller sets one. So is a name in `unabridged` that
+  matches no haplotype of the cut, such as a misspelt sample:
+  `No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("P"), haplotype ("P#1") or sequence ("P#1#c")`
 - A hollow mark is pale grey under a solid grey rim, in a graph and in walk
   rows, where a walk row's mark had the hairline of the white boxes for sequence
   a bar does not draw. A walk row's mark with room carries its length inside,
@@ -71,8 +76,8 @@
   words are the object's `abridged$label`, with `abridged$count` and
   `abridged$marks` for the count under them and the words inside each mark; the
   object's `not_loaded` is `abridged`
-- The bundle is built from `@gmod/gfa-tabix` 12.2.0 and `@jbrowse/bandage-core`
-  24.0.1
+- The bundle is built from `@gmod/gfa-tabix` 13.1.0 and `@jbrowse/bandage-core`
+  26.0.0
 - The graph's key names a node colour by `depth`, `length`, `rank`, `order` or
   `frequency` as a bar of its colours, such as `nodes by depth` over `1 to 5`,
   and one by `node` as `a random hue per node`, with bandage-core 22.1.0. Only

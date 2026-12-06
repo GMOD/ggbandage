@@ -89,7 +89,11 @@ every byte it reads.
   `WALK_BUDGETS`, since the preset's own budgets are lifted, and the walks named
   or every walk under `"all"` against the preset's budgets, so in R they are
   missed only where their bytes cannot be read. A test holds a cut to
-  `unabridgedStepBudget` through the request's `limits`
+  `unabridgedStepBudget` through the request's `limits`, which is the only way a
+  walk comes back `tooLarge`, or `crowded`, left length only to make room for
+  those read in full. Nothing in the package switches on those two: a hollow
+  walk of any `status` is counted, keyed and drawn alike, and `missedErrorText`
+  words each for a walk asked for
 - `walkCut` is the one place that reads gfa-tabix's result. The read returns
   whether or not it read the haplotypes asked for, so `walkCut` stops itself:
   with gfa-tabix's `unmatchedText` for print, which bandage-core re-exports,

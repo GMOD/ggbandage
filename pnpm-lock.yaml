@@ -12,14 +12,14 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^12.2.0
-        version: 12.2.0
+        specifier: ^13.1.0
+        version: 13.1.0
       '@gmod/tabix':
         specifier: 3.13.1
         version: 3.13.1
       '@jbrowse/bandage-core':
-        specifier: ^25.0.0
-        version: 25.0.0
+        specifier: ^26.0.0
+        version: 26.0.0
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -201,8 +201,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@12.2.0':
-    resolution: {integrity: sha512-wikdfo7BFAnus6PVKhFu4aDmbVJBfZyUiXxOc3j47xtR0XxDhX+S0tiu4+pQZD4w7QMunj1dwqVDmeGFaSEQpw==}
+  '@gmod/gfa-tabix@13.1.0':
+    resolution: {integrity: sha512-+ZW3hrlBFd2cYLFtY1+UXddMj71CQFhAAQUMv1f9FFXhJwp+uMD+jWFSjFXfIfprOaQFh240T0vhOZko48NDBg==}
     engines: {node: '>=20'}
 
   '@gmod/shared-read-cache@2.1.0':
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@25.0.0':
-    resolution: {integrity: sha512-2k947iWCjbm+gomPGt4g7fKVLs9/ggyJFa+Rn8op82MtZQKOVFN2qrU/Suyb4f67oS1tLXm/yccOGa85Cvbl6g==}
+  '@jbrowse/bandage-core@26.0.0':
+    resolution: {integrity: sha512-MF/JdMM7iFHLtfcpOkzSNb8cBdCuPDOZ7DuWSVpka5SpPp/l4jC0YzGH3LWOCKbZxKSCHqB+qcxz03FMefIu8Q==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -674,7 +674,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.5.1
 
-  '@gmod/gfa-tabix@12.2.0':
+  '@gmod/gfa-tabix@13.1.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
@@ -689,10 +689,10 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.5.1
 
-  '@jbrowse/bandage-core@25.0.0':
+  '@jbrowse/bandage-core@26.0.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
-      '@gmod/gfa-tabix': 12.2.0
+      '@gmod/gfa-tabix': 13.1.0
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.0.2
       '@jbrowse/graph-fold': 2.2.0

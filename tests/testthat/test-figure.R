@@ -1912,10 +1912,36 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
   expect_equal(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "4 of 8 haplotypes")
 })
 
+test_that("a haplotype left length only to make room for those read in full is the reader's error of its own where it was asked for", {
+  local_step_limit(10)
+  expect_message(named <- own_rows(unabridged = "S#1"), "4 of 8 haplotypes are drawn as length only over c:1-30", fixed = TRUE)
+  expect_equal(named$abridged$label, LENGTH_ONLY)
+  expect_true("abridged" %in% named$runs$kind)
+  expect_no_message(only <- own_layout(unabridged = list(only = "Y#1")))
+  expect_equal(only$graph_key$under[only$graph_key$text == LENGTH_ONLY], "4 of 8 haplotypes")
+  expect_error(
+    own_rows(unabridged = c("X#1", "Y#1")),
+    "^Y#1 stays length only to make room for the haplotypes read in full\\. Read fewer haplotypes in full\\.$"
+  )
+  expect_error(
+    own_layout(unabridged = TRUE),
+    "^Not every haplotype can be read in full here: 4 of 8 stay length only\\. Read fewer haplotypes in full\\.$"
+  )
+})
+
+test_that("haplotypes asked for that are too large and those left to make room get a sentence each", {
+  local_step_limit(6)
+  expect_error(
+    bandage_gfa(own_ends, "c:1-30", unabridged = c("X#1", "Y#1", "S#1", "Z#1"), context = 0),
+    "Y#1 is too large to read in full here, so it stays length only. Show fewer haplotypes. S#1 and Z#1 stay length only to make room for the haplotypes read in full. Read fewer haplotypes in full.",
+    fixed = TRUE
+  )
+})
+
 test_that("a name in unabridged that matches no haplotype of the cut is an error that names it and how to name one", {
   expect_error(
     own_rows(unabridged = c("Nope", "Y#2", "S")),
-    'No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("Y"), haplotype ("Y#1") or sequence ("Y#1#c")',
+    'No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("P"), haplotype ("P#1") or sequence ("P#1#c")',
     fixed = TRUE
   )
   expect_error(own_layout(unabridged = list(only = "S#2")), 'matches "S#2" in unabridged', fixed = TRUE)
