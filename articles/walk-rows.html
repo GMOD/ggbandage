@@ -34,6 +34,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
+    <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
     <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -192,23 +193,30 @@ cut did not read. Walk files only</td>
 to after it left the view</td>
 </tr>
 <tr class="odd">
+<td>Black box on the reference’s row, named above</td>
+<td>gene on GRCh38</td>
+<td>A gene of the file given as <code>genes</code>, over its whole span.
+The file annotates the reference, so the other rows have none. See <a href="genes.html#genes-on-walk-rows">Genes</a>
+</td>
+</tr>
+<tr class="even">
 <td>White chevrons pointing left</td>
 <td>walked against GRCh38#0’s direction</td>
 <td>A stretch the walk steps against the reference’s strand</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Slash across a white stretch</td>
 <td>none</td>
 <td>A stretch away from the window drawn shorter than its bp. The
 <code>// N kb</code> in the line is the total bp the row has away from
 the window</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Pale blue ribbon</td>
 <td>ribbon: next row walks the same nodes</td>
 <td>Neighbouring rows walk the same graph nodes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Violet ribbon</td>
 <td>ribbon: next row walks them backwards</td>
 <td>Neighbouring rows walk the same graph nodes backwards</td>

@@ -36,6 +36,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="articles/layout-options.html">Layout options</a></li>
+    <li><a class="dropdown-item" href="articles/genes.html">Genes</a></li>
     <li><a class="dropdown-item" href="articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="articles/index.html">More articles...</a></li>
@@ -98,6 +99,24 @@
 </ul>
 </div>
 <div class="section level2">
+<h2 id="genes">Genes<a class="anchor" aria-label="anchor" href="#genes"></a>
+</h2>
+<p><code>genes</code> takes a GFF3, GTF or BED file of the reference’s genes. The figure then outlines each exon in gold on the reference nodes that hold it and names each gene:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored.graph.bed.gz"</span></span>
+<span><span class="va">genes</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"</span></span>
+<span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span></span>
+<span>  <span class="va">index</span>,</span>
+<span>  region <span class="op">=</span> <span class="st">"chr6:31,978,000-32,040,000"</span>, genes <span class="op">=</span> <span class="va">genes</span>, width <span class="op">=</span> <span class="fl">840</span>, height <span class="op">=</span> <span class="fl">400</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png" alt="The complement C4 region as a force-directed graph, GRCh38 coloured by position with its exons outlined in gold and its genes named from C2 to TNXB: a dashed edge runs from C4A to C4B past the sequence between them"><div class="figcaption">The complement C4 region as a force-directed graph, GRCh38 coloured by position with its exons outlined in gold and its genes named from C2 to TNXB: a dashed edge runs from C4A to C4B past the sequence between them</div>
+</div>
+<p><code><a href="reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> takes the same file and draws a box round each gene on the reference’s row. <a href="https://gmod.org/ggbandage/articles/genes.html">Genes</a> covers the file, contig names, choosing and restyling genes, and the limitations.</p>
+</div>
+<div class="section level2">
 <h2 id="gallery">Gallery<a class="anchor" aria-label="anchor" href="#gallery"></a>
 </h2>
 <!-- gallery -->
@@ -110,7 +129,7 @@
 <a href="https://gmod.org/ggbandage/articles/gallery.html#kiv-2-copy-number-as-walk-rows"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/kiv2_rows.png" alt="Walk rows at KIV-2 on a bp-from-flank axis: between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the non-reference sequence several rows share falls into three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C, walked by two. HG02055#1 walks block A in place of nearly all of GRCh38's array" width="100%"></a><br>KIV-2 copy number as walk rows
 </td>
 <td width="25%">
-<a href="https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-from-146-to-474-kb"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/amylase_rows.png" alt="Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers: across the region, against GRCh38's 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box" width="100%"></a><br>Amylase haplotypes from 146 to 474 kb
+<a href="https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-from-146-to-474-kb"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/amylase_rows.png" alt="Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers, with a box on GRCh38's row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C: across the region, against GRCh38's 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box" width="100%"></a><br>Amylase haplotypes from 146 to 474 kb
 </td>
 <td width="25%">
 <a href="https://gmod.org/ggbandage/articles/gallery.html#cyp2d6-deletion-as-a-dashed-edge-past-the-gene"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/cyp2d6_deletion.png" alt="Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from NDUFA6-DT in red to CYP2D7 in magenta, exons outlined in gold: GRCh38 runs down the left, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a dashed edge crosses from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter dashed edge beside NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops off the reference at the left and the right" width="100%"></a><br>CYP2D6 deletion as a dashed edge past the gene
@@ -165,7 +184,9 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 <li>
 <a href="https://gmod.org/ggbandage/articles/region-pangenomes.html">Your own data</a>: building, hosting and exporting a region of a graph</li>
 <li>
-<a href="https://gmod.org/ggbandage/articles/layout-options.html">Layout options</a>: walks, facets, layouts, genes, scales and the spec</li>
+<a href="https://gmod.org/ggbandage/articles/layout-options.html">Layout options</a>: walks, facets, layouts, scales and the spec</li>
+<li>
+<a href="https://gmod.org/ggbandage/articles/genes.html">Genes</a>: adding a gene file, what the figure gains and how to restyle it</li>
 <li>
 <a href="https://gmod.org/ggbandage/articles/walk-rows.html">Walk rows</a>: how to read the walk-row bars</li>
 <li>

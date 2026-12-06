@@ -2,6 +2,21 @@
 
 ## ggbandage (development version)
 
+- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
+  takes `genes`, a gene file of the reference as
+  [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  takes it.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  draws a box round each gene on the reference’s row with its name
+  above, and keys it `gene on GRCh38`. The object has the boxes as
+  `genes`
+- A new vignette, Genes, covers the gene file, contig names, which genes
+  are drawn and named, restyling with
+  [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md),
+  genes on walk rows and the limitations, with a worked example at C4.
+  The README has a Genes section
+- The docs say `genes` reads GTF, which it did already, as a file of
+  format `gff3`
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md),
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md),
   [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)

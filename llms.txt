@@ -53,6 +53,38 @@ to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips
 - `walks` draws each named walk along its path, shaded from start to end
 - `facet = "walk"` puts each walk in a separate panel
 
+## Genes
+
+`genes` takes a GFF3, GTF or BED file of the reference’s genes. The
+figure then outlines each exon in gold on the reference nodes that hold
+it and names each gene:
+
+``` r
+
+index <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored.graph.bed.gz"
+genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
+
+g <- bandage_layout(
+  index,
+  region = "chr6:31,978,000-32,040,000", genes = genes, width = 840, height = 400
+)
+autoplot(g)
+```
+
+![The complement C4 region as a force-directed graph, GRCh38 coloured by
+position with its exons outlined in gold and its genes named from C2 to
+TNXB: a dashed edge runs from C4A to C4B past the sequence between
+them](https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png)
+
+The complement C4 region as a force-directed graph, GRCh38 coloured by
+position with its exons outlined in gold and its genes named from C2 to
+TNXB: a dashed edge runs from C4A to C4B past the sequence between them
+
+[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
+takes the same file and draws a box round each gene on the reference’s
+row. [Genes](https://gmod.org/ggbandage/articles/genes.html) covers the
+file, contig names, choosing and restyling genes, and the limitations.
+
 ## Gallery
 
 [TABLE]
@@ -96,7 +128,9 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   building, hosting and exporting a region of a graph
 - [Layout
   options](https://gmod.org/ggbandage/articles/layout-options.html):
-  walks, facets, layouts, genes, scales and the spec
+  walks, facets, layouts, scales and the spec
+- [Genes](https://gmod.org/ggbandage/articles/genes.html): adding a gene
+  file, what the figure gains and how to restyle it
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how
   to read the walk-row bars
 - [Reference](https://gmod.org/ggbandage/reference/): every function and
@@ -204,4 +238,5 @@ GPL-3.0-or-later, the license of
   data](https://gmod.org/ggbandage/articles/region-pangenomes.md):
 - [Layout
   options](https://gmod.org/ggbandage/articles/layout-options.md):
+- [Genes](https://gmod.org/ggbandage/articles/genes.md):
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.md):

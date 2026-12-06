@@ -19,7 +19,8 @@ bandage_walk_rows(
   context = NULL,
   reference = NULL,
   sort = c("length", "shared"),
-  join = NULL
+  join = NULL,
+  genes = NULL
 )
 ```
 
@@ -87,6 +88,15 @@ bandage_walk_rows(
   bp of unshared sequence a ribbon runs across; `NULL` for 1/2000 of the
   longest bar
 
+- genes:
+
+  a gene file of the reference, as
+  [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  takes it.
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  boxes each gene on the reference's row and names it. The file has the
+  reference's genes alone, so no other row gets a box
+
 ## Value
 
 a `bandage_walk_rows`: `rows`, a row per walk with its `label`, `bp`,
@@ -126,4 +136,8 @@ walks it backwards; and `blocks`, a row per stretch of a block of nodes
 off the reference's path that two or more rows walk, `letter` A for the
 block with the most bp over every visit. A block counts once a stretch
 of it reaches 1.2% of the longest bar, wide enough to draw and letter.
-Which rows are drawn decides the blocks: another row can split one.
+Which rows are drawn decides the blocks: another row can split one. With
+`genes`, also `genes`, a row per gene on the reference's row, `xmin` and
+`xmax` in bp along the row and `label`, its name, `NA` for one
+[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+boxes without a name, as an accession beside a gene symbol.

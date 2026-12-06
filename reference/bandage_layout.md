@@ -106,15 +106,17 @@ bandage_layout(
 
 - genes:
 
-  the spec's `genes`: path or URL of a GFF3 or BED file of genes on the
-  reference, plain, gzipped, or bgzipped with a `.tbi` or `.csi` index
-  beside it, to pin on the backbone; or the part whole, as
+  the spec's `genes`: path or URL of a GFF3, GTF or BED file of genes on
+  the reference, plain, gzipped, or bgzipped with a `.tbi` or `.csi`
+  index beside it, to pin on the backbone; or the part whole, as
   `list(data = list(url = , contigs = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))`,
   whose `contigs` give the name the file gives each backbone contig it
   names otherwise (a name differing only by a `chr` prefix needs none)
   and whose `names` keep only those genes.
   [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)
-  draws them
+  draws them, and
+  [`vignette("genes")`](https://gmod.org/ggbandage/articles/genes.md)
+  has a worked example
 
 - haplotypes:
 

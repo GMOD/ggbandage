@@ -20,6 +20,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
+    <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
     <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -44,6 +45,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
 <ul><li>
+<code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> takes <code>genes</code>, a gene file of the reference as <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> takes it. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws a box round each gene on the reference’s row with its name above, and keys it <code>gene on GRCh38</code>. The object has the boxes as <code>genes</code>
+</li>
+<li>A new vignette, Genes, covers the gene file, contig names, which genes are drawn and named, restyling with <code><a href="../reference/geom_bandage_genes.html">geom_bandage_genes()</a></code>, genes on walk rows and the limitations, with a worked example at C4. The README has a Genes section</li>
+<li>The docs say <code>genes</code> reads GTF, which it did already, as a file of format <code>gff3</code>
+</li>
+<li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>, <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code>, <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> and <code><a href="../reference/bandage_walk_steps.html">bandage_walk_steps()</a></code> take <code>unabridged</code>, the haplotypes of a walk file to read in full. Where haplotypes carry long extra sequence, such as a repeat array, a region can be too large to read whole, and a cut reads as many haplotypes in full as it can and draws the rest of that sequence as hollow marks that show only its length. <code>"auto"</code>, the default, does that; a character vector names haplotypes to read for certain, before as many of the others as fit; <code>TRUE</code> reads every one for certain; and <code>FALSE</code> reads none in full. It is the spec’s <code>data.unabridged</code>. A cut used to read every one, which <code>TRUE</code> still does, and a dense region could take very long</li>
 <li>Under <code>"auto"</code> or names, a message lists the haplotypes a cut drew as length only, up to five by name with the length of each, and nothing is printed when every one was read. A haplotype asked for by name or by <code>TRUE</code> that cannot be read in full is an error, and the strings <code>"true"</code> and <code>"false"</code> are refused with a pointer to <code>TRUE</code> and <code>FALSE</code>
 </li>

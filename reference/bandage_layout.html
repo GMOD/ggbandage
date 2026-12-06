@@ -40,6 +40,7 @@ autoplot() maps with aes() and scales."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
+    <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
     <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -164,13 +165,14 @@ the core crops to. The spec's <code>data.region</code>, which core reads 0-based
 
 
 <dt id="arg-genes">genes<a class="anchor" aria-label="anchor" href="#arg-genes"></a></dt>
-<dd><p>the spec's <code>genes</code>: path or URL of a GFF3 or BED file of genes
+<dd><p>the spec's <code>genes</code>: path or URL of a GFF3, GTF or BED file of genes
 on the reference, plain, gzipped, or bgzipped with a <code>.tbi</code> or <code>.csi</code>
 index beside it, to pin on the backbone; or the part whole, as
 <code>list(data = list(url = , contigs = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))</code>,
 whose <code>contigs</code> give the name the file gives each backbone contig it
 names otherwise (a name differing only by a <code>chr</code> prefix needs none) and
-whose <code>names</code> keep only those genes. <code><a href="geom_bandage_genes.html">geom_bandage_genes()</a></code> draws them</p></dd>
+whose <code>names</code> keep only those genes. <code><a href="geom_bandage_genes.html">geom_bandage_genes()</a></code> draws them,
+and <code><a href="../articles/genes.html">vignette("genes")</a></code> has a worked example</p></dd>
 
 
 <dt id="arg-haplotypes">haplotypes<a class="anchor" aria-label="anchor" href="#arg-haplotypes"></a></dt>

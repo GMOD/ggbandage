@@ -95,19 +95,21 @@ autoplot(rows) +
 `chr1:103,540,000-103,780,000`
 
 ![Walk rows over the salivary amylase genes for GRCh38 and seven
-haplotypes, each bar coloured by the GRCh38 position it covers: across
-the region, against GRCh38’s 240 kb, the haplotypes span 146 kb to 474
-kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in
-full and most of it a second time, and CHM13 and HG00097#2 once.
+haplotypes, each bar coloured by the GRCh38 position it covers, with a
+box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C:
+across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb
+to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once
+in full and most of it a second time, and CHM13 and HG00097#2 once.
 HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block
 C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is
 left out of the graph, drawn as an open box](gallery/amylase_rows.png)
 
 Walk rows over the salivary amylase genes for GRCh38 and seven
-haplotypes, each bar coloured by the GRCh38 position it covers: across
-the region, against GRCh38’s 240 kb, the haplotypes span 146 kb to 474
-kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in
-full and most of it a second time, and CHM13 and HG00097#2 once.
+haplotypes, each bar coloured by the GRCh38 position it covers, with a
+box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C:
+across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb
+to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once
+in full and most of it a second time, and CHM13 and HG00097#2 once.
 HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block
 C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is
 left out of the graph, drawn as an open box
@@ -117,9 +119,11 @@ left out of the graph, drawn as an open box
 library(ggbandage)
 
 walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
+genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
 
 amylase <- c("HG00128#1", "CHM13#0", "HG00097#2", "HG002#1", "HG00099#1", "HG00097#1", "HG00099#2")
-rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase)
+amy <- list(data = list(url = genes, names = c("AMY2B", "AMY2A", "AMY1A", "AMY1B", "AMY1C")))
+rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase, genes = amy)
 autoplot(rows)
 ```
 

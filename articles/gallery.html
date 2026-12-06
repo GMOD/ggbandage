@@ -34,6 +34,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
+    <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
     <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
@@ -184,22 +185,26 @@ nearly all of GRCh38’s array</div>
 </h2>
 <p><code>chr1:103,540,000-103,780,000</code></p>
 <div class="float">
-<img src="gallery/amylase_rows.png" alt="Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers: across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box"><div class="figcaption">Walk rows over the salivary amylase genes for
+<img src="gallery/amylase_rows.png" alt="Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers, with a box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C: across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box"><div class="figcaption">Walk rows over the salivary amylase genes for
 GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it
-covers: across the region, against GRCh38’s 240 kb, the haplotypes span
-146 kb to 474 kb. HG00128#1 walks the non-reference block A twice,
-HG002#1 once in full and most of it a second time, and CHM13 and
-HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left
-they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb
-of HG00097#1 is left out of the graph, drawn as an open box</div>
+covers, with a box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A,
+AMY1B and AMY1C: across the region, against GRCh38’s 240 kb, the
+haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference
+block A twice, HG002#1 once in full and most of it a second time, and
+CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A;
+nearer the left they walk block C, which replaces a shorter stretch of
+GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an
+open box</div>
 </div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
+<span><span class="va">genes</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"</span></span>
 <span></span>
 <span><span class="va">amylase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00128#1"</span>, <span class="st">"CHM13#0"</span>, <span class="st">"HG00097#2"</span>, <span class="st">"HG002#1"</span>, <span class="st">"HG00099#1"</span>, <span class="st">"HG00097#1"</span>, <span class="st">"HG00099#2"</span><span class="op">)</span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_walk_rows.html">bandage_walk_rows</a></span><span class="op">(</span><span class="va">walks</span>, <span class="st">"chr1:103,540,000-103,780,000"</span>, haplotypes <span class="op">=</span> <span class="va">amylase</span><span class="op">)</span></span>
+<span><span class="va">amy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>url <span class="op">=</span> <span class="va">genes</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AMY2B"</span>, <span class="st">"AMY2A"</span>, <span class="st">"AMY1A"</span>, <span class="st">"AMY1B"</span>, <span class="st">"AMY1C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_walk_rows.html">bandage_walk_rows</a></span><span class="op">(</span><span class="va">walks</span>, <span class="st">"chr1:103,540,000-103,780,000"</span>, haplotypes <span class="op">=</span> <span class="va">amylase</span>, genes <span class="op">=</span> <span class="va">amy</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

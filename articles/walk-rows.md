@@ -54,6 +54,7 @@ and C
 | White, dotted pale outline | own sequence not drawn | Sequence of the walk between the ends of a departure, on nodes the cut did not read. Walk files only |
 | White, dotted dark outline | not drawn or left out of graph | Some sequence of each of the two kinds above. Walk files only |
 | White, dashed outline | not drawn | Graph sequence beyond the drawn part, or sequence the walk went on to after it left the view |
+| Black box on the reference’s row, named above | gene on GRCh38 | A gene of the file given as `genes`, over its whole span. The file annotates the reference, so the other rows have none. See [Genes](https://gmod.org/ggbandage/articles/genes.html#genes-on-walk-rows) |
 | White chevrons pointing left | walked against GRCh38#0’s direction | A stretch the walk steps against the reference’s strand |
 | Slash across a white stretch | none | A stretch away from the window drawn shorter than its bp. The `// N kb` in the line is the total bp the row has away from the window |
 | Pale blue ribbon | ribbon: next row walks the same nodes | Neighbouring rows walk the same graph nodes |
