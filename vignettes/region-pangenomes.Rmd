@@ -98,12 +98,17 @@ g <- bandage_layout(walks, region = "chr1:196,640,001-196,900,000", haplotypes =
   - `"auto"`, the default, reads as many haplotypes in full as fit
   - `c("HG00097", "HG02055#1")` reads the haplotypes it names for certain, by
     sample, haplotype or full walk name, and then as many of the others as fit
-  - `TRUE` reads every haplotype for certain, which can be slow over a dense
-    region
-  - `FALSE` reads none in full
-  - Under `"auto"` or names, a message lists the haplotypes drawn as length
-    only, and nothing is printed when every one was read. A haplotype asked
-    for by name or by `TRUE` that cannot be read in full is an error
+  - `list(only = c("HG00097", "HG02055#1"))` reads the haplotypes it names for
+    certain and no others
+  - `TRUE`, or `"all"`, reads every haplotype for certain, which can be slow
+    over a dense region
+  - `FALSE`, or `"none"`, reads none in full
+  - Under `"auto"` or a vector of names, a message lists the haplotypes drawn
+    as length only, and nothing is printed when every one was read. `FALSE`
+    and `list(only = )` ask for length only, so they print nothing
+  - A haplotype read for certain that is too large to read in full, or whose
+    sequence could not be read, is an error. So is a name that matches no
+    haplotype of the region, such as a misspelt sample
 
 The 300 kb around LPA's KIV-2 repeat is such a region:
 

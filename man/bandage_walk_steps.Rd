@@ -33,15 +33,28 @@ one when \code{NULL}. The spec's \code{data.haplotypes}}
 haplotypes carry long extra sequence, such as a repeat array, a region
 can be too large to read whole: a cut reads as many haplotypes in full as
 it can and draws the rest of that sequence as hollow marks that show only
-its length. \code{"auto"}, the default, does that, and a message lists the
-haplotypes drawn as length only where there are any. A character vector
-names haplotypes to read in full for certain, by sample (\code{"HG002"}),
-haplotype (\code{"HG002#1"}) or full walk name (\code{"HG002#1#chr6"}), before as
-many of the others as fit. \code{TRUE} reads every one for certain, which can
-be slow over a dense region, and \code{FALSE} reads none in full and says
-nothing. A haplotype asked for by name or by \code{TRUE} that cannot be read
-in full is an error, and the strings \code{"true"} and \code{"false"} are refused.
-The spec's \code{data.unabridged}}
+its length.
+\itemize{
+\item \code{"auto"}, the default, reads as many as fit
+\item a character vector reads the haplotypes it names for certain, each by
+sample (\code{"HG002"}), haplotype (\code{"HG002#1"}) or full walk name
+(\code{"HG002#1#chr6"}), then as many of the others as fit
+\item \code{list(only = )} such a vector reads the haplotypes it names for
+certain and no others, as \code{list(only = "HG002#1")}
+\item \code{TRUE}, or a lone \code{"all"}, reads every one for certain, which can be
+slow over a dense region
+\item \code{FALSE}, or a lone \code{"none"}, reads none
+}
+
+A message lists the haplotypes \code{"auto"} or a character vector left
+length only. Nothing is said where every one was read, or with \code{FALSE}
+or \code{list(only = )}, which ask for that. A haplotype read for certain
+that is too large to read, or whose sequence could not be read, is an
+error, and so is a name that matches no haplotype of the cut, such as a
+misspelt sample. The strings \code{"true"} and \code{"false"} are refused, and
+among several names \code{"auto"}, \code{"all"} and \code{"none"} are names. The spec's
+\code{data.unabridged}, which holds \code{"all"}, \code{"none"}, a list of names or
+\code{list(only = )} a list of names}
 
 \item{context}{on a walk file, bp of reference kept past each end of
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's

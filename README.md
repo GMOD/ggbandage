@@ -100,7 +100,9 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   long extra sequence, such as a repeat array, a region can be too large to read
   whole. ggbandage reads as many haplotypes in full as it can, draws the rest of
   that sequence as hollow marks that show only its length, and lists those
-  haplotypes in a message. `unabridged = "HG002#1"` reads one for certain
+  haplotypes in a message. `unabridged = "HG002#1"` reads one for certain and
+  then as many others as fit, and `unabridged = list(only = "HG002#1")` reads
+  that one and no others
 
 ## Docs
 

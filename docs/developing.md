@@ -79,20 +79,28 @@ every byte it reads.
   `context`, `contained` and `attachBp`, so a region draws the graph panbandage,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and
   departure-read budgets lifted, since R asks for one region and waits
-- `unabridged` reaches the cut as gfa-tabix's option of the same name and
-  values, from the argument or `bandage_layout()`'s
-  `data = list(unabridged = )`, which `stated_unabridged` makes one value.
-  gfa-tabix chooses the walks to read in full: under `"auto"` as many as fit its
+- `unabridged_option` alone turns R's `unabridged`, from the argument or
+  `bandage_layout()`'s `data = list(unabridged = )`, into the value gfa-tabix's
+  option of that name and the spec's `data.unabridged` take: `"auto"`, `"all"`
+  for `TRUE`, `"none"` for `FALSE`, an array of names, or `{ only }` an array of
+  names. No logical reaches the reader. `stated_unabridged` makes the argument
+  and the spec's one value
+- gfa-tabix chooses the walks to read in full: under `"auto"` as many as fit its
   `WALK_BUDGETS`, since the preset's own budgets are lifted, and the walks named
-  or every walk under `TRUE` against the preset's budgets, so in R they are
-  missed only where their bytes cannot be read
-- `walkCut` is the one place that reads gfa-tabix's result. It returns the cut's
-  `abridged` for bandage-core's keys, which `bandage.figure` passes to
-  `figureData`, and `message`, gfa-tabix's `hollowMessageText` over the region
-  as R wrote it with a sentence for each haplotype whose bytes could not be
-  read, which `say_length_only` prints. The preset throws gfa-tabix's
-  `UnabridgedMissedError` where a walk asked for stays length only, and
-  `walkCut` passes its message on as the R error
+  or every walk under `"all"` against the preset's budgets, so in R they are
+  missed only where their bytes cannot be read. A test holds a cut to
+  `unabridgedStepBudget` through the request's `limits`
+- `walkCut` is the one place that reads gfa-tabix's result. The read returns
+  whether or not it read the haplotypes asked for, so `walkCut` stops itself:
+  with gfa-tabix's `unmatchedText` for print where `abridged.unmatched` has a
+  name that matches no haplotype of the cut, and with its `missedErrorText`
+  where `missedWalks(abridged)` is not empty
+- `walkCut` returns the cut's `abridged`, its `walks` each with a `status` and
+  its `haplotypes`, for bandage-core's keys, which `bandage.figure` passes to
+  `figureData`, and `message`, which `say_length_only` prints: gfa-tabix's
+  `hollowMessageText` over the region as R wrote it, then a sentence for each
+  haplotype whose `status` is `failed`. The message is empty under `"all"`,
+  `"none"` and `{ only }`, which name what is read
 - A walk row's stretch with its length only has the `kind` `abridged` in `runs`.
   The object's `abridged` holds bandage-core's `abridgedKeyText` for print as
   `label`, its `abridgedCountText` as `count`, the hollow mark's inks, and
@@ -370,9 +378,10 @@ gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 --layout contig -o ecoli_co
 The walk files are format 8, made with gfa-to-tabix 5.0.0 by
 `tests/testthat/testdata/build.sh <gfa-to-tabix>` from the GFAs beside them: the
 pggb GFA's, the same with its two costliest paths abridged, the departures
-`records.GRCh38.gfa` states (gfa-tabix's fixture of that name), and haplotypes
-with no step on the reference across a window. Each is a `.walks.gz` with its
-`.idx` directory.
+`records.GRCh38.gfa` states (gfa-tabix's fixture of that name), haplotypes with
+no step on the reference across a window, and `ownends.R.gfa` with every walk
+that can be abridged abridged (gfa-tabix's fixture of that name too). Each is a
+`.walks.gz` with its `.idx` directory.
 
 `ecoli_pggb_format7.K12.walks.gz` is the pggb GFA's format 7 walk file, as
 ggbandage read it before format 8, kept for the test that ggbandage refuses it

@@ -1,54 +1,49 @@
 import { graphTablesGFA } from '@jbrowse/bandage-core/gfa/graphTables'
 import {
   CUT_PRESETS,
-  UnabridgedMissedError,
   WalkFile,
-  hollowMessageText,
-  sequenceUnreadText,
-  unreadErrorText,
+  hollowByHaplotype,
+  missedWalks,
 } from '@gmod/gfa-tabix'
+import {
+  hollowMessageText,
+  missedErrorText,
+  sequenceUnreadText,
+  unmatchedText,
+  unreadErrorText,
+} from '@gmod/gfa-tabix/text'
 
 import { openFile } from './tabix-cut.mjs'
 
-export function hollowMessage({ hollow, haplotypes, unread }, region) {
-  const sized = hollow.filter(walk => walk.reason === 'size')
-  const haplotypeOf = name =>
-    hollow.find(walk => walk.name === name)?.haplotype ?? name
-  const failed = new Map(
-    unread.map(({ name, error }) => [
-      haplotypeOf(name),
-      unreadErrorText(error),
-    ]),
+function couldNotBeReadText({ haplotype, walks }) {
+  const why = unreadErrorText(
+    walks.find(walk => walk.error !== undefined)?.error,
   )
+  return `${sequenceUnreadText(haplotype)}${why === '' ? '' : ` (${why})`}.`
+}
+
+// What `unabridged` left length only, in the reader's words for print, with
+// a sentence for each haplotype whose sequence could not be read
+export function lengthOnlyMessage(abridged, region) {
+  const held = hollowByHaplotype(abridged)
   return [
-    ...(sized.length > 0
-      ? [
-          hollowMessageText(
-            {
-              hollow: sized,
-              hollowHaplotypes: new Set(sized.map(walk => walk.haplotype)).size,
-              haplotypes,
-            },
-            region,
-          ),
-        ]
-      : []),
-    ...[...failed].map(
-      ([haplotype, error]) =>
-        `${sequenceUnreadText(haplotype)}${error ? ` (${error})` : ''}.`,
-    ),
+    ...(held.length > 0 ? [hollowMessageText(abridged, region)] : []),
+    ...held.filter(({ status }) => status === 'failed').map(couldNotBeReadText),
   ].join('\n')
 }
 
-async function cutOrMissed(cut) {
-  try {
-    return await cut
-  } catch (error) {
-    throw error instanceof UnabridgedMissedError
-      ? Object.assign(new Error(error.message, { cause: error }), { name: '' })
-      : error
-  }
+// A figure draws what it was asked for or fails: the reader returns a cut
+// whether or not it read the haplotypes `unabridged` names
+function refusal(abridged, region) {
+  return (
+    unmatchedText(abridged, 'print', region) ??
+    (missedWalks(abridged).length > 0 ? missedErrorText(abridged) : undefined)
+  )
 }
+
+// Whether the haplotypes not named are read in full where they fit, so one
+// left length only is worth a message
+const fills = unabridged => unabridged === 'auto' || Array.isArray(unabridged)
 
 // The reference over the region with `context` bp either side, the browser
 // readers' by default, and the walks of the haplotypes asked for, every one
@@ -56,7 +51,8 @@ async function cutOrMissed(cut) {
 // the cut, which no GFA line states, and the region on the sequence the cut
 // anchored to. The cut follows the browser readers'
 // rules, gfa-tabix's figure preset, so a region draws the graph they draw;
-// R asks for one region and waits, so the preset lifts every budget.
+// R asks for one region and waits, so the preset lifts every budget, and
+// `limits` holds the cut to any of them.
 // The one place that reads the reader's result
 export async function walkCut({
   file,
@@ -67,32 +63,33 @@ export async function walkCut({
   context,
   unabridged = 'auto',
   links = 'walked',
+  limits,
 }) {
   const {
     tables: graph,
     refName: anchor,
     abridged,
-  } = await cutOrMissed(
-    new WalkFile({
-      walksFilehandle: openFile(file),
-      idxFilehandle: openFile(file.replace(/(?=$|[?#])/, '.idx')),
-    }).getGraphForRange(refName, start, end, {
-      ...CUT_PRESETS.figure,
-      ...(context === undefined ? {} : { context }),
-      haplotypes,
-      unabridged,
-      links,
-    }),
-  )
-  const { hollow, hollowHaplotypes, haplotypes: cut } = abridged
+  } = await new WalkFile({
+    walksFilehandle: openFile(file),
+    idxFilehandle: openFile(file.replace(/(?=$|[?#])/, '.idx')),
+  }).getGraphForRange(refName, start, end, {
+    ...CUT_PRESETS.figure,
+    ...limits,
+    ...(context === undefined ? {} : { context }),
+    haplotypes,
+    unabridged,
+    links,
+  })
+  const region = `${refName}:${start + 1}-${end}`
+  const refused = refusal(abridged, region)
+  if (refused !== undefined) {
+    throw Object.assign(new Error(refused), { name: '' })
+  }
   return {
     graph,
     region: { refName: anchor, start, end },
-    abridged: { hollow, hollowHaplotypes, haplotypes: cut },
-    message:
-      unabridged === false
-        ? ''
-        : hollowMessage(abridged, `${refName}:${start + 1}-${end}`),
+    abridged: { walks: abridged.walks, haplotypes: abridged.haplotypes },
+    message: fills(unabridged) ? lengthOnlyMessage(abridged, region) : '',
   }
 }
 

@@ -213,15 +213,26 @@ walk_origin <- function(walk) {
 #'   haplotypes carry long extra sequence, such as a repeat array, a region
 #'   can be too large to read whole: a cut reads as many haplotypes in full as
 #'   it can and draws the rest of that sequence as hollow marks that show only
-#'   its length. `"auto"`, the default, does that, and a message lists the
-#'   haplotypes drawn as length only where there are any. A character vector
-#'   names haplotypes to read in full for certain, by sample (`"HG002"`),
-#'   haplotype (`"HG002#1"`) or full walk name (`"HG002#1#chr6"`), before as
-#'   many of the others as fit. `TRUE` reads every one for certain, which can
-#'   be slow over a dense region, and `FALSE` reads none in full and says
-#'   nothing. A haplotype asked for by name or by `TRUE` that cannot be read
-#'   in full is an error, and the strings `"true"` and `"false"` are refused.
-#'   The spec's `data.unabridged`
+#'   its length.
+#'   - `"auto"`, the default, reads as many as fit
+#'   - a character vector reads the haplotypes it names for certain, each by
+#'     sample (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
+#'     (`"HG002#1#chr6"`), then as many of the others as fit
+#'   - `list(only = )` such a vector reads the haplotypes it names for
+#'     certain and no others, as `list(only = "HG002#1")`
+#'   - `TRUE`, or a lone `"all"`, reads every one for certain, which can be
+#'     slow over a dense region
+#'   - `FALSE`, or a lone `"none"`, reads none
+#'
+#'   A message lists the haplotypes `"auto"` or a character vector left
+#'   length only. Nothing is said where every one was read, or with `FALSE`
+#'   or `list(only = )`, which ask for that. A haplotype read for certain
+#'   that is too large to read, or whose sequence could not be read, is an
+#'   error, and so is a name that matches no haplotype of the cut, such as a
+#'   misspelt sample. The strings `"true"` and `"false"` are refused, and
+#'   among several names `"auto"`, `"all"` and `"none"` are names. The spec's
+#'   `data.unabridged`, which holds `"all"`, `"none"`, a list of names or
+#'   `list(only = )` a list of names
 #' @param context on a walk file, bp of reference kept past each end of
 #'   `region`; `NULL` keeps what the browser readers keep, gfa-tabix's
 #'   `WALK_CONTEXT`. The spec's `data.context`
@@ -316,7 +327,7 @@ genes_spec <- function(genes) {
   data <- part$data
   if (!is.null(data$url)) {
     if (is.null(data$format)) {
-      data$format <- list(type = if (grepl("\\.bed(\\.gz)?$", bare_name(data$url), ignore.case = TRUE)) "bed" else "gff3")
+      data$format <- list(type = gene_format(data$url))
     }
     if (is.null(data$index)) data$index <- index_of(data$url)
     if (!is.null(data$contigs)) data$contigs <- as.list(data$contigs)
@@ -324,6 +335,14 @@ genes_spec <- function(genes) {
   }
   part$data <- data
   part
+}
+
+# The format a gene file's name states, GFF3 where it states none
+gene_format <- function(url) {
+  named <- function(extension) {
+    grepl(sprintf("\\.%s(\\.gz)?$", extension), bare_name(url), ignore.case = TRUE)
+  }
+  if (named("bed")) "bed" else if (named("gtf")) "gtf" else "gff3"
 }
 
 # Each lifted walk as the grammar's entry: a name, or a list whose passes
@@ -436,28 +455,51 @@ walk_request <- function(file, region, haplotypes, unabridged, context, links) {
   )
 }
 
-# `unabridged` as the walk file reader takes it, its names an array however
-# few there are
+names_haplotypes <- function(x) {
+  is.character(x) && length(x) > 0 && !anyNA(x) && all(nzchar(x))
+}
+
+# The names a vector or a spec's list of strings gives, NULL for anything else
+haplotype_names <- function(x) {
+  named <- if (is.list(x) && is.null(names(x))) unlist(x) else x
+  if (names_haplotypes(named)) named
+}
+
+# R's `unabridged`, or a spec's `data.unabridged`, as the value the walk file
+# reader and the spec take: "auto", "all", "none", names as an array however
+# few there are, or `only` such an array. A lone word counts in any case;
+# among several names it is a name
 unabridged_option <- function(unabridged) {
-  named <- if (is.list(unabridged)) unlist(unabridged) else unabridged
-  flag <- is.logical(named) && length(named) == 1 && !is.na(named)
-  names <- is.character(named) && length(named) > 0 && !anyNA(named) && all(nzchar(named))
-  lone <- if (names && length(named) == 1) tolower(named) else ""
+  flag <- is.logical(unabridged) && length(unabridged) == 1 && !is.na(unabridged)
+  named <- haplotype_names(unabridged)
+  only <- if (is.list(unabridged) && identical(names(unabridged), "only")) haplotype_names(unabridged$only)
+  lone <- if (length(named) == 1) tolower(named) else ""
   if (lone %in% c("true", "false")) {
     stop(
       sprintf('`unabridged = "%s"` is a string: write `unabridged = %s`', named, toupper(lone)),
       call. = FALSE
     )
   }
-  if (!flag && !names) {
+  if (!flag && is.null(named) && is.null(only)) {
     stop(
-      '`unabridged` is "auto", TRUE, FALSE or a character vector of haplotypes to read in full, ',
-      'each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); it was ',
+      '`unabridged` is "auto"; TRUE or "all"; FALSE or "none"; a character vector of haplotypes to read in full, ',
+      'each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); ',
+      "or list(only = ) such a vector, to read no others; it was ",
       paste(utils::capture.output(utils::str(unabridged, give.head = TRUE)), collapse = " "),
       call. = FALSE
     )
   }
-  if (flag) named else if (lone == "auto") lone else as.list(named)
+  if (isTRUE(unabridged) || lone == "all") {
+    "all"
+  } else if (isFALSE(unabridged) || lone == "none") {
+    "none"
+  } else if (lone == "auto") {
+    "auto"
+  } else if (is.null(only)) {
+    as.list(named)
+  } else {
+    list(only = as.list(only))
+  }
 }
 
 # The argument and the spec's `data.unabridged` as one value, refused where

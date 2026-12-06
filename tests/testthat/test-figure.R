@@ -1112,8 +1112,18 @@ test_that("a GTF file's genes are read as a GFF3 file's are, grouped by gene_id 
   )
   g <- bandage_layout(pggb, genes = gtf)
   expect_equal(g$genes$gene, "geneB")
-  expect_equal(g$spec$genes$data$format$type, "gff3")
+  expect_equal(g$spec$genes$data$format$type, "gtf")
+  expect_equal(g$meta$spec$genes$data$format$type, "gtf")
   expect_equal(g$graph_key$text[g$graph_key$section == "exon"], "exon")
+  expect_equal(gene_format("https://example.org/genes.GTF.gz?token=1"), "gtf")
+  expect_equal(gene_format("genes.bed.gz"), "bed")
+  expect_equal(gene_format("genes.gff.gz"), "gff3")
+  unnamed <- tempfile(fileext = ".txt")
+  on.exit(unlink(unnamed), add = TRUE)
+  file.copy(gtf, unnamed)
+  stated <- bandage_layout(pggb, genes = list(data = list(url = unnamed, format = list(type = "gtf"))))
+  expect_equal(stated$genes$gene, "geneB")
+  expect_equal(stated$spec$genes$data$format$type, "gtf")
 })
 
 test_that("walk rows box the reference's genes on its row alone, name those the graph names, and key them", {
@@ -1774,10 +1784,14 @@ test_that('under "auto" a haplotype whose sequence cannot be read stays length o
   without_bytes_read_only_in_full({
     expect_message(
       w <- abridged_rows(),
-      "^IAI39#1's sequence could not be read \\(network down\\)\\.\nSakai#1's sequence could not be read \\(network down\\)\\.\n$"
+      paste0(
+        "^2 of 4 haplotypes are drawn as length only over chr:1004500-1004961: .*\n",
+        "IAI39#1's sequence could not be read \\(network down\\)\\.\nSakai#1's sequence could not be read \\(network down\\)\\.\n$"
+      )
     )
     expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
     expect_equal(w$abridged$count, "2 of 4 haplotypes")
+    expect_equal(w$abridged$label, LENGTH_ONLY)
     expect_message(bandage_gfa(abridged_file, abridged_region, context = 0), "Sakai#1's sequence could not be read")
     expect_message(
       bandage_layout(abridged_file, region = abridged_region, context = 0),
@@ -1787,10 +1801,14 @@ test_that('under "auto" a haplotype whose sequence cannot be read stays length o
   })
 })
 
-test_that("a haplotype asked for by name or by TRUE that stays length only is an error in the reader's words", {
+test_that("a haplotype asked for whose sequence could not be read is an error in the reader's words", {
   without_bytes_read_only_in_full({
     expect_error(
       abridged_rows(unabridged = "Sakai"),
+      "^Sakai's sequence could not be read \\(network down\\), so it stays length only\\.$"
+    )
+    expect_error(
+      abridged_rows(unabridged = list(only = "Sakai")),
       "^Sakai's sequence could not be read \\(network down\\), so it stays length only\\.$"
     )
     expect_error(
@@ -1801,22 +1819,135 @@ test_that("a haplotype asked for by name or by TRUE that stays length only is an
       bandage_layout(abridged_file, region = abridged_region, unabridged = "IAI39#1", context = 0),
       "^IAI39#1's sequence could not be read"
     )
-    expect_error(bandage_gfa(abridged_file, abridged_region, unabridged = TRUE, context = 0), "so they stay length only")
+    expect_error(bandage_gfa(abridged_file, abridged_region, unabridged = "all", context = 0), "so they stay length only")
   })
 })
 
+own_ends <- test_path("testdata", "ownends.R.walks.gz")
+own_rows <- function(...) bandage_walk_rows(own_ends, "c:1-30", ..., context = 0)
+own_layout <- function(...) bandage_layout(own_ends, region = "c:1-30", ..., context = 0)
+
+# The cut held to so many steps of haplotypes read in full, which a figure's
+# cut has no limit on: what a region too large to read whole returns
+local_step_limit <- function(steps, env = parent.frame()) {
+  real <- walk_request
+  local_mocked_bindings(
+    walk_request = function(...) c(real(...), list(limits = list(unabridgedStepBudget = steps))),
+    .env = env
+  )
+}
+
+test_that("a haplotype read for certain that does not fit is the reader's error, and one auto or a list of names leaves is listed in a message", {
+  expect_no_message(own_rows())
+  local_step_limit(6)
+  expect_error(
+    own_rows(unabridged = TRUE),
+    "^Not every haplotype can be read in full here: 4 of 8 stay length only\\. Show fewer haplotypes\\.$"
+  )
+  expect_error(
+    own_layout(unabridged = c("X#1", "Y#1")),
+    "^Y#1 is too large to read in full here, so it stays length only\\. Show fewer haplotypes\\.$"
+  )
+  expect_error(
+    bandage_gfa(own_ends, "c:1-30", unabridged = list(only = "Y#1"), context = 0),
+    "Y#1 is too large to read in full here, so it stays length only.",
+    fixed = TRUE
+  )
+  expect_message(
+    auto <- own_rows(),
+    paste(
+      "4 of 8 haplotypes are drawn as length only over c:1-30: the sequence there was not read, to keep the cut small.",
+      "- Y#1: 40 bp", "- S#1: 70 kb", "- Z#1: 10 bp", "- V#1: 20 bp",
+      'unabridged = c("Y#1") reads the ones you name; unabridged = TRUE reads every one and can be slow.',
+      sep = "\n"
+    ),
+    fixed = TRUE
+  )
+  expect_equal(auto$abridged$count, "4 of 8 haplotypes")
+  expect_equal(auto$abridged$label, LENGTH_ONLY)
+  expect_message(named <- own_rows(unabridged = "S#1"), "- Y#1: 40 bp\n- X#1: 30 bp\n- Z#1: 10 bp\n- V#1: 20 bp", fixed = TRUE)
+  expect_equal(named$rows$unloadedBp[named$rows$label == "S#1"], 0)
+  expect_message(g <- own_layout(), "^4 of 8 haplotypes are drawn as length only over c:1-30")
+  expect_equal(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "4 of 8 haplotypes")
+})
+
+test_that("a name in unabridged that matches no haplotype of the cut is an error that names it and how to name one", {
+  expect_error(
+    own_rows(unabridged = c("Nope", "Y#2", "S")),
+    'No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("Y"), haplotype ("Y#1") or sequence ("Y#1#c")',
+    fixed = TRUE
+  )
+  expect_error(own_layout(unabridged = list(only = "S#2")), 'matches "S#2" in unabridged', fixed = TRUE)
+  expect_error(own_layout(data = list(unabridged = list(only = list("S#2")))), 'matches "S#2" in unabridged', fixed = TRUE)
+  expect_error(
+    bandage_gfa(own_ends, "c:1-30", haplotypes = "X#1", unabridged = "S#1", context = 0),
+    'matches "S#1" in unabridged',
+    fixed = TRUE
+  )
+  expect_error(own_rows(unabridged = c("S#1", "none")), 'matches "none" in unabridged', fixed = TRUE)
+})
+
+test_that("list(only = ) reads the haplotypes it names and no others, and says nothing of the rest", {
+  expect_no_message(w <- own_rows(unabridged = list(only = c("S#1", "X"))))
+  expect_equal(w$abridged$count, "3 of 8 haplotypes")
+  expect_equal(w$rows$unloadedBp[w$rows$label %in% c("S#1", "X#1")], c(0, 0))
+  expect_true(all(w$rows$unloadedBp[w$rows$label %in% c("Y#1", "Z#1")] > 0))
+  expect_no_message(g <- own_layout(unabridged = list(only = "S#1")))
+  expect_match(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "^4 of 8 haplotypes")
+  expect_identical(g$spec$data$unabridged, list(only = list("S#1")))
+  expect_identical(bandage_spec(autoplot(g))$data$unabridged, list(only = list("S#1")))
+  for (bad in list(list(only = character()), list(only = NA_character_), list(only = 1),
+                   list(only = "S#1", others = "X#1"), list())) {
+    expect_error(own_rows(unabridged = bad), "or list(only = ) such a vector, to read no others", fixed = TRUE)
+  }
+})
+
+test_that('a lone "all" or "none" in any case is TRUE or FALSE, and prints as they do', {
+  expect_no_message(none <- own_rows(unabridged = "None"))
+  expect_equal(none, own_rows(unabridged = FALSE))
+  expect_equal(none$abridged$count, "5 of 8 haplotypes")
+  expect_equal(own_rows(unabridged = "ALL"), own_rows(unabridged = TRUE))
+  local_step_limit(6)
+  expect_error(own_rows(unabridged = "all"), "Not every haplotype can be read in full here")
+  expect_no_message(own_rows(unabridged = "none"))
+})
+
+test_that("unabridged reaches the reader and the spec as their own values, never as a logical", {
+  expect_equal(unabridged_option("Auto"), "auto")
+  expect_equal(unabridged_option(TRUE), "all")
+  expect_equal(unabridged_option(FALSE), "none")
+  expect_equal(unabridged_option("All"), "all")
+  expect_equal(unabridged_option("NONE"), "none")
+  expect_equal(unabridged_option("HG002"), list("HG002"))
+  expect_equal(unabridged_option(c("HG002", "auto")), list("HG002", "auto"))
+  expect_equal(unabridged_option(c("all", "none")), list("all", "none"))
+  expect_equal(unabridged_option(c("true", "HG002")), list("true", "HG002"))
+  expect_equal(unabridged_option(list("HG002", "HG00097#1")), list("HG002", "HG00097#1"))
+  expect_equal(unabridged_option(list(only = "HG002")), list(only = list("HG002")))
+  expect_equal(unabridged_option(list(only = list("HG002", "none"))), list(only = list("HG002", "none")))
+  sent <- NULL
+  real <- walk_request
+  local_mocked_bindings(walk_request = function(...) {
+    sent <<- c(sent, list(real(...)$unabridged))
+    real(...)
+  })
+  abridged_rows()
+  abridged_rows(unabridged = TRUE)
+  abridged_rows(unabridged = FALSE)
+  bandage_gfa(abridged_file, abridged_region, unabridged = "IAI39", context = 0)
+  bandage_layout(abridged_file, region = abridged_region, unabridged = list(only = "IAI39"), context = 0)
+  expect_identical(sent, list("auto", "all", "none", list("IAI39"), list(only = list("IAI39"))))
+})
+
 test_that("the message for haplotypes drawn as length only is the reader's: a count over the region, five of them, the rest counted, and what to ask for", {
-  walk <- function(i, reason = "size") {
-    list(
-      name = sprintf("S%d#1#chr6", i), haplotype = sprintf("S%d#1", i), bp = i * 1000,
-      loadable = TRUE, reason = reason
-    )
+  walk <- function(i, status = "loadable", ...) {
+    list(name = sprintf("S%d#1#chr6", i), haplotype = sprintf("S%d#1", i), bp = i * 1000, status = status, ...)
   }
-  cut <- function(hollow, unread = list()) {
-    list(hollow = hollow, hollowHaplotypes = length(hollow), haplotypes = 90, unread = unread)
+  said <- function(walks) {
+    engine()$call("bandage.lengthOnlyMessage", list(walks = walks, haplotypes = 90), "chr6:1-1000")
   }
-  said <- function(...) engine()$call("bandage.hollowMessage", cut(...), "chr6:1-1000")
   expect_equal(said(list()), "")
+  expect_equal(said(list(list(name = "S1#1#chr6", haplotype = "S1#1", bp = 0, status = "full"))), "")
   expect_equal(
     said(lapply(1:7, walk)),
     paste(
@@ -1826,14 +1957,10 @@ test_that("the message for haplotypes drawn as length only is the reader's: a co
       sep = "\n"
     )
   )
-  expect_match(said(list(walk(1))), "^1 of 90 haplotypes is drawn as length only over chr6:1-1000")
-  mixed <- said(
-    list(walk(1), walk(2, "unread")),
-    list(list(name = "S2#1#chr6", error = "network down"))
-  )
-  expect_match(mixed, "^1 of 90 haplotypes is drawn")
+  expect_match(said(list(walk(1, "tooLarge"))), "^1 of 90 haplotypes is drawn as length only over chr6:1-1000")
+  mixed <- said(list(walk(1), walk(2, "failed", error = "network down")))
+  expect_match(mixed, "^2 of 90 haplotypes are drawn")
   expect_match(mixed, "\nS2#1's sequence could not be read \\(network down\\)\\.$")
-  expect_false(grepl("S2#1:", mixed, fixed = TRUE))
   for (text in c(said(lapply(1:7, walk)), mixed)) {
     expect_false(grepl("\\byet\\b|abridged walk|\\bsteps\\b|budget|\\btile|skipped|expand", text))
   }
@@ -1841,24 +1968,36 @@ test_that("the message for haplotypes drawn as length only is the reader's: a co
   expect_no_message(say_length_only(""))
 })
 
-test_that("a layout's unabridged and its data's are one option, stated in the spec, and refused where they differ", {
+test_that("a layout's unabridged and its data's are one option, stated in the spec in the grammar's values, and refused where they differ", {
   layout <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)
   expect_null(layout()$spec$data$unabridged)
-  expect_identical(layout(unabridged = FALSE)$spec$data$unabridged, FALSE)
-  from_data <- layout(data = list(unabridged = FALSE))
-  expect_identical(from_data$spec$data$unabridged, FALSE)
+  expect_null(layout(unabridged = "AUTO")$spec$data$unabridged)
+  expect_identical(layout(unabridged = FALSE)$spec$data$unabridged, "none")
+  expect_identical(layout(unabridged = TRUE)$spec$data$unabridged, "all")
+  from_data <- layout(data = list(unabridged = "none"))
+  expect_identical(from_data$spec$data$unabridged, "none")
   expect_true(LENGTH_ONLY %in% from_data$graph_key$text)
+  expect_identical(layout(data = list(unabridged = FALSE))$spec$data$unabridged, "none")
   named <- layout(data = list(unabridged = "IAI39"))
   expect_identical(named$spec$data$unabridged, list("IAI39"))
   expect_identical(bandage_spec(autoplot(named))$data$unabridged, list("IAI39"))
-  expect_identical(layout(unabridged = FALSE, data = list(unabridged = FALSE))$spec$data$unabridged, FALSE)
-  expect_error(layout(unabridged = TRUE, data = list(unabridged = FALSE)), "state different haplotypes")
+  expect_identical(layout(data = list(unabridged = list("IAI39")))$spec$data$unabridged, list("IAI39"))
+  only <- layout(data = list(unabridged = list(only = list("IAI39"))))
+  expect_identical(only$spec$data$unabridged, list(only = list("IAI39")))
+  expect_identical(only$meta$spec$data$unabridged, list(only = list("IAI39")))
+  expect_match(only$graph_key$under[only$graph_key$text == LENGTH_ONLY], "^1 of 4 haplotypes")
+  expect_identical(layout(unabridged = FALSE, data = list(unabridged = "none"))$spec$data$unabridged, "none")
+  expect_error(layout(unabridged = TRUE, data = list(unabridged = "none")), "state different haplotypes")
   expect_error(layout(data = list(expand = "IAI39")), "expand")
 })
 
-test_that("unabridged refuses what is not auto, a flag or names, and the strings for a flag", {
-  for (bad in list(NA, 3, NULL, character(), c(TRUE, FALSE), NA_character_, "")) {
-    expect_error(abridged_rows(unabridged = bad), '`unabridged` is "auto", TRUE, FALSE or a character vector')
+test_that("unabridged refuses what is not a word, a flag, names or list(only = ) names, naming each, and the strings for a flag", {
+  for (bad in list(NA, 3, NULL, character(), c(TRUE, FALSE), NA_character_, "", list(1), list(only = list()))) {
+    expect_error(
+      abridged_rows(unabridged = bad),
+      '`unabridged` is "auto"; TRUE or "all"; FALSE or "none"; a character vector of haplotypes to read in full, each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); or list(only = ) such a vector, to read no others; it was',
+      fixed = TRUE
+    )
   }
   expect_error(bandage_gfa(pggb, unabridged = 3), "`unabridged` is")
   expect_error(abridged_rows(unabridged = "true"), '`unabridged = "true"` is a string: write `unabridged = TRUE`', fixed = TRUE)
@@ -1867,7 +2006,6 @@ test_that("unabridged refuses what is not auto, a flag or names, and the strings
     bandage_layout(abridged_file, region = abridged_region, data = list(unabridged = "false")),
     "write `unabridged = FALSE`"
   )
-  expect_identical(unabridged_option(c("true", "HG002")), list("true", "HG002"))
 })
 
 test_that("a region is a 1-based locus on a GFA and a walk file alike", {
