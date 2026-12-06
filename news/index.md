@@ -21,8 +21,10 @@
   [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md),
   genes on walk rows and the limitations, with a worked example at C4.
   The README has a Genes section
-- The docs say `genes` reads GTF, which it did already, as a file of
-  format `gff3`
+- `genes` reads a file named `.gtf` or `.gtf.gz` as format `gtf`, which
+  bandage-core 24.0.0 takes, where it was read as `gff3`, and
+  `genes = list(data = list(url = , format = list(type = "gtf")))`
+  states it for a file named otherwise
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md),
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md),
   [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
@@ -34,16 +36,30 @@
   haplotypes in full as it can and draws the rest of that sequence as
   hollow marks that show only its length. `"auto"`, the default, does
   that; a character vector names haplotypes to read for certain, before
-  as many of the others as fit; `TRUE` reads every one for certain; and
-  `FALSE` reads none in full. It is the spec’s `data.unabridged`. A cut
-  used to read every one, which `TRUE` still does, and a dense region
-  could take very long
-- Under `"auto"` or names, a message lists the haplotypes a cut drew as
-  length only, up to five by name with the length of each, and nothing
-  is printed when every one was read. A haplotype asked for by name or
-  by `TRUE` that cannot be read in full is an error, and the strings
-  `"true"` and `"false"` are refused with a pointer to `TRUE` and
-  `FALSE`
+  as many of the others as fit; `list(only = c("HG002#1"))` reads those
+  it names for certain and no others; `TRUE` reads every one for
+  certain; and `FALSE` reads none in full. A lone `"all"` or `"none"`,
+  in any case, is `TRUE` or `FALSE`, and among several names either word
+  is a name. The strings `"true"` and `"false"` are refused with a
+  pointer to `TRUE` and `FALSE`. A cut used to read every one, which
+  `TRUE` still does, and a dense region could take very long
+- The spec’s `data.unabridged`, in a layout’s `spec` and in what
+  [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
+  writes, holds the grammar’s values and never a logical: `"all"`,
+  `"none"`, a list of names or `list(only = )` a list of names, with
+  `"auto"` left unsaid. `data = list(unabridged = )` takes those and
+  what the argument takes
+- Under `"auto"` or a vector of names, a message lists the haplotypes a
+  cut drew as length only, up to five by name with the length of each,
+  such as `4 of 8 haplotypes are drawn as length only over c:1-30`, and
+  adds a line for each whose sequence could not be read. Nothing is
+  printed when every one was read, or with `FALSE` or `list(only = )`,
+  which ask for that
+- A haplotype read for certain that is too large to read in full, or
+  whose sequence could not be read, is an error in the reader’s words.
+  So is a name in `unabridged` that matches no haplotype of the cut,
+  such as a misspelt sample:
+  `No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("Y"), haplotype ("Y#1") or sequence ("Y#1#c")`
 - A hollow mark is pale grey under a solid grey rim, in a graph and in
   walk rows, where a walk row’s mark had the hairline of the white boxes
   for sequence a bar does not draw. A walk row’s mark with room carries
@@ -61,8 +77,8 @@
   `abridged$label`, with `abridged$count` and `abridged$marks` for the
   count under them and the words inside each mark; the object’s
   `not_loaded` is `abridged`
-- The bundle is built from `@gmod/gfa-tabix` 11.0.0 and
-  `@jbrowse/bandage-core` 23.0.0
+- The bundle is built from `@gmod/gfa-tabix` 12.1.0 and
+  `@jbrowse/bandage-core` 24.0.0
 - The graph’s key names a node colour by `depth`, `length`, `rank`,
   `order` or `frequency` as a bar of its colours, such as
   `nodes by depth` over `1 to 5`, and one by `node` as

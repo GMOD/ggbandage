@@ -104,15 +104,24 @@ one when <code>NULL</code>. The spec's <code>data.haplotypes</code></p></dd>
 haplotypes carry long extra sequence, such as a repeat array, a region
 can be too large to read whole: a cut reads as many haplotypes in full as
 it can and draws the rest of that sequence as hollow marks that show only
-its length. <code>"auto"</code>, the default, does that, and a message lists the
-haplotypes drawn as length only where there are any. A character vector
-names haplotypes to read in full for certain, by sample (<code>"HG002"</code>),
-haplotype (<code>"HG002#1"</code>) or full walk name (<code>"HG002#1#chr6"</code>), before as
-many of the others as fit. <code>TRUE</code> reads every one for certain, which can
-be slow over a dense region, and <code>FALSE</code> reads none in full and says
-nothing. A haplotype asked for by name or by <code>TRUE</code> that cannot be read
-in full is an error, and the strings <code>"true"</code> and <code>"false"</code> are refused.
-The spec's <code>data.unabridged</code></p></dd>
+its length.</p><ul><li><p><code>"auto"</code>, the default, reads as many as fit</p></li>
+<li><p>a character vector reads the haplotypes it names for certain, each by
+sample (<code>"HG002"</code>), haplotype (<code>"HG002#1"</code>) or full walk name
+(<code>"HG002#1#chr6"</code>), then as many of the others as fit</p></li>
+<li><p><code>list(only = )</code> such a vector reads the haplotypes it names for
+certain and no others, as <code>list(only = "HG002#1")</code></p></li>
+<li><p><code>TRUE</code>, or a lone <code>"all"</code>, reads every one for certain, which can be
+slow over a dense region</p></li>
+<li><p><code>FALSE</code>, or a lone <code>"none"</code>, reads none</p></li>
+</ul><p>A message lists the haplotypes <code>"auto"</code> or a character vector left
+length only. Nothing is said where every one was read, or with <code>FALSE</code>
+or <code>list(only = )</code>, which ask for that. A haplotype read for certain
+that is too large to read, or whose sequence could not be read, is an
+error, and so is a name that matches no haplotype of the cut, such as a
+misspelt sample. The strings <code>"true"</code> and <code>"false"</code> are refused, and
+among several names <code>"auto"</code>, <code>"all"</code> and <code>"none"</code> are names. The spec's
+<code>data.unabridged</code>, which holds <code>"all"</code>, <code>"none"</code>, a list of names or
+<code>list(only = )</code> a list of names</p></dd>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>

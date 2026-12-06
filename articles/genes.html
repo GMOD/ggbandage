@@ -145,8 +145,11 @@ graph. With none it reads the whole file, which suits a file of one
 region or a small genome</li>
 <li>
 <strong>The format is read from the name.</strong> A name that ends
-in <code>.bed</code> or <code>.bed.gz</code> is BED, and any other is
-GFF3 or GTF</li>
+in <code>.bed</code> or <code>.bed.gz</code> is BED, one that ends in
+<code>.gtf</code> or <code>.gtf.gz</code> is GTF, and any other is GFF3.
+For a file named otherwise, state the format:
+<code>genes = list(data = list(url = "genes.txt", format = list(type = "gtf")))</code>
+</li>
 <li>
 <strong>The graph needs a reference path</strong>, because genes are
 placed by reference position. A walk file, a segment index and a GFA

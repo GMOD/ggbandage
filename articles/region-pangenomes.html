@@ -222,14 +222,20 @@ as fit</li>
 for certain, by sample, haplotype or full walk name, and then as many of
 the others as fit</li>
 <li>
-<code>TRUE</code> reads every haplotype for certain, which can be
-slow over a dense region</li>
+<code>list(only = c("HG00097", "HG02055#1"))</code> reads the
+haplotypes it names for certain and no others</li>
 <li>
-<code>FALSE</code> reads none in full</li>
-<li>Under <code>"auto"</code> or names, a message lists the haplotypes
-drawn as length only, and nothing is printed when every one was read. A
-haplotype asked for by name or by <code>TRUE</code> that cannot be read
-in full is an error</li>
+<code>TRUE</code>, or <code>"all"</code>, reads every haplotype for
+certain, which can be slow over a dense region</li>
+<li>
+<code>FALSE</code>, or <code>"none"</code>, reads none in full</li>
+<li>Under <code>"auto"</code> or a vector of names, a message lists the
+haplotypes drawn as length only, and nothing is printed when every one
+was read. <code>FALSE</code> and <code>list(only = )</code> ask for
+length only, so they print nothing</li>
+<li>A haplotype read for certain that is too large to read in full, or
+whose sequence could not be read, is an error. So is a name that matches
+no haplotype of the region, such as a misspelt sample</li>
 </ul>
 </li>
 </ul>

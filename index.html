@@ -172,7 +172,7 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph</code></pre>
 <li>
 <code>haplotypes</code> picks walks by the <code>sample#haplotype</code> part of their <a href="https://github.com/pangenome/PanSN-spec" class="external-link">PanSN</a> name</li>
 <li>
-<code>unabridged</code> chooses the haplotypes to read in full. Where haplotypes carry long extra sequence, such as a repeat array, a region can be too large to read whole. ggbandage reads as many haplotypes in full as it can, draws the rest of that sequence as hollow marks that show only its length, and lists those haplotypes in a message. <code>unabridged = "HG002#1"</code> reads one for certain</li>
+<code>unabridged</code> chooses the haplotypes to read in full. Where haplotypes carry long extra sequence, such as a repeat array, a region can be too large to read whole. ggbandage reads as many haplotypes in full as it can, draws the rest of that sequence as hollow marks that show only its length, and lists those haplotypes in a message. <code>unabridged = "HG002#1"</code> reads one for certain and then as many others as fit, and <code>unabridged = list(only = "HG002#1")</code> reads that one and no others</li>
 </ul>
 </div>
 <div class="section level2">

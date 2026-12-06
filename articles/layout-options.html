@@ -178,8 +178,9 @@ over a dense region. The default, <code>"auto"</code>, reads as many
 haplotypes in full as fit and draws the rest of their sequence off the
 reference as hollow marks that show only its length.
 <code>c("HG00097#1")</code> reads the haplotypes it names for certain
-and then as many of the others as fit, and <code>FALSE</code> reads none
-in full</td>
+and then as many of the others as fit,
+<code>list(only = "HG00097#1")</code> reads those it names and no
+others, and <code>FALSE</code> reads none in full</td>
 </tr>
 <tr class="even">
 <td><code>data = list(links = "between")</code></td>

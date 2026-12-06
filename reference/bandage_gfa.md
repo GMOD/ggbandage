@@ -47,16 +47,31 @@ bandage_gfa(
   long extra sequence, such as a repeat array, a region can be too large
   to read whole: a cut reads as many haplotypes in full as it can and
   draws the rest of that sequence as hollow marks that show only its
-  length. `"auto"`, the default, does that, and a message lists the
-  haplotypes drawn as length only where there are any. A character
-  vector names haplotypes to read in full for certain, by sample
-  (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
-  (`"HG002#1#chr6"`), before as many of the others as fit. `TRUE` reads
-  every one for certain, which can be slow over a dense region, and
-  `FALSE` reads none in full and says nothing. A haplotype asked for by
-  name or by `TRUE` that cannot be read in full is an error, and the
-  strings `"true"` and `"false"` are refused. The spec's
-  `data.unabridged`
+  length.
+
+  - `"auto"`, the default, reads as many as fit
+
+  - a character vector reads the haplotypes it names for certain, each
+    by sample (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
+    (`"HG002#1#chr6"`), then as many of the others as fit
+
+  - `list(only = )` such a vector reads the haplotypes it names for
+    certain and no others, as `list(only = "HG002#1")`
+
+  - `TRUE`, or a lone `"all"`, reads every one for certain, which can be
+    slow over a dense region
+
+  - `FALSE`, or a lone `"none"`, reads none
+
+  A message lists the haplotypes `"auto"` or a character vector left
+  length only. Nothing is said where every one was read, or with `FALSE`
+  or `list(only = )`, which ask for that. A haplotype read for certain
+  that is too large to read, or whose sequence could not be read, is an
+  error, and so is a name that matches no haplotype of the cut, such as
+  a misspelt sample. The strings `"true"` and `"false"` are refused, and
+  among several names `"auto"`, `"all"` and `"none"` are names. The
+  spec's `data.unabridged`, which holds `"all"`, `"none"`, a list of
+  names or `list(only = )` a list of names
 
 - context:
 
