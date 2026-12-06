@@ -102,13 +102,16 @@ with RefSeq accessions, draws no genes, and
 [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
 warns:
 
-    no sequence in genes.gff.gz names chr6; it has NC_000001.11, NC_000002.12,
-    NC_000003.12, NC_000004.12, .... Give the genes' data contigs the file's name
-    for each, as list(data = list(url = , contigs = c("chr6" = "NC_000001.11")))
+    no sequence in GCF_000001405.40_GRCh38.p14_genomic.gff.gz names chr6; it has
+    NC_000001.11, NC_000002.12, NC_000003.12, NC_000004.12, .... Give the genes'
+    data contigs the file's name for each, as list(data = list(url = , contigs =
+    c("chr6" = "NC_000006.12")))
 
-The warning’s example pairs the contig with the first name in the file,
-so replace it with the file’s name for that contig. Pass `genes` as a
-list, with the file under `data$url`:
+The warning pairs each contig with the file’s name for the same
+chromosome where it finds one, as it does for a human RefSeq accession.
+Where it finds none, it writes `<name>` in the pair and you choose from
+the names it lists. Pass `genes` as a list, with the file under
+`data$url`:
 
 ``` r
 

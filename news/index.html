@@ -44,7 +44,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>
+<ul><li>The warning for a gene file that names the reference’s contigs otherwise pairs each contig with the file’s name for the same chromosome, such as <code>c("chr6" = "NC_000006.12")</code>, where it paired it with the first name in the file. Where the file has no one name for the chromosome, the pair has <code>&lt;name&gt;</code> for the reader to fill in from the names listed</li>
+<li>
 <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> takes <code>genes</code>, a gene file of the reference as <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> takes it. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws a box round each gene on the reference’s row with its name above, and keys it <code>gene on GRCh38</code>. The object has the boxes as <code>genes</code>
 </li>
 <li>A new vignette, Genes, covers the gene file, contig names, which genes are drawn and named, restyling with <code><a href="../reference/geom_bandage_genes.html">geom_bandage_genes()</a></code>, genes on walk rows and the limitations, with a worked example at C4. The README has a Genes section</li>

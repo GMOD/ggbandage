@@ -167,13 +167,15 @@ exons.</p>
 <code>GRCh38#0#chr6</code>, and so does <code>6</code>. A file that
 names the contig another way, as NCBI’s GFF3 files do with RefSeq
 accessions, draws no genes, and <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> warns:</p>
-<pre><code>no sequence in genes.gff.gz names chr6; it has NC_000001.11, NC_000002.12,
-NC_000003.12, NC_000004.12, .... Give the genes' data contigs the file's name
-for each, as list(data = list(url = , contigs = c("chr6" = "NC_000001.11")))</code></pre>
-<p>The warning’s example pairs the contig with the first name in the
-file, so replace it with the file’s name for that contig. Pass
-<code>genes</code> as a list, with the file under
-<code>data$url</code>:</p>
+<pre><code>no sequence in GCF_000001405.40_GRCh38.p14_genomic.gff.gz names chr6; it has
+NC_000001.11, NC_000002.12, NC_000003.12, NC_000004.12, .... Give the genes'
+data contigs the file's name for each, as list(data = list(url = , contigs =
+c("chr6" = "NC_000006.12")))</code></pre>
+<p>The warning pairs each contig with the file’s name for the same
+chromosome where it finds one, as it does for a human RefSeq accession.
+Where it finds none, it writes <code>&lt;name&gt;</code> in the pair and
+you choose from the names it lists. Pass <code>genes</code> as a list,
+with the file under <code>data$url</code>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">refseq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  url <span class="op">=</span> <span class="st">"GCF_000001405.40_GRCh38.p14_genomic.gff.gz"</span>,</span>
