@@ -199,13 +199,14 @@ walk_origin <- function(walk) {
 #'   one base, `"chr6:31,000,001"`. On an index or walk file, the
 #'   part of the graph under it, fetched by range request; on a GFA, the region
 #'   the core crops to. The spec's `data.region`, which core reads 0-based
-#' @param genes the spec's `genes`: path or URL of a GFF3 or BED file of genes
+#' @param genes the spec's `genes`: path or URL of a GFF3, GTF or BED file of genes
 #'   on the reference, plain, gzipped, or bgzipped with a `.tbi` or `.csi`
 #'   index beside it, to pin on the backbone; or the part whole, as
 #'   `list(data = list(url = , contigs = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))`,
 #'   whose `contigs` give the name the file gives each backbone contig it
 #'   names otherwise (a name differing only by a `chr` prefix needs none) and
-#'   whose `names` keep only those genes. [geom_bandage_genes()] draws them
+#'   whose `names` keep only those genes. [geom_bandage_genes()] draws them,
+#'   and `vignette("genes")` has a worked example
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
 #'   one when `NULL`. The spec's `data.haplotypes`
 #' @param unabridged on a walk file, the haplotypes to read in full. Where

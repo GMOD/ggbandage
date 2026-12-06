@@ -62,6 +62,10 @@ every byte it reads.
   lifts none of as `unmatchedWalks`, and keeps the genes `genes.show` and
   `genes.data.names` keep. The bundle adds the resolved spec as JSON, so its
   lists stay lists in R
+- `bandage.walkRows` reads a gene file as `bandage.figure` does, through
+  `backboneGenes`, and places the genes on the reference's row with core's
+  `shownGenes`, `genesOnRow` and `placeRowGenes`, as core's `bandage-figure`
+  does for its walk rows
 - `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled scales
   over values R sends, which the `scale_*_bandage_*()` scales map with, and
   `bandage.statedSpec` reads a spec and writes only what differs from core's
@@ -315,6 +319,10 @@ Rscript scripts/gallery.R --check    # what CI runs: offline, draws nothing
 `--check` fails when a snippet calls a function that neither R's default
 packages nor the libraries the snippet loads define, or when the gallery article
 or the README cards differ from what the script writes.
+
+The Genes vignette's figures, `vignettes/genes_*.png`, come from
+`Rscript scripts/genes-figures.R`, which runs the code the vignette shows on the
+hosted files.
 
 ## The site
 

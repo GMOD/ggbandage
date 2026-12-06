@@ -12,7 +12,8 @@ bandage_walk_rows(
   context = NULL,
   reference = NULL,
   sort = c("length", "shared"),
-  join = NULL
+  join = NULL,
+  genes = NULL
 )
 }
 \arguments{
@@ -60,6 +61,10 @@ with, a layout aid that says nothing about relatedness}
 
 \item{join}{bp of unshared sequence a ribbon runs across; \code{NULL} for 1/2000
 of the longest bar}
+
+\item{genes}{a gene file of the reference, as \code{\link[=bandage_layout]{bandage_layout()}} takes
+it. \code{\link[=autoplot]{autoplot()}} boxes each gene on the reference's row and names it.
+The file has the reference's genes alone, so no other row gets a box}
 }
 \value{
 a \code{bandage_walk_rows}: \code{rows}, a row per walk with its \code{label},
@@ -98,7 +103,10 @@ per stretch of a block of nodes off the reference's path that two or more
 rows walk, \code{letter} A for the block with the most bp over every visit.
 A block counts once a stretch of it reaches 1.2\% of the longest bar,
 wide enough to draw and letter. Which rows are drawn decides the blocks:
-another row can split one.
+another row can split one. With \code{genes}, also \code{genes}, a row per gene
+on the reference's row, \code{xmin} and \code{xmax} in bp along the row and
+\code{label}, its name, \code{NA} for one \code{\link[=autoplot]{autoplot()}} boxes without a name, as
+an accession beside a gene symbol.
 }
 \description{
 The reference walk on the top row and every other walk below it, each a bar

@@ -1049,6 +1049,59 @@ test_that("the genes' names keep only those genes, and genes.show = FALSE pins n
   expect_equal(nrow(bandage_layout(pggb, genes = list(show = FALSE, data = list(url = bed)))$genes), 0)
 })
 
+test_that("a GTF file's genes are read as a GFF3 file's are, grouped by gene_id and named by gene_name", {
+  gtf <- tempfile(fileext = ".gtf")
+  on.exit(unlink(gtf))
+  writeLines(
+    c(
+      'chr\tt\tgene\t1004521\t1004560\t.\t+\t.\tgene_id "g1"; gene_name "geneB";',
+      'chr\tt\texon\t1004521\t1004540\t.\t+\t.\tgene_id "g1"; gene_name "geneB"; transcript_id "t1";'
+    ),
+    gtf
+  )
+  g <- bandage_layout(pggb, genes = gtf)
+  expect_equal(g$genes$gene, "geneB")
+  expect_equal(g$spec$genes$data$format$type, "gff3")
+  expect_equal(g$graph_key$text[g$graph_key$section == "exon"], "exon")
+})
+
+test_that("walk rows box the reference's genes on its row alone, name those the graph names, and key them", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  writeLines(c("chr\t1004520\t1004560\tgeneB\t0\t+", "chr\t1004600\t1004650\tLOC105378878\t0\t+"), bed)
+  expect_equal(NROW(bandage_walk_rows(pggb)$genes), 0)
+  w <- bandage_walk_rows(pggb, genes = bed)
+  expect_equal(w$genes$gene, c("geneB", "LOC105378878"))
+  expect_equal(w$genes$label, c("geneB", NA))
+  expect_setequal(w$genes$row, 0)
+  expect_equal(w$genes$xmax - w$genes$xmin, c(40, 50))
+  reference <- w$runs[w$runs$row == 0, ]
+  at <- reference$xmin[1] + 1004520 - reference$referenceStart[1]
+  expect_equal(w$genes$xmin[1], at)
+  built <- ggplot2::ggplot_build(autoplot(w))
+  named <- Filter(function(d) "label" %in% names(d) && "fontface" %in% names(d) && all(d$fontface == "bold.italic"), built$data)
+  expect_equal(named[[1]]$label, "geneB")
+  outline <- built$plot$scales$get_scales("colour")
+  expect_equal(outline$get_labels()[as.vector(outline$get_breaks()) == "gene"], "gene on K12")
+  plain <- ggplot2::ggplot_build(autoplot(bandage_walk_rows(pggb)))$plot$scales$get_scales("colour")
+  expect_false("gene" %in% as.vector(plain$get_breaks()))
+})
+
+test_that("walk rows take the genes' names, show and contigs as a layout does, and warn of a file that names the reference otherwise", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  writeLines(c("chr\t1004520\t1004560\tgeneB\t0\t+", "chr\t1004600\t1004650\tgeneC\t0\t+"), bed)
+  expect_equal(bandage_walk_rows(pggb, genes = list(data = list(url = bed, names = "geneC")))$genes$gene, "geneC")
+  expect_equal(NROW(bandage_walk_rows(pggb, genes = list(show = FALSE, data = list(url = bed)))$genes), 0)
+  writeLines("NC_000913.3\t1004520\t1004560\tgeneB\t0\t+", bed)
+  expect_warning(w <- bandage_walk_rows(pggb, genes = bed), 'names chr; it has NC_000913.3')
+  expect_equal(NROW(w$genes), 0)
+  bound <- expect_no_warning(
+    bandage_walk_rows(pggb, genes = list(data = list(url = bed, contigs = c(chr = "NC_000913.3"))))
+  )
+  expect_equal(bound$genes$gene, "geneB")
+})
+
 test_that("walk rows measure each walk on its own bp", {
   w <- bandage_walk_rows(pggb)
   expect_s3_class(w, "bandage_walk_rows")

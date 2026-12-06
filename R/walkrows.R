@@ -18,6 +18,9 @@
 #'   with, a layout aid that says nothing about relatedness
 #' @param join bp of unshared sequence a ribbon runs across; `NULL` for 1/2000
 #'   of the longest bar
+#' @param genes a gene file of the reference, as [bandage_layout()] takes
+#'   it. [autoplot()] boxes each gene on the reference's row and names it.
+#'   The file has the reference's genes alone, so no other row gets a box
 #' @return a `bandage_walk_rows`: `rows`, a row per walk with its `label`,
 #'   `bp`, `line`, the one line [autoplot()] writes beside its bar: the bp the
 #'   bar shows, after a greater-or-equal sign where its contig runs on, its
@@ -54,12 +57,16 @@
 #'   rows walk, `letter` A for the block with the most bp over every visit.
 #'   A block counts once a stretch of it reaches 1.2% of the longest bar,
 #'   wide enough to draw and letter. Which rows are drawn decides the blocks:
-#'   another row can split one.
+#'   another row can split one. With `genes`, also `genes`, a row per gene
+#'   on the reference's row, `xmin` and `xmax` in bp along the row and
+#'   `label`, its name, `NA` for one [autoplot()] boxes without a name, as
+#'   an accession beside a gene symbol.
 #' @export
 bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
                               unabridged = "auto", context = NULL,
                               reference = NULL,
-                              sort = c("length", "shared"), join = NULL) {
+                              sort = c("length", "shared"), join = NULL,
+                              genes = NULL) {
   sort <- match.arg(sort)
   unabridged <- unabridged_option(unabridged)
   src <- graph_source(gfa, region, haplotypes, unabridged, context)
@@ -72,17 +79,21 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
       region = if (!is.null(region)) core_region(region),
       reference = reference
     )),
-    rows = rows
+    rows = rows,
+    genes = genes_spec(genes)
   ))
   if (!length(spec)) spec <- stats::setNames(list(), character())
   d <- engine()$call(
-    "(source, name, spec, join) => bandage.walkRows(source, name, spec, join).then(JSON.stringify)",
-    src$source, src$name, spec, join,
+    "(source, name, spec, join, genes) => bandage.walkRows(source, name, spec, join, genes).then(JSON.stringify)",
+    src$source, src$name, spec, join, gene_source(spec$genes$data),
     await = TRUE
   )
   d <- jsonlite::fromJSON(d)
   say_length_only(d$message)
   warn_unmatched(d)
+  if (length(d$unbound)) {
+    warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
+  }
   rows <- frame(d$rows)
   runs <- frame(d$runs)
   causes <- unlist(d$causes)
@@ -115,10 +126,14 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
   hollow <- frame(d$hollowMarks)
   hollow$xmin <- hollow$start
   hollow$xmax <- hollow$start + hollow$bp
+  boxed <- frame(d$genes)
+  boxed$xmin <- boxed$start
+  boxed$xmax <- boxed$start + boxed$bp
   structure(
     list(
       rows = rows, runs = runs, links = frame(d$links), blocks = blocks, breaks = frame(d$breaks),
-      causes = causes, marks = d$marks, abridged = c(d$abridgedKey, list(marks = hollow)), origin = d$origin, reference = d$reference
+      causes = causes, marks = d$marks, abridged = c(d$abridgedKey, list(marks = hollow)),
+      genes = boxed, origin = d$origin, reference = d$reference
     ),
     class = "bandage_walk_rows"
   )
@@ -407,7 +422,10 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   reference <- rows$sample[1]
   half <- 0.2
   y <- nrow(rows) - rows$row
-  bar <- function(...) ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y - half, ymax = y + half, ...)
+  bar_past <- function(pad, ...) {
+    ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y - half - pad, ymax = y + half + pad, ...)
+  }
+  bar <- function(...) bar_past(0, ...)
   all$y <- y[all$row + 1]
   all$ink <- inks$colour
   on <- all$kind == ON_PATH
@@ -429,7 +447,10 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   lettered <- blocks[blocks$bp >= span * letter_share, ]
 
   links <- if (ribbons) object$links else object$links[0, ]
-  shown <- intersect(names(marks$fill), c(plain$key, ribbon_key(links), others$key))
+  shown <- intersect(
+    names(marks$fill),
+    c(plain$key, ribbon_key(links), others$key, if (NROW(object$genes)) GENE_KEY)
+  )
   strips <- all[walk_hued & on & all$row > 0 & marks$off %in% shown, c("row", "y", "xmin", "xmax")]
   rise <- if (nrow(strips)) STRIP_GAP + STRIP_HEIGHT else 0
 
@@ -521,6 +542,25 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
       inherit.aes = FALSE, show.legend = FALSE
     )
   }
+  boxed <- object$genes
+  gene_layers <- if (NROW(boxed)) {
+    boxed$y <- y[boxed$row + 1]
+    boxed$key <- rep(GENE_KEY, nrow(boxed))
+    list(
+      ggplot2::geom_rect(
+        data = boxed, bar_past(GENE_PAD), fill = NA, colour = "white", linewidth = 0.9
+      ),
+      ggplot2::geom_rect(
+        data = boxed, bar_past(GENE_PAD, colour = key), fill = NA, linewidth = 0.35
+      ),
+      ggplot2::geom_text(
+        data = boxed[!is.na(boxed$label), ],
+        ggplot2::aes(x = (xmin + xmax) / 2, y = y + half + GENE_PAD, label = label),
+        colour = GENE_INK, size = 2.6, fontface = "bold.italic", vjust = -0.5,
+        check_overlap = TRUE
+      )
+    )
+  }
   ggplot2::ggplot() +
     ribbon_layer +
     ggplot2::geom_rect(data = tiles, if (walk_hued) bar(fill = I(fill)) else bar(fill = position)) +
@@ -538,6 +578,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
     ggplot2::geom_rect(data = filled, bar(alpha = letter, fill = I(fills[block + 1]))) +
     chevron_layers +
     break_layers +
+    gene_layers +
     ggplot2::geom_text(
       data = lettered,
       ggplot2::aes(x = (xmin + xmax) / 2, y = y, label = letter, colour = I("grey10")),
@@ -553,7 +594,8 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
     position_fill +
     outline +
     ggplot2::scale_y_continuous(
-      breaks = y, labels = rows$label, expand = ggplot2::expansion(add = 0.4)
+      breaks = y, labels = rows$label,
+      expand = ggplot2::expansion(add = c(0.4, if (NROW(boxed)) 0.8 else 0.4))
     ) +
     ggplot2::scale_x_continuous(
       paste(unit$name, if (nrow(held)) "along the row, breaks shortened" else "along the row"),
@@ -618,7 +660,8 @@ rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL) {
     ),
     entry(RIBBON, "#cfe0f2", "#cfe0f2"),
     entry(INVERTED, "#b9abdb", "#b9abdb"),
-    entry(more, if (walk_hued) NA else "#d4d4d4", "#7a7a7a")
+    entry(more, if (walk_hued) NA else "#d4d4d4", "#7a7a7a"),
+    entry(GENE_KEY, NA, GENE_INK, text = paste("gene on", reference), linewidth = 0.35)
   )
   by_label <- function(column) stats::setNames(entries[[column]], entries$label)
   list(
@@ -629,6 +672,8 @@ rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL) {
 }
 
 HOLLOW_RIM <- 0.55
+GENE_KEY <- "gene"
+GENE_PAD <- 0.08
 
 ribbon_key <- function(links) ifelse(links$b0 > links$b1, INVERTED, RIBBON)
 

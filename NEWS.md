@@ -1,5 +1,14 @@
 # ggbandage (development version)
 
+- `bandage_walk_rows()` takes `genes`, a gene file of the reference as
+  `bandage_layout()` takes it. `autoplot()` draws a box round each gene on the
+  reference's row with its name above, and keys it `gene on GRCh38`. The object
+  has the boxes as `genes`
+- A new vignette, Genes, covers the gene file, contig names, which genes are
+  drawn and named, restyling with `geom_bandage_genes()`, genes on walk rows and
+  the limitations, with a worked example at C4. The README has a Genes section
+- The docs say `genes` reads GTF, which it did already, as a file of format
+  `gff3`
 - `bandage_layout()`, `bandage_walk_rows()`, `bandage_gfa()` and
   `bandage_walk_steps()` take `unabridged`, the haplotypes of a walk file to
   read in full. Where haplotypes carry long extra sequence, such as a repeat

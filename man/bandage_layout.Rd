@@ -71,13 +71,14 @@ one base, \code{"chr6:31,000,001"}. On an index or walk file, the
 part of the graph under it, fetched by range request; on a GFA, the region
 the core crops to. The spec's \code{data.region}, which core reads 0-based}
 
-\item{genes}{the spec's \code{genes}: path or URL of a GFF3 or BED file of genes
+\item{genes}{the spec's \code{genes}: path or URL of a GFF3, GTF or BED file of genes
 on the reference, plain, gzipped, or bgzipped with a \code{.tbi} or \code{.csi}
 index beside it, to pin on the backbone; or the part whole, as
 \code{list(data = list(url = , contigs = c(chr6 = "NC_000006.12"), names = c("C4A", "C4B")))},
 whose \code{contigs} give the name the file gives each backbone contig it
 names otherwise (a name differing only by a \code{chr} prefix needs none) and
-whose \code{names} keep only those genes. \code{\link[=geom_bandage_genes]{geom_bandage_genes()}} draws them}
+whose \code{names} keep only those genes. \code{\link[=geom_bandage_genes]{geom_bandage_genes()}} draws them,
+and \code{vignette("genes")} has a worked example}
 
 \item{haplotypes}{on a walk file, the \code{sample#haplotype} walks to cut, every
 one when \code{NULL}. The spec's \code{data.haplotypes}}

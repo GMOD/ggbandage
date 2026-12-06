@@ -6,7 +6,9 @@ import {
 } from '@jbrowse/bandage-core/abridgedKey'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
+import { shownGenes } from '@jbrowse/bandage-core/figureScene'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
+import { nameable } from '@jbrowse/bandage-core/genes/geneNames'
 import { GAP_CAUSE_TEXT } from '@jbrowse/bandage-core/gfa/departures'
 import {
   GRAPH_DEFAULTS,
@@ -23,6 +25,8 @@ import {
   NOT_COMPARED_TEXT,
   barEnd,
   gapStyle,
+  genesOnRow,
+  placeRowGenes,
   reversedText,
   walkRowLine,
   walkRowReadout,
@@ -156,7 +160,7 @@ function columns(records, keys) {
 
 // cutRows' rows and runs, with ribbons joining the nodes neighbouring rows
 // share and blocks lettering the stretches off the reference several rows walk
-export async function walkRows(source, name, given, join) {
+export async function walkRows(source, name, given, join, genes) {
   const spec = graphSpecOf(given)
   const { graph: read, region, abridged, message } = await held(source, spec)
   const graph = loadGraph(read, name, { referencePath: spec.data?.reference })
@@ -206,6 +210,23 @@ export async function walkRows(source, name, given, join) {
   const breaks = all.flatMap((row, i) =>
     (row.along?.breaks ?? []).map(b => ({ row: i, ...b })),
   )
+  const pins = geneSource(genes)
+  const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
+  const shown = shownGenes(pinned.genes, spec)
+  const placed =
+    placeRowGenes(
+      [cut.reference],
+      new Map([[cut.reference.name, genesOnRow(cut.reference, shown)]]),
+    ).get(cut.reference.name) ?? []
+  const named = new Set(nameable(placed, g => g.name))
+  const referenceRow = order.indexOf(0)
+  const rowGenes = placed.map(g => ({
+    row: referenceRow,
+    gene: g.name,
+    start: g.start,
+    bp: g.end - g.start,
+    label: named.has(g) ? g.name : null,
+  }))
   return {
     origin: cut.origin,
     reference: cut.reference.name,
@@ -265,6 +286,8 @@ export async function walkRows(source, name, given, join) {
       'heldBp',
     ]),
     hollowMarks: columns(hollowMarks, ['row', 'start', 'bp', 'text']),
+    genes: columns(rowGenes, ['row', 'gene', 'start', 'bp', 'label']),
+    unbound: pinned.unbound,
     breaks: columns(breaks, ['row', 'at', 'bp', 'drawn']),
     links: columns(walkRowLinks(all, joined), ['row', 'a0', 'a1', 'b0', 'b1']),
     blocks: columns(walkRowBlocks(all, joined), [

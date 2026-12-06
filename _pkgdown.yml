@@ -16,6 +16,7 @@ articles:
     contents:
       - region-pangenomes
       - layout-options
+      - genes
       - walk-rows
   - title: internal
     contents:
