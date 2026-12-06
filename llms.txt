@@ -199,7 +199,7 @@ GPL-3.0-or-later, the license of
 - [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   : Graph nodes as thick paths
 - [`geom_bandage_tips()`](https://gmod.org/ggbandage/reference/geom_bandage_tips.md)
-  : Tips at the ends of lines that lead on outside the loaded region
+  : Tips at the ends of lines that continue outside the region
 - [`scale_colour_bandage()`](https://gmod.org/ggbandage/reference/scale_colour_bandage.md)
   [`scale_fill_bandage()`](https://gmod.org/ggbandage/reference/scale_colour_bandage.md)
   [`scale_colour_bandage_rainbow()`](https://gmod.org/ggbandage/reference/scale_colour_bandage.md)

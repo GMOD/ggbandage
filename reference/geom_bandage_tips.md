@@ -1,4 +1,4 @@
-# Tips at the ends of lines that lead on outside the loaded region
+# Tips at the ends of lines that continue outside the region
 
 A small open arrow tip in the line's colour, its apex on the line's tip,
 drawn where the loaded data shows the line's sequence goes on: a

@@ -179,7 +179,7 @@ bandage_layout(
   shown, not only by those shown, and `data = list(reference = "R")`
   names the reference walk. `sites = list(small = list(show = TRUE))`
   draws every site at any size, and `ends = list(show = FALSE)` draws no
-  tip where a line leads outside the loaded region
+  tip where a line continues outside the region
 
 ## Value
 
