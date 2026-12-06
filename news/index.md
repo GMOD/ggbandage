@@ -84,7 +84,7 @@
   `abridged$label`, with `abridged$count` and `abridged$marks` for the
   count under them and the words inside each mark; the object’s
   `not_loaded` is `abridged`
-- The bundle is built from `@gmod/gfa-tabix` 12.1.0 and
+- The bundle is built from `@gmod/gfa-tabix` 12.2.0 and
   `@jbrowse/bandage-core` 24.0.1
 - The graph’s key names a node colour by `depth`, `length`, `rank`,
   `order` or `frequency` as a bar of its colours, such as
