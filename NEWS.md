@@ -1,5 +1,10 @@
 # ggbandage (development version)
 
+- The warning for a gene file that names the reference's contigs otherwise pairs
+  each contig with the file's name for the same chromosome, such as
+  `c("chr6" = "NC_000006.12")`, where it paired it with the first name in the
+  file. Where the file has no one name for the chromosome, the pair has `<name>`
+  for the reader to fill in from the names listed
 - `bandage_walk_rows()` takes `genes`, a gene file of the reference as
   `bandage_layout()` takes it. `autoplot()` draws a box round each gene on the
   reference's row with its name above, and keys it `gene on GRCh38`. The object

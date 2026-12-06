@@ -379,14 +379,50 @@ gene_source <- function(data) {
 
 unbound_genes <- function(genes, unbound) {
   has <- unbound$names
+  found <- vapply(unbound$contigs, same_chromosome, "", names = has)
+  known <- found[!is.na(found)]
+  pairs <- function(contigs, names) paste(sprintf('"%s" = "%s"', contigs, names), collapse = ", ")
+  advice <- if (length(known)) {
+    sprintf(
+      "Give the genes' data contigs the file's name for each, as list(data = list(url = , contigs = c(%s)))",
+      pairs(names(known), known)
+    )
+  } else {
+    sprintf(
+      "Give the genes' data contigs the file's name for each, as list(data = list(url = , contigs = c(%s))), with a name from the file in place of each <name>",
+      pairs(unbound$contigs, "<name>")
+    )
+  }
   sprintf(
-    "no sequence in %s names %s%s. Give the genes' data contigs the file's name for each, as list(data = list(url = , contigs = c(\"%s\" = \"%s\")))",
+    "no sequence in %s names %s%s. %s",
     genes,
     paste(unbound$contigs, collapse = ", "),
     if (length(has)) paste("; it has", listed(has, 4)) else "",
-    unbound$contigs[1],
-    if (length(has)) has[1] else "NC_000006.12"
+    advice
   )
+}
+
+# The chromosome a sequence name states, lower case: the 6 of chr6, of
+# GRCh38#0#chr6, and of NC_000006.12, a human RefSeq chromosome
+chromosome_of <- function(name) {
+  bare <- tolower(sub("^.*#", "", name))
+  refseq <- regmatches(bare, regexec("^nc_0000(\\d\\d)\\.\\d+$", bare))[[1]]
+  n <- as.integer(refseq[2])
+  if (length(refseq) && n >= 1 && n <= 24) {
+    c(1:22, "x", "y")[n]
+  } else if (grepl("^nc_012920\\.\\d+$", bare)) {
+    "m"
+  } else {
+    sub("^mt$", "m", sub("^(chromosome|chrom|chr)[_ ]?", "", bare))
+  }
+}
+
+# The one name among `names` for the contig's chromosome, NA where none or
+# several state it
+same_chromosome <- function(contig, names) {
+  chromosome <- chromosome_of(contig)
+  same <- names[vapply(names, chromosome_of, "") == chromosome]
+  if (nzchar(chromosome) && length(same) == 1) same else NA_character_
 }
 
 # The engine reads the file's directory, `.idx` after its name, by the same

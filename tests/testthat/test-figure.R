@@ -1031,7 +1031,7 @@ test_that("a gene file naming the backbone otherwise warns, and the genes' conti
   writeLines("NC_000913.3\t994000\t998000\tgeneA\t0\t+", bed)
   expect_warning(
     g <- bandage_layout(rgfa, genes = bed),
-    'names chr; it has NC_000913.3. Give the genes. data contigs .* c\\("chr" = "NC_000913.3"\\)'
+    'names chr; it has NC_000913.3. Give the genes. data contigs .* c\\("chr" = "<name>"\\)'
   )
   expect_equal(nrow(g$genes), 0)
   g <- expect_no_warning(
@@ -1039,6 +1039,57 @@ test_that("a gene file naming the backbone otherwise warns, and the genes' conti
   )
   expect_equal(g$genes$gene, "geneA")
   expect_equal(g$spec$genes$data$contigs, list(chr = "NC_000913.3"))
+})
+
+test_that("the contig warning pairs each contig with the file's name for the same chromosome, and with a placeholder where it finds none", {
+  ncbi <- c("NC_000001.11", "NC_000006.12", "NC_000023.11", "NC_000024.10", "NC_012920.1", "NT_187361.1")
+  said <- function(contigs, names) unbound_genes("genes.gff.gz", list(contigs = contigs, names = names))
+  expect_equal(
+    said("chr6", ncbi),
+    paste0(
+      "no sequence in genes.gff.gz names chr6; it has NC_000001.11, NC_000006.12, NC_000023.11, NC_000024.10, .... ",
+      "Give the genes' data contigs the file's name for each, as ",
+      'list(data = list(url = , contigs = c("chr6" = "NC_000006.12")))'
+    )
+  )
+  expect_match(said(c("chrX", "chrY", "chrM"), ncbi), 'c("chrX" = "NC_000023.11", "chrY" = "NC_000024.10", "chrM" = "NC_012920.1")', fixed = TRUE)
+  expect_match(said(c("chr6", "chr7"), ncbi), 'contigs = c("chr6" = "NC_000006.12")))', fixed = TRUE)
+  expect_match(said("chr6", c("Chromosome_6", "scaffold_1")), '"chr6" = "Chromosome_6"', fixed = TRUE)
+  none <- said("chr", "NC_000913.3")
+  expect_match(none, 'names chr; it has NC_000913.3. Give .* contigs = c\\("chr" = "<name>"\\)\\)\\), with a name from the file in place of each <name>$')
+  expect_false(grepl('"chr" = "NC_000913.3"', none, fixed = TRUE))
+  expect_match(said("chr6", c("NC_000006.11", "NC_000006.12")), '"chr6" = "<name>"', fixed = TRUE)
+  expect_match(said("chr6", character()), '^no sequence in genes.gff.gz names chr6\\. Give .*"chr6" = "<name>"')
+})
+
+test_that("a GFF3 with NCBI's accessions warns with the accession of the graph's chromosome, which then binds", {
+  gff <- tempfile(fileext = ".gff3")
+  gfa <- tempfile(fileext = ".gfa")
+  on.exit(unlink(c(gff, gfa)))
+  writeLines(
+    c(
+      "##gff-version 3",
+      "NC_000001.11\tBestRefSeq\tgene\t11874\t14409\t.\t+\t.\tID=gene-DDX11L1;Name=DDX11L1",
+      "NC_000006.12\tBestRefSeq\tgene\t21\t60\t.\t+\t.\tID=gene-C4A;Name=C4A",
+      "NC_000006.12\tBestRefSeq\texon\t21\t40\t.\t+\t.\tID=exon-1;Parent=gene-C4A"
+    ),
+    gff
+  )
+  writeLines(
+    c(
+      "S\ta\t*\tLN:i:50", "S\tb\t*\tLN:i:50", "S\tc\t*\tLN:i:20", "L\ta\t+\tb\t+\t0M", "L\ta\t+\tc\t+\t0M", "L\tc\t+\tb\t+\t0M",
+      "W\tGRCh38\t0\tchr6\t0\t100\t>a>b", "W\tS\t1\tctg\t0\t120\t>a>c>b"
+    ),
+    gfa
+  )
+  expect_warning(
+    g <- bandage_layout(gfa, genes = gff),
+    'names chr6; it has NC_000001.11, NC_000006.12. Give the genes\' data contigs the file\'s name for each, as list(data = list(url = , contigs = c("chr6" = "NC_000006.12")))',
+    fixed = TRUE
+  )
+  expect_equal(nrow(g$genes), 0)
+  bound <- expect_no_warning(bandage_layout(gfa, genes = list(data = list(url = gff, contigs = c(chr6 = "NC_000006.12")))))
+  expect_equal(bound$genes$gene, "C4A")
 })
 
 test_that("the genes' names keep only those genes, and genes.show = FALSE pins none", {
