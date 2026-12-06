@@ -1963,13 +1963,16 @@ test_that("unabridged reaches the reader and the spec as their own values, never
 
 test_that("the message for haplotypes drawn as length only is the reader's: a count over the region, five of them, the rest counted, and what to ask for", {
   walk <- function(i, status = "loadable", ...) {
-    list(name = sprintf("S%d#1#chr6", i), haplotype = sprintf("S%d#1", i), bp = i * 1000, status = status, ...)
+    list(
+      name = sprintf("S%d#1#chr6", i), haplotype = sprintf("S%d#1", i), bp = i * 1000, fragmentBp = i * 1000,
+      status = status, ...
+    )
   }
   said <- function(walks) {
     engine()$call("bandage.lengthOnlyMessage", list(walks = walks, haplotypes = 90), "chr6:1-1000")
   }
   expect_equal(said(list()), "")
-  expect_equal(said(list(list(name = "S1#1#chr6", haplotype = "S1#1", bp = 0, status = "full"))), "")
+  expect_equal(said(list(list(name = "S1#1#chr6", haplotype = "S1#1", bp = 0, fragmentBp = 0, status = "full"))), "")
   expect_equal(
     said(lapply(1:7, walk)),
     paste(
