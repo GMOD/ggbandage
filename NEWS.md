@@ -1,5 +1,11 @@
 # ggbandage (development version)
 
+- A walk row's hollow mark keeps its words in a shorter figure: where
+  `106 kb · length only` does not fit the mark at full size it is written
+  smaller, down to 5.5 pt, then as the length alone, `106 kb`, and left out only
+  where that does not fit either. Eleven rows in a 4.5 in tall figure lost every
+  label, since the text was a hair taller than the marks. The object's
+  `abridged$marks` has the length alone as `short`
 - The warning for a gene file that names the reference's contigs otherwise pairs
   each contig with the file's name for the same chromosome, such as
   `c("chr6" = "NC_000006.12")`, where it paired it with the first name in the

@@ -47,7 +47,8 @@
 #'   `abridged$label`, `length only: sequence not read`, over
 #'   `abridged$count`, such as `3 of 90 haplotypes`, and writes
 #'   `abridged$marks`' `text`, such as `106 kb · length only`, inside each
-#'   mark with room for it.
+#'   mark with room for it, shrunk to fit down to 5.5 pt, or its `short`,
+#'   `106 kb`, where only that fits.
 #'   Its row, which ribbons and blocks leave out, ends its line and readout
 #'   `not compared`, and `unabridged` reads such a haplotype in full;
 #'   and `links`, a row per ribbon from row
@@ -176,6 +177,7 @@ GeomBandageReadout <- ggplot2::ggproto("GeomBandageReadout", ggplot2::Geom,
 
 GeomBandageBoxText <- ggplot2::ggproto("GeomBandageBoxText", ggplot2::Geom,
   required_aes = c("xmin", "xmax", "ymin", "ymax", "label"),
+  optional_aes = "short",
   default_aes = ggplot2::aes(colour = "grey20", size = 2.5),
   draw_key = ggplot2::draw_key_blank,
   draw_panel = function(data, panel_params, coord, pad = 3) {
@@ -187,19 +189,46 @@ GeomBandageBoxText <- ggplot2::ggproto("GeomBandageBoxText", ggplot2::Geom,
   }
 )
 
+# The smallest text written inside a box, in pt
+BOX_TEXT_FLOOR <- 5.5
+
+# The pt at which text `wide` px at `size` pt fits a box with `room` px across
+# and `high` pt up: `size` where it fits whole, less where it has to shrink
+box_text_size <- function(wide, room, high, size) {
+  pmin(size, high, size * room / wide)
+}
+
+# What each box says and how large: its label at `size` pt, shrunk to fit
+# down to the floor, else its short form the same way, else nothing
+fit_box_text <- function(label, short, wide, short_wide, room, high, size, floor = BOX_TEXT_FLOOR) {
+  whole <- box_text_size(wide, room, high, size)
+  brief <- box_text_size(short_wide, room, high, size)
+  text <- ifelse(whole >= floor, label, ifelse(brief >= floor, short, NA))
+  data.frame(text = text, size = ifelse(whole >= floor, whole, brief))
+}
+
 #' @exportS3Method grid::makeContent
 makeContent.bandage_box_text <- function(x) {
   d <- x$boxes
-  font <- grid::gpar(fontsize = d$size[1] * ggplot2::.pt)
-  wide <- vapply(d$label, function(text) width_px(grid::grobWidth(grid::textGrob(text, gp = font))), 0)
-  inches <- function(u) grid::convertHeight(u, "inches", valueOnly = TRUE)
-  fits <- wide + 2 * x$pad <= (d$xmax - d$xmin) * width_px(grid::unit(1, "npc")) &
-    inches(grid::unit(font$fontsize, "pt")) <= inches(grid::unit(d$ymax - d$ymin, "npc"))
-  d <- d[fits, ]
-  grid::setChildren(x, grid::gList(if (nrow(d)) {
+  size <- d$size[1] * ggplot2::.pt
+  measure <- function(labels) {
+    vapply(labels, function(text) {
+      width_px(grid::grobWidth(grid::textGrob(text, gp = grid::gpar(fontsize = size))))
+    }, 0)
+  }
+  short <- if (is.null(d$short)) d$label else d$short
+  fit <- fit_box_text(
+    d$label, short, measure(d$label), measure(short),
+    room = (d$xmax - d$xmin) * width_px(grid::unit(1, "npc")) - 2 * x$pad,
+    high = grid::convertHeight(grid::unit(d$ymax - d$ymin, "npc"), "points", valueOnly = TRUE),
+    size = size
+  )
+  shown <- !is.na(fit$text)
+  grid::setChildren(x, grid::gList(if (any(shown)) {
     grid::textGrob(
-      d$label, grid::unit((d$xmin + d$xmax) / 2, "npc"), grid::unit((d$ymin + d$ymax) / 2, "npc"),
-      gp = grid::gpar(col = d$colour, fontsize = font$fontsize)
+      fit$text[shown], grid::unit(((d$xmin + d$xmax) / 2)[shown], "npc"),
+      grid::unit(((d$ymin + d$ymax) / 2)[shown], "npc"),
+      gp = grid::gpar(col = d$colour[shown], fontsize = fit$size[shown])
     )
   }))
 }
@@ -362,7 +391,8 @@ bar_tiles <- function(runs, tile) {
 #' outlines every block. A hollow mark, pale grey under a solid grey rim, is
 #' a stretch of a haplotype the cut did not read in full, which has its
 #' length alone: it is drawn in the inks of the graph's hollow mark, with
-#' its length and `length only` inside where it has room, and keyed
+#' its length and `length only` inside where it has room, in smaller text
+#' down to 5.5 pt or as its length alone where that is what fits, and keyed
 #' `length only: sequence not read` over the haplotypes that have one, such
 #' as `3 of 90 haplotypes`. White chevrons
 #' pointing left mark a stretch walked against the reference's strand. White
@@ -538,7 +568,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
     ggplot2::layer(
       geom = GeomBandageBoxText, stat = "identity", position = "identity",
       data = data.frame(hollow, y = y[hollow$row + 1]),
-      mapping = ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y - half, ymax = y + half, label = text),
+      mapping = ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y - half, ymax = y + half, label = text, short = short),
       inherit.aes = FALSE, show.legend = FALSE
     )
   }

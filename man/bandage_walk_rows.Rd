@@ -106,7 +106,8 @@ whatever words the key gives it: \code{\link[=autoplot]{autoplot()}} labels it w
 \code{abridged$label}, \verb{length only: sequence not read}, over
 \code{abridged$count}, such as \verb{3 of 90 haplotypes}, and writes
 \code{abridged$marks}' \code{text}, such as \verb{106 kb · length only}, inside each
-mark with room for it.
+mark with room for it, shrunk to fit down to 5.5 pt, or its \code{short},
+\verb{106 kb}, where only that fits.
 Its row, which ribbons and blocks leave out, ends its line and readout
 \verb{not compared}, and \code{unabridged} reads such a haplotype in full;
 and \code{links}, a row per ribbon from row

@@ -55,7 +55,8 @@ blocks are filled and the rest grey, except under \code{hues = "walk"}, which
 outlines every block. A hollow mark, pale grey under a solid grey rim, is
 a stretch of a haplotype the cut did not read in full, which has its
 length alone: it is drawn in the inks of the graph's hollow mark, with
-its length and \verb{length only} inside where it has room, and keyed
+its length and \verb{length only} inside where it has room, in smaller text
+down to 5.5 pt or as its length alone where that is what fits, and keyed
 \verb{length only: sequence not read} over the haplotypes that have one, such
 as \verb{3 of 90 haplotypes}. White chevrons
 pointing left mark a stretch walked against the reference's strand. White

@@ -838,20 +838,41 @@ test_that("a stretch with its length only has a solid rim heavier than a gap's h
   expect_equal(key$text[[key$off]], "sequence not on R's path")
 })
 
-test_that("the words inside a box are drawn only where the box has room for them", {
+test_that("the words inside a box are whole where they fit, shrunk to fit down to 5.5 pt, then the short form, then nothing", {
+  fit <- function(room, high) fit_box_text("70 kb \u00b7 length only", "70 kb", wide = 80, short_wide = 20, room, high, size = 7)
+  expect_equal(fit(100, 10), data.frame(text = "70 kb \u00b7 length only", size = 7))
+  expect_equal(fit(100, 6), data.frame(text = "70 kb \u00b7 length only", size = 6))
+  expect_equal(fit(72, 10), data.frame(text = "70 kb \u00b7 length only", size = 6.3))
+  expect_equal(fit(80 * 5.5 / 7, 5.5), data.frame(text = "70 kb \u00b7 length only", size = 5.5))
+  expect_equal(fit(60, 10), data.frame(text = "70 kb", size = 7))
+  expect_equal(fit(18, 10), data.frame(text = "70 kb", size = 6.3))
+  expect_true(is.na(fit(15, 10)$text))
+  expect_true(is.na(fit(100, 5.4)$text))
+  expect_equal(fit(c(100, 60, 15), 10)$text, c("70 kb \u00b7 length only", "70 kb", NA))
+})
+
+test_that("a box's words are drawn in the box at the size that fits it, a box too small for its short form empty", {
   boxes <- data.frame(
-    xmin = c(0.1, 0.5), xmax = c(0.12, 0.9), ymin = 0.4, ymax = 0.6,
-    label = "70 kb \u00b7 length only", colour = "grey20", size = 2.5
+    xmin = c(0.1, 0.5), xmax = c(0.102, 0.9), ymin = 0.4, ymax = 0.6,
+    label = "70 kb \u00b7 length only", short = "70 kb", colour = "grey20", size = 2.5
   )
   grDevices::pdf(NULL, width = 6, height = 2)
   on.exit(grDevices::dev.off())
-  drawn <- function(boxes) {
-    made <- grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))
-    unlist(lapply(made$children, function(g) g$label), use.names = FALSE)
-  }
-  expect_equal(drawn(boxes), "70 kb \u00b7 length only")
-  expect_equal(as.numeric(grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))$children[[1]]$x), 0.7)
-  expect_null(drawn(transform(boxes, ymin = 0.49, ymax = 0.51)))
+  text <- function(boxes) grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))$children[[1]]
+  full <- 2.5 * ggplot2::.pt
+  whole <- text(boxes)
+  expect_equal(whole$label, "70 kb \u00b7 length only")
+  expect_equal(as.numeric(whole$x), 0.7)
+  expect_equal(whole$gp$fontsize, full)
+  shrunk <- text(transform(boxes, ymin = 0.5 - 3 / 144, ymax = 0.5 + 3 / 144))
+  expect_equal(shrunk$label, "70 kb \u00b7 length only")
+  expect_equal(shrunk$gp$fontsize, 6, tolerance = 0.01)
+  narrow <- text(transform(boxes, xmax = c(0.102, 0.57)))
+  expect_equal(narrow$label, "70 kb")
+  expect_equal(narrow$gp$fontsize, full)
+  dropped <- transform(boxes, ymin = 0.49, ymax = 0.51)
+  expect_length(grid::makeContent(grid::gTree(boxes = dropped, pad = 3, cl = "bandage_box_text"))$children, 0)
+  expect_equal(text(boxes[setdiff(names(boxes), "short")])$label, "70 kb \u00b7 length only")
 })
 
 test_that("a placeholder's length is labelled as the Bandage view labels it, and with labels.lengths every node's but the reference's", {
@@ -1726,6 +1747,7 @@ test_that("unabridged = FALSE reads none, their stretches off the reference the 
   expect_equal(w$abridged$count, "2 of 4 haplotypes")
   expect_equal(sum(w$abridged$marks$bp), 17)
   expect_equal(w$abridged$marks$text, paste(w$abridged$marks$bp, "bp \u00b7 length only"))
+  expect_equal(w$abridged$marks$short, paste(w$abridged$marks$bp, "bp"))
   outline <- ggplot2::ggplot_build(autoplot(w))$plot$scales$get_scales("colour")
   expect_equal(
     outline$get_labels()[as.vector(outline$get_breaks()) == "abridged"],

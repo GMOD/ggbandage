@@ -1,6 +1,7 @@
 import {
   abridgedCountText,
   abridgedKeyText,
+  bpReadout,
   hollowMarkText,
   offReferenceKeyText,
 } from '@jbrowse/bandage-core/abridgedKey'
@@ -205,6 +206,7 @@ export async function walkRows(source, name, given, join, genes) {
         start: run.start,
         bp: run.bp,
         text: hollowMarkText(run.bp),
+        short: bpReadout(run.bp),
       })),
   )
   const breaks = all.flatMap((row, i) =>
@@ -285,7 +287,7 @@ export async function walkRows(source, name, given, join, genes) {
       'unloaded',
       'heldBp',
     ]),
-    hollowMarks: columns(hollowMarks, ['row', 'start', 'bp', 'text']),
+    hollowMarks: columns(hollowMarks, ['row', 'start', 'bp', 'text', 'short']),
     genes: columns(rowGenes, ['row', 'gene', 'start', 'bp', 'label']),
     unbound: pinned.unbound,
     breaks: columns(breaks, ['row', 'at', 'bp', 'drawn']),
