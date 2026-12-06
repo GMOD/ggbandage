@@ -248,13 +248,16 @@ haplotype rows below, from 474 kb to 146 kb, have none
   labels over the node colours
 - **Genes stay on the reference.** A node on an alternate allele gets no
   outline, even where a haplotype has the same exon there, and the walk
-  rows of the other haplotypes get no boxes. ggbandage does not lift the
-  reference’s genes onto other haplotypes. JBrowse’s [C. elegans
+  rows of the other haplotypes get no boxes. ggbandage draws the genes
+  of the file you pass, on the reference, and does not lift them onto
+  other haplotypes. Per-haplotype gene tracks can be made by lifting the
+  reference’s genes onto each assembly with
+  [Liftoff](https://github.com/agshumate/Liftoff). JBrowse’s [C. elegans
   pangenome
   tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/#lane-genes)
-  lifts the reference’s genes onto each of 39 strains with
-  [Liftoff](https://github.com/agshumate/Liftoff) and draws them in the
-  strains’ synteny lanes
+  does that for 39 strains and colours each lifted gene by its identity
+  to the reference gene. A lifted gene is the reference’s model placed
+  on the strain, not an annotation of the strain
 - **Transcripts are merged.** A gene is drawn as the union of its
   transcripts’ exons, with no CDS and UTR distinction
 - **Only the reference’s row has genes in walk rows**, as boxes over
