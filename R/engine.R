@@ -79,7 +79,7 @@ bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, unabridged = "aut
     source$text
   } else {
     cut <- engine()$call("bandage.cutWalks", source$walks, await = TRUE)
-    note_abridged(cut$abridged, unabridged)
+    say_length_only(cut$message)
     cut$gfa
   }
 }
@@ -208,17 +208,19 @@ walk_origin <- function(walk) {
 #'   whose `names` keep only those genes. [geom_bandage_genes()] draws them
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
 #'   one when `NULL`. The spec's `data.haplotypes`
-#' @param unabridged on a walk file, the abridged walks to read in full. A
-#'   walk file stores the costliest walks of a dense stretch apart, abridged,
-#'   and a cut that does not read one gets only the length of each stretch it
-#'   walks off the reference, drawn as a hollow grey mark. `"auto"`, the
-#'   default, reads every one in full where the cut then keeps to the browser
-#'   readers' budgets, and none where it does not; `TRUE` reads every one
-#'   whatever it takes, which can be slow over a dense region; `FALSE` reads
-#'   none; and a character vector reads those it names by sample (`"HG002"`),
-#'   haplotype (`"HG002#1"`) or full walk name (`"HG002#1#chr6"`). A cut that
-#'   leaves walks abridged says how many in a message, unless `FALSE` asked
-#'   for that. The spec's `data.unabridged`
+#' @param unabridged on a walk file, the haplotypes to read in full. Where
+#'   haplotypes carry long extra sequence, such as a repeat array, a region
+#'   can be too large to read whole: a cut reads as many haplotypes in full as
+#'   it can and draws the rest of that sequence as hollow marks that show only
+#'   its length. `"auto"`, the default, does that, and a message lists the
+#'   haplotypes drawn as length only where there are any. A character vector
+#'   names haplotypes to read in full for certain, by sample (`"HG002"`),
+#'   haplotype (`"HG002#1"`) or full walk name (`"HG002#1#chr6"`), before as
+#'   many of the others as fit. `TRUE` reads every one for certain, which can
+#'   be slow over a dense region, and `FALSE` reads none in full and says
+#'   nothing. A haplotype asked for by name or by `TRUE` that cannot be read
+#'   in full is an error, and the strings `"true"` and `"false"` are refused.
+#'   The spec's `data.unabridged`
 #' @param context on a walk file, bp of reference kept past each end of
 #'   `region`; `NULL` keeps what the browser readers keep, gfa-tabix's
 #'   `WALK_CONTEXT`. The spec's `data.context`
@@ -262,7 +264,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
-  note_abridged(d$abridged, unabridged)
+  say_length_only(d$message)
   warn_unmatched(d, unlist(d$unmatchedWalks))
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
@@ -403,15 +405,22 @@ unabridged_option <- function(unabridged) {
   named <- if (is.list(unabridged)) unlist(unabridged) else unabridged
   flag <- is.logical(named) && length(named) == 1 && !is.na(named)
   names <- is.character(named) && length(named) > 0 && !anyNA(named) && all(nzchar(named))
+  lone <- if (names && length(named) == 1) tolower(named) else ""
+  if (lone %in% c("true", "false")) {
+    stop(
+      sprintf('`unabridged = "%s"` is a string: write `unabridged = %s`', named, toupper(lone)),
+      call. = FALSE
+    )
+  }
   if (!flag && !names) {
     stop(
-      '`unabridged` is "auto", TRUE, FALSE or a character vector of walks to read in full, ',
+      '`unabridged` is "auto", TRUE, FALSE or a character vector of haplotypes to read in full, ',
       'each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); it was ',
       paste(utils::capture.output(utils::str(unabridged, give.head = TRUE)), collapse = " "),
       call. = FALSE
     )
   }
-  if (flag || identical(named, "auto")) named else as.list(named)
+  if (flag) named else if (lone == "auto") lone else as.list(named)
 }
 
 # The argument and the spec's `data.unabridged` as one value, refused where
@@ -423,22 +432,14 @@ stated_unabridged <- function(unabridged, given, data) {
   } else {
     spec <- unabridged_option(data)
     if (given && !identical(argument, spec)) {
-      stop("`unabridged` and `data = list(unabridged = )` state different walks to read in full; give one", call. = FALSE)
+      stop("`unabridged` and `data = list(unabridged = )` state different haplotypes to read in full; give one", call. = FALSE)
     }
     spec
   }
 }
 
-# What a cut left abridged, said once a cut; `FALSE` asked for it
-note_abridged <- function(abridged, unabridged) {
-  n <- NROW(abridged)
-  if (n > 0 && !isFALSE(unabridged)) {
-    message(sprintf(
-      "%d %s (%s): the sequence there is not read yet. `unabridged = TRUE` reads every walk in full, which can be slow",
-      n, if (n == 1) "walk has only the length of a stretch off the reference" else "walks have only the length of a stretch off the reference",
-      listed(abridged$name, 3)
-    ))
-  }
+say_length_only <- function(text) {
+  if (length(text) == 1 && nzchar(text)) message(text)
 }
 
 cut_tabix <- function(ctx, index, region) {

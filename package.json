@@ -10,13 +10,13 @@
     "format:check": "oxfmt --check"
   },
   "devDependencies": {
-    "@gmod/gfa-tabix": "^10.3.0",
+    "@gmod/gfa-tabix": "^11.0.0",
     "@gmod/tabix": "3.13.1",
-    "@jbrowse/bandage-core": "^22.1.0",
+    "@jbrowse/bandage-core": "^23.0.0",
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "tsrs": "7.1.0-beta.tsrs8"
+    "tsrs": "7.1.0-beta.tsrs9"
   }
 }

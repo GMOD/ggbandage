@@ -29,17 +29,19 @@ the core crops to. The spec's \code{data.region}, which core reads 0-based}
 \item{haplotypes}{on a walk file, the \code{sample#haplotype} walks to cut, every
 one when \code{NULL}. The spec's \code{data.haplotypes}}
 
-\item{unabridged}{on a walk file, the abridged walks to read in full. A
-walk file stores the costliest walks of a dense stretch apart, abridged,
-and a cut that does not read one gets only the length of each stretch it
-walks off the reference, drawn as a hollow grey mark. \code{"auto"}, the
-default, reads every one in full where the cut then keeps to the browser
-readers' budgets, and none where it does not; \code{TRUE} reads every one
-whatever it takes, which can be slow over a dense region; \code{FALSE} reads
-none; and a character vector reads those it names by sample (\code{"HG002"}),
-haplotype (\code{"HG002#1"}) or full walk name (\code{"HG002#1#chr6"}). A cut that
-leaves walks abridged says how many in a message, unless \code{FALSE} asked
-for that. The spec's \code{data.unabridged}}
+\item{unabridged}{on a walk file, the haplotypes to read in full. Where
+haplotypes carry long extra sequence, such as a repeat array, a region
+can be too large to read whole: a cut reads as many haplotypes in full as
+it can and draws the rest of that sequence as hollow marks that show only
+its length. \code{"auto"}, the default, does that, and a message lists the
+haplotypes drawn as length only where there are any. A character vector
+names haplotypes to read in full for certain, by sample (\code{"HG002"}),
+haplotype (\code{"HG002#1"}) or full walk name (\code{"HG002#1#chr6"}), before as
+many of the others as fit. \code{TRUE} reads every one for certain, which can
+be slow over a dense region, and \code{FALSE} reads none in full and says
+nothing. A haplotype asked for by name or by \code{TRUE} that cannot be read
+in full is an error, and the strings \code{"true"} and \code{"false"} are refused.
+The spec's \code{data.unabridged}}
 
 \item{context}{on a walk file, bp of reference kept past each end of
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's

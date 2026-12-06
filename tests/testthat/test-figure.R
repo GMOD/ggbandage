@@ -807,16 +807,51 @@ test_that("walk rows draw a stretch the cut did not load hollow, key it as the g
   g <- bandage_layout(gfa, walks = c("R", "A"))
   expect_equal(c(w$abridged$fill, w$abridged$rim), c(g$meta$inks$placeholderFill, g$meta$inks$placeholderRim))
   built <- ggplot2::ggplot_build(autoplot(w))
-  hollow <- Filter(function(d) nrow(d) == 1 && !is.na(d$colour[1]) && "xmin" %in% names(d), built$data)
+  boxed <- Filter(function(d) nrow(d) == 1 && !is.na(d$colour[1]) && "xmin" %in% names(d), built$data)
+  hollow <- Filter(function(d) "fill" %in% names(d), boxed)
   expect_length(hollow, 1)
   expect_equal(c(hollow[[1]]$xmin, hollow[[1]]$xmax), c(20000, 95000), tolerance = 0.01)
   expect_equal(as.character(hollow[[1]]$fill), w$abridged$fill)
   expect_equal(hollow[[1]]$colour, w$abridged$rim)
   outline <- built$plot$scales$get_scales("colour")
   expect_equal(as.vector(outline$get_breaks()), "abridged")
-  expect_equal(outline$get_labels(), "length only: sequence not read yet")
-  expect_equal(w$abridged$label, "length only: sequence not read yet")
+  expect_equal(outline$get_labels(), "length only: sequence not read")
+  expect_equal(w$abridged$label, "length only: sequence not read")
   expect_false(w$abridged$label %in% levels(w$runs$kind))
+  inside <- Filter(function(d) "label" %in% names(d), boxed)
+  expect_length(inside, 1)
+  expect_equal(inside[[1]]$label, "75 kb \u00b7 length only")
+  expect_equal(c(inside[[1]]$xmin, inside[[1]]$xmax), c(20000, 95000))
+})
+
+test_that("a stretch with its length only has a solid rim heavier than a gap's hairline, over a pale fill where a gap is white", {
+  key <- rows_key("R", c(away = "a", outside = "o", missing = "m", departure = "d", own = "w", mixed = "x", unread = "u"),
+    list(label = "length only: sequence not read", count = "2 of 4 haplotypes", fill = "#f4f4f4", rim = "#808080"),
+    walk_hued = FALSE, off_text = "sequence not on R's path"
+  )
+  gaps <- c("a", "o", "m", "d", "w", "x", "u")
+  expect_equal(key$dash[["abridged"]], "solid")
+  expect_gt(key$linewidth[["abridged"]], 2 * max(key$linewidth[gaps]))
+  expect_setequal(key$fill[gaps], "white")
+  expect_false(key$fill[["abridged"]] == "white")
+  expect_equal(key$text[["abridged"]], "length only: sequence not read\n2 of 4 haplotypes")
+  expect_equal(key$text[[key$off]], "sequence not on R's path")
+})
+
+test_that("the words inside a box are drawn only where the box has room for them", {
+  boxes <- data.frame(
+    xmin = c(0.1, 0.5), xmax = c(0.12, 0.9), ymin = 0.4, ymax = 0.6,
+    label = "70 kb \u00b7 length only", colour = "grey20", size = 2.5
+  )
+  grDevices::pdf(NULL, width = 6, height = 2)
+  on.exit(grDevices::dev.off())
+  drawn <- function(boxes) {
+    made <- grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))
+    unlist(lapply(made$children, function(g) g$label), use.names = FALSE)
+  }
+  expect_equal(drawn(boxes), "70 kb \u00b7 length only")
+  expect_equal(as.numeric(grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))$children[[1]]$x), 0.7)
+  expect_null(drawn(transform(boxes, ymin = 0.49, ymax = 0.51)))
 })
 
 test_that("a placeholder's length is labelled as the Bandage view labels it, and with labels.lengths every node's but the reference's", {
@@ -829,7 +864,7 @@ test_that("a placeholder's length is labelled as the Bandage view labels it, and
   p <- ggplot2::autoplot(g)
   drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "75 kb")
-  expect_true("length only: sequence not read yet" %in% g$graph_key$text)
+  expect_true("length only: sequence not read" %in% g$graph_key$text)
   every <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
   expect_equal(every$labels$kind[1], "placeholder")
   expect_setequal(every$labels$text, "75 kb")
@@ -926,7 +961,7 @@ test_that("placeholders on one spot take one length, the longest, and the key co
   drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "700 bp")
   note <- "2 unlabelled, 500 bp or less each"
-  expect_equal(g$graph_key$under[g$graph_key$text == "length only: sequence not read yet"], note)
+  expect_equal(g$graph_key$under[g$graph_key$text == "length only: sequence not read"], note)
   expect_true(note %in% drawn_keys(ggplot2::autoplot(g), 8)$labels)
 })
 
@@ -1551,31 +1586,43 @@ abridged_region <- "chr:1004500-1004961"
 abridged_rows <- function(...) bandage_walk_rows(abridged_file, abridged_region, ..., context = 0)
 abridged_bp <- function(w) stats::setNames(w$rows$unloadedBp, w$rows$sample)[c("IAI39", "Sakai")]
 
-test_that('unabridged = "auto", the default, reads every abridged walk in full where the cut fits, and says nothing', {
+LENGTH_ONLY <- "length only: sequence not read"
+
+test_that('unabridged = "auto", the default, reads every haplotype in full where the cut fits, and says nothing', {
   expect_no_message(w <- abridged_rows())
   expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
   expect_false("abridged" %in% w$runs$kind)
+  expect_equal(nrow(w$abridged$marks), 0)
+  expect_equal(w$abridged$count, "")
   expect_equal(w$runs, abridged_rows(unabridged = "auto")$runs)
+  expect_equal(w$runs, abridged_rows(unabridged = "AUTO")$runs)
 })
 
-test_that("unabridged = TRUE reads every abridged walk in full", {
+test_that("unabridged = TRUE reads every haplotype in full", {
   expect_no_message(w <- abridged_rows(unabridged = TRUE))
   expect_equal(w$runs, abridged_rows()$runs)
 })
 
-test_that("unabridged = FALSE reads none, their stretches off the reference the kind abridged, and says nothing of what was asked for", {
+test_that("unabridged = FALSE reads none, their stretches off the reference the kind abridged, counted in the key and worded inside the mark, and says nothing", {
   expect_no_message(w <- abridged_rows(unabridged = FALSE))
   expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
   expect_true("abridged" %in% w$runs$kind)
+  expect_false(any(grepl("length only", levels(w$runs$kind))))
+  expect_equal(w$abridged$label, LENGTH_ONLY)
+  expect_equal(w$abridged$count, "2 of 4 haplotypes")
+  expect_equal(sum(w$abridged$marks$bp), 17)
+  expect_equal(w$abridged$marks$text, paste(w$abridged$marks$bp, "bp \u00b7 length only"))
+  outline <- ggplot2::ggplot_build(autoplot(w))$plot$scales$get_scales("colour")
+  expect_equal(
+    outline$get_labels()[as.vector(outline$get_breaks()) == "abridged"],
+    paste0(LENGTH_ONLY, "\n2 of 4 haplotypes")
+  )
 })
 
-test_that("unabridged takes names by sample, haplotype or full walk name, and a message counts the walks left abridged", {
+test_that("unabridged takes names by sample, haplotype or full walk name, reads them and then as many others as fit", {
   for (name in c("IAI39", "IAI39#1", "IAI39#1#chr")) {
-    expect_message(
-      w <- abridged_rows(unabridged = name),
-      "^1 walk has only the length .*\\(Sakai#1#chr\\).*`unabridged = TRUE` reads every walk in full, which can be slow"
-    )
-    expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 6))
+    expect_no_message(w <- abridged_rows(unabridged = name))
+    expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
   }
   expect_no_message(w <- abridged_rows(unabridged = c("IAI39", "Sakai#1")))
   expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
@@ -1587,12 +1634,107 @@ test_that("every function that cuts a walk file takes unabridged", {
   expect_gt(placeholders(bandage_gfa(abridged_file, abridged_region, unabridged = FALSE, context = 0)), 0)
   steps <- function(...) nrow(bandage_walk_steps(abridged_file, abridged_region, ..., context = 0))
   expect_lt(steps(unabridged = FALSE), steps())
-  key <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)$graph_key$text
-  hollow <- "length only: sequence not read yet"
-  expect_false(hollow %in% key())
-  expect_true(hollow %in% key(unabridged = FALSE))
-  expect_message(named <- key(unabridged = "IAI39"), "^1 walk has only the length")
-  expect_true(hollow %in% named)
+  key <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)$graph_key
+  expect_false(LENGTH_ONLY %in% key()$text)
+  expect_no_message(none <- key(unabridged = FALSE))
+  expect_match(none$under[none$text == LENGTH_ONLY], "^2 of 4 haplotypes")
+  expect_false(LENGTH_ONLY %in% key(unabridged = "IAI39")$text)
+})
+
+without_bytes_read_only_in_full <- function(code) {
+  real <- fetch_range
+  seen <- character()
+  recorded <- function(unabridged) {
+    seen <<- character()
+    abridged_rows(unabridged = unabridged)
+    seen
+  }
+  with_mocked_bindings(
+    detail <- setdiff(recorded(TRUE), recorded(FALSE)),
+    fetch_range = function(location, position, length) {
+      seen <<- c(seen, paste(position, length))
+      real(location, position, length)
+    }
+  )
+  spans <- do.call(rbind, lapply(strsplit(detail, " ", fixed = TRUE), as.numeric))
+  with_mocked_bindings(
+    code,
+    fetch_range = function(location, position, length) {
+      if (any(position >= spans[, 1] & position < spans[, 1] + spans[, 2])) stop("network down")
+      real(location, position, length)
+    }
+  )
+}
+
+test_that('under "auto" a haplotype whose sequence cannot be read stays length only, and a message says so', {
+  without_bytes_read_only_in_full({
+    expect_message(
+      w <- abridged_rows(),
+      "^IAI39#1's sequence could not be read \\(network down\\)\\.\nSakai#1's sequence could not be read \\(network down\\)\\.\n$"
+    )
+    expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
+    expect_equal(w$abridged$count, "2 of 4 haplotypes")
+    expect_message(bandage_gfa(abridged_file, abridged_region, context = 0), "Sakai#1's sequence could not be read")
+    expect_message(
+      bandage_layout(abridged_file, region = abridged_region, context = 0),
+      "Sakai#1's sequence could not be read"
+    )
+    expect_no_message(abridged_rows(unabridged = FALSE))
+  })
+})
+
+test_that("a haplotype asked for by name or by TRUE that stays length only is an error in the reader's words", {
+  without_bytes_read_only_in_full({
+    expect_error(
+      abridged_rows(unabridged = "Sakai"),
+      "^Sakai's sequence could not be read \\(network down\\), so it stays length only\\.$"
+    )
+    expect_error(
+      abridged_rows(unabridged = TRUE),
+      "^The sequence of IAI39#1 and Sakai#1 could not be read \\(network down\\), so they stay length only\\.$"
+    )
+    expect_error(
+      bandage_layout(abridged_file, region = abridged_region, unabridged = "IAI39#1", context = 0),
+      "^IAI39#1's sequence could not be read"
+    )
+    expect_error(bandage_gfa(abridged_file, abridged_region, unabridged = TRUE, context = 0), "so they stay length only")
+  })
+})
+
+test_that("the message for haplotypes drawn as length only is the reader's: a count over the region, five of them, the rest counted, and what to ask for", {
+  walk <- function(i, reason = "size") {
+    list(
+      name = sprintf("S%d#1#chr6", i), haplotype = sprintf("S%d#1", i), bp = i * 1000,
+      loadable = TRUE, reason = reason
+    )
+  }
+  cut <- function(hollow, unread = list()) {
+    list(hollow = hollow, hollowHaplotypes = length(hollow), haplotypes = 90, unread = unread)
+  }
+  said <- function(...) engine()$call("bandage.hollowMessage", cut(...), "chr6:1-1000")
+  expect_equal(said(list()), "")
+  expect_equal(
+    said(lapply(1:7, walk)),
+    paste(
+      "7 of 90 haplotypes are drawn as length only over chr6:1-1000: the sequence there was not read, to keep the cut small.",
+      "- S1#1: 1.0 kb", "- S2#1: 2.0 kb", "- S3#1: 3.0 kb", "- S4#1: 4.0 kb", "- S5#1: 5.0 kb", "- and 2 more",
+      'unabridged = c("S1#1") reads the ones you name; unabridged = TRUE reads every one and can be slow.',
+      sep = "\n"
+    )
+  )
+  expect_match(said(list(walk(1))), "^1 of 90 haplotypes is drawn as length only over chr6:1-1000")
+  mixed <- said(
+    list(walk(1), walk(2, "unread")),
+    list(list(name = "S2#1#chr6", error = "network down"))
+  )
+  expect_match(mixed, "^1 of 90 haplotypes is drawn")
+  expect_match(mixed, "\nS2#1's sequence could not be read \\(network down\\)\\.$")
+  expect_false(grepl("S2#1:", mixed, fixed = TRUE))
+  for (text in c(said(lapply(1:7, walk)), mixed)) {
+    expect_false(grepl("\\byet\\b|abridged walk|\\bsteps\\b|budget|\\btile|skipped|expand", text))
+  }
+  expect_message(say_length_only("7 of 90 haplotypes"), "^7 of 90 haplotypes\n$")
+  expect_no_message(say_length_only(""))
 })
 
 test_that("a layout's unabridged and its data's are one option, stated in the spec, and refused where they differ", {
@@ -1601,20 +1743,27 @@ test_that("a layout's unabridged and its data's are one option, stated in the sp
   expect_identical(layout(unabridged = FALSE)$spec$data$unabridged, FALSE)
   from_data <- layout(data = list(unabridged = FALSE))
   expect_identical(from_data$spec$data$unabridged, FALSE)
-  expect_true("length only: sequence not read yet" %in% from_data$graph_key$text)
-  suppressMessages(named <- layout(data = list(unabridged = "IAI39")))
+  expect_true(LENGTH_ONLY %in% from_data$graph_key$text)
+  named <- layout(data = list(unabridged = "IAI39"))
   expect_identical(named$spec$data$unabridged, list("IAI39"))
   expect_identical(bandage_spec(autoplot(named))$data$unabridged, list("IAI39"))
   expect_identical(layout(unabridged = FALSE, data = list(unabridged = FALSE))$spec$data$unabridged, FALSE)
-  expect_error(layout(unabridged = TRUE, data = list(unabridged = FALSE)), "state different walks")
+  expect_error(layout(unabridged = TRUE, data = list(unabridged = FALSE)), "state different haplotypes")
   expect_error(layout(data = list(expand = "IAI39")), "expand")
 })
 
-test_that("unabridged refuses what is not auto, a flag or names", {
+test_that("unabridged refuses what is not auto, a flag or names, and the strings for a flag", {
   for (bad in list(NA, 3, NULL, character(), c(TRUE, FALSE), NA_character_, "")) {
     expect_error(abridged_rows(unabridged = bad), '`unabridged` is "auto", TRUE, FALSE or a character vector')
   }
   expect_error(bandage_gfa(pggb, unabridged = 3), "`unabridged` is")
+  expect_error(abridged_rows(unabridged = "true"), '`unabridged = "true"` is a string: write `unabridged = TRUE`', fixed = TRUE)
+  expect_error(abridged_rows(unabridged = "False"), '`unabridged = "False"` is a string: write `unabridged = FALSE`', fixed = TRUE)
+  expect_error(
+    bandage_layout(abridged_file, region = abridged_region, data = list(unabridged = "false")),
+    "write `unabridged = FALSE`"
+  )
+  expect_identical(unabridged_option(c("true", "HG002")), list("true", "HG002"))
 })
 
 test_that("a region is a 1-based locus on a GFA and a walk file alike", {

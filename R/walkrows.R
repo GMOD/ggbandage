@@ -38,12 +38,15 @@
 #'   `outside`, and `heldBp`, the bp a stretch away from the window holds
 #'   where it is drawn shorter; `causes`, the words bandage-core gives each
 #'   cause, which a gap's `kind` takes. Each row reads its walk's contig as
-#'   it is stored. A stretch of an abridged walk the cut did not read, which
-#'   has its length alone, has the `kind` `abridged`, a level that stays
+#'   it is stored. A stretch of a haplotype the cut did not read in full,
+#'   which has its length alone, has the `kind` `abridged`, a level that stays
 #'   whatever words the key gives it: [autoplot()] labels it with the object's
-#'   `abridged$label`, bandage-core's `length only: sequence not read yet`.
+#'   `abridged$label`, `length only: sequence not read`, over
+#'   `abridged$count`, such as `3 of 90 haplotypes`, and writes
+#'   `abridged$marks`' `text`, such as `106 kb · length only`, inside each
+#'   mark with room for it.
 #'   Its row, which ribbons and blocks leave out, ends its line and readout
-#'   `not compared`, and `unabridged` reads such a walk in full;
+#'   `not compared`, and `unabridged` reads such a haplotype in full;
 #'   and `links`, a row per ribbon from row
 #'   `row` to the next, `a0`/`a1` along the upper bar and `b0`/`b1` along the
 #'   lower, `b0 > b1` where the lower walks it backwards; and `blocks`, a row
@@ -78,7 +81,7 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
     await = TRUE
   )
   d <- jsonlite::fromJSON(d)
-  note_abridged(d$abridged, unabridged)
+  say_length_only(d$message)
   warn_unmatched(d)
   rows <- frame(d$rows)
   runs <- frame(d$runs)
@@ -109,10 +112,13 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
   blocks$xmin <- blocks$start
   blocks$xmax <- blocks$start + blocks$bp
   blocks$letter <- block_letters(blocks$block)
+  hollow <- frame(d$hollowMarks)
+  hollow$xmin <- hollow$start
+  hollow$xmax <- hollow$start + hollow$bp
   structure(
     list(
       rows = rows, runs = runs, links = frame(d$links), blocks = blocks, breaks = frame(d$breaks),
-      causes = causes, marks = d$marks, abridged = d$abridgedKey, origin = d$origin, reference = d$reference
+      causes = causes, marks = d$marks, abridged = c(d$abridgedKey, list(marks = hollow)), origin = d$origin, reference = d$reference
     ),
     class = "bandage_walk_rows"
   )
@@ -152,6 +158,36 @@ GeomBandageReadout <- ggplot2::ggproto("GeomBandageReadout", ggplot2::Geom,
     }
   }
 )
+
+GeomBandageBoxText <- ggplot2::ggproto("GeomBandageBoxText", ggplot2::Geom,
+  required_aes = c("xmin", "xmax", "ymin", "ymax", "label"),
+  default_aes = ggplot2::aes(colour = "grey20", size = 2.5),
+  draw_key = ggplot2::draw_key_blank,
+  draw_panel = function(data, panel_params, coord, pad = 3) {
+    if (nrow(data)) {
+      grid::gTree(boxes = coord$transform(data, panel_params), pad = pad, cl = "bandage_box_text")
+    } else {
+      grid::nullGrob()
+    }
+  }
+)
+
+#' @exportS3Method grid::makeContent
+makeContent.bandage_box_text <- function(x) {
+  d <- x$boxes
+  font <- grid::gpar(fontsize = d$size[1] * ggplot2::.pt)
+  wide <- vapply(d$label, function(text) width_px(grid::grobWidth(grid::textGrob(text, gp = font))), 0)
+  inches <- function(u) grid::convertHeight(u, "inches", valueOnly = TRUE)
+  fits <- wide + 2 * x$pad <= (d$xmax - d$xmin) * width_px(grid::unit(1, "npc")) &
+    inches(grid::unit(font$fontsize, "pt")) <= inches(grid::unit(d$ymax - d$ymin, "npc"))
+  d <- d[fits, ]
+  grid::setChildren(x, grid::gList(if (nrow(d)) {
+    grid::textGrob(
+      d$label, grid::unit((d$xmin + d$xmax) / 2, "npc"), grid::unit((d$ymin + d$ymax) / 2, "npc"),
+      gp = grid::gpar(col = d$colour, fontsize = font$fontsize)
+    )
+  }))
+}
 
 #' @exportS3Method grid::makeContent
 makeContent.bandage_readouts <- function(x) {
@@ -303,14 +339,19 @@ bar_tiles <- function(runs, tile) {
 #' the colour of the reference position it covers, so a duplicated stretch of
 #' the reference shows the same colours wherever it recurs and an inverted
 #' one shows them reversed. Charcoal is sequence on non-reference nodes,
+#' keyed `sequence not on` the reference's `path`,
 #' which may still resemble the reference, as an extra repeat copy does. A
 #' letter marks a block of non-reference nodes that two or more drawn rows
 #' walk, the same letter wherever the block recurs, and the three largest
 #' blocks are filled and the rest grey, except under `hues = "walk"`, which
-#' outlines every block. A hollow grey box is a stretch of an abridged walk
-#' the cut did not read, which has its length alone, drawn as the graph draws
-#' its placeholder and keyed `length only: sequence not read yet`. White chevrons
+#' outlines every block. A hollow mark, pale grey under a solid grey rim, is
+#' a stretch of a haplotype the cut did not read in full, which has its
+#' length alone: it is drawn in the inks of the graph's hollow mark, with
+#' its length and `length only` inside where it has room, and keyed
+#' `length only: sequence not read` over the haplotypes that have one, such
+#' as `3 of 90 haplotypes`. White chevrons
 #' pointing left mark a stretch walked against the reference's strand. White
+#' under a hairline
 #' is sequence the bar does not draw: for a cut from a walk file, dashed where
 #' the walk is away from the window, elsewhere on the reference or left out of
 #' the graph, drawn no wider than a small fixed share of the reference's bar and crossed by a
@@ -370,7 +411,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   all$y <- y[all$row + 1]
   all$ink <- inks$colour
   on <- all$kind == ON_PATH
-  marks <- rows_key(reference, object$causes, object$abridged, walk_hued)
+  marks <- rows_key(reference, object$causes, object$abridged, walk_hued, object$marks$offReference)
 
   tiles <- all[on | (walk_hued & all$kind == OFF_PATH), ]
   tiles$fill <- ifelse(is.na(tiles$ink), "#9A9A9A", tiles$ink)
@@ -406,7 +447,8 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
       values = marks$outline, breaks = shown, labels = unname(marks$text[shown]),
       guide = ggplot2::guide_legend(
         order = 2, nrow = if (length(shown) > 4) 2, byrow = TRUE, override.aes = list(
-          fill = unname(marks$fill[shown]), linewidth = 0.25, linetype = unname(marks$dash[shown])
+          fill = unname(marks$fill[shown]), linewidth = unname(marks$linewidth[shown]),
+          linetype = unname(marks$dash[shown])
         )
       )
     )
@@ -470,6 +512,15 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
       inherit.aes = FALSE, show.legend = FALSE
     )
   }
+  hollow <- object$abridged$marks
+  hollow_text <- if (NROW(hollow)) {
+    ggplot2::layer(
+      geom = GeomBandageBoxText, stat = "identity", position = "identity",
+      data = data.frame(hollow, y = y[hollow$row + 1]),
+      mapping = ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y - half, ymax = y + half, label = text),
+      inherit.aes = FALSE, show.legend = FALSE
+    )
+  }
   ggplot2::ggplot() +
     ribbon_layer +
     ggplot2::geom_rect(data = tiles, if (walk_hued) bar(fill = I(fill)) else bar(fill = position)) +
@@ -479,9 +530,10 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
       fill = STRIP_FILL
     ) +
     ggplot2::geom_rect(
-      data = plain, bar(colour = key, fill = I(fill), linetype = I(marks$dash[key])),
-      linewidth = 0.25
+      data = plain,
+      bar(colour = key, fill = I(fill), linetype = I(marks$dash[key]), linewidth = I(marks$linewidth[key]))
     ) +
+    hollow_text +
     ggplot2::geom_rect(data = others, bar(colour = key), fill = marks$fill[[marks$more]], linewidth = 0.25) +
     ggplot2::geom_rect(data = filled, bar(alpha = letter, fill = I(fills[block + 1]))) +
     chevron_layers +
@@ -538,15 +590,20 @@ tile_stretches <- function(tiles, at) {
 }
 
 # The rows' key in the order it is drawn, as each entry's `text`, `fill`,
-# `outline` and `dash` by its label, or for an abridged stretch by its kind. `off` names sequence off the reference's path, or
+# `outline`, `dash` and `linewidth` by its label, or for an abridged stretch by its kind. `off` names sequence off the reference's path, or
 # under walk hues the grey strip over sequence on it, and `more` the shared
 # blocks past the filled ones
-rows_key <- function(reference, causes, abridged, walk_hued) {
+rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL) {
   off <- paste(if (walk_hued) "grey above: on the" else "off the", reference, "path")
   more <- if (walk_hued) "outlined: a block several rows walk" else "more shared blocks"
-  entry <- function(label, fill, outline, dash = "solid", text = label) data.frame(label, fill, outline, dash, text)
+  entry <- function(label, fill, outline, dash = "solid", text = label, linewidth = 0.25) {
+    data.frame(label, fill, outline, dash, text, linewidth)
+  }
   entries <- rbind(
-    entry(off, if (walk_hued) STRIP_FILL else CHARCOAL, if (walk_hued) NA else CHARCOAL),
+    entry(
+      off, if (walk_hued) STRIP_FILL else CHARCOAL, if (walk_hued) NA else CHARCOAL,
+      text = if (walk_hued || is.null(off_text)) off else off_text
+    ),
     entry(causes[["away"]], "white", "#9a9a9a", "22"),
     entry(causes[["outside"]], "white", "#bdbdbd", "22"),
     entry(causes[["missing"]], "white", "#6e6e6e"),
@@ -554,17 +611,24 @@ rows_key <- function(reference, causes, abridged, walk_hued) {
     entry(causes[["own"]], "white", "#9a9a9a", "12"),
     entry(causes[["mixed"]], "white", "#6e6e6e", "12"),
     entry(causes[["unread"]], "white", "#6e6e6e", "22"),
-    entry(ABRIDGED, abridged$fill, abridged$rim, text = abridged$label),
+    entry(
+      ABRIDGED, abridged$fill, abridged$rim,
+      text = paste(c(abridged$label, if (isTRUE(nzchar(abridged$count))) abridged$count), collapse = "\n"),
+      linewidth = HOLLOW_RIM
+    ),
     entry(RIBBON, "#cfe0f2", "#cfe0f2"),
     entry(INVERTED, "#b9abdb", "#b9abdb"),
-    entry(more, if (walk_hued) NA else "#e8e8e8", "#7a7a7a")
+    entry(more, if (walk_hued) NA else "#d4d4d4", "#7a7a7a")
   )
   by_label <- function(column) stats::setNames(entries[[column]], entries$label)
   list(
     off = off, more = more, text = by_label("text"),
-    fill = by_label("fill"), outline = by_label("outline"), dash = by_label("dash")
+    fill = by_label("fill"), outline = by_label("outline"), dash = by_label("dash"),
+    linewidth = by_label("linewidth")
   )
 }
+
+HOLLOW_RIM <- 0.55
 
 ribbon_key <- function(links) ifelse(links$b0 > links$b1, INVERTED, RIBBON)
 

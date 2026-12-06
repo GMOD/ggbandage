@@ -1,10 +1,13 @@
+import {
+  abridgedCountText,
+  abridgedKeyText,
+  hollowMarkText,
+  offReferenceKeyText,
+} from '@jbrowse/bandage-core/abridgedKey'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
-import {
-  GAP_CAUSE_TEXT,
-  NOT_READ_KEY_TEXT,
-} from '@jbrowse/bandage-core/gfa/departures'
+import { GAP_CAUSE_TEXT } from '@jbrowse/bandage-core/gfa/departures'
 import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
@@ -60,7 +63,7 @@ async function held(source, spec) {
   return source.walks
     ? walkCut(source.walks)
     : {
-        abridged: [],
+        message: '',
         graph: source.text,
         region:
           spec.data?.format?.type !== 'tabix' && spec.data?.region
@@ -109,15 +112,15 @@ function paneOf(layout, spec) {
 
 export async function figure(source, name, given, genes) {
   const stated = graphSpecOf(given)
-  const { graph: read, region, abridged } = await held(source, stated)
+  const { graph: read, region, abridged, message } = await held(source, stated)
   const spec = withRegion(stated, region)
   const { graph, layout } = await laidOutGraph(read, name, spec)
   const pins = geneSource(genes)
   const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
-  const d = figureData(graph, layout, { spec, genes: pinned.genes })
+  const d = figureData(graph, layout, { spec, genes: pinned.genes, abridged })
   return {
     ...d,
-    abridged,
+    message,
     fadedAlpha: graphPaint(d.meta.spec, graph).fadedAlpha,
     pane: paneOf(layout, spec),
     // as JSON, so R reads its lists as lists
@@ -155,7 +158,7 @@ function columns(records, keys) {
 // share and blocks lettering the stretches off the reference several rows walk
 export async function walkRows(source, name, given, join) {
   const spec = graphSpecOf(given)
-  const { graph: read, region, abridged } = await held(source, spec)
+  const { graph: read, region, abridged, message } = await held(source, spec)
   const graph = loadGraph(read, name, { referencePath: spec.data?.reference })
   const cut = cutRows(graph, region, undefined, { visits: true })
   if (!cut) {
@@ -190,6 +193,16 @@ export async function walkRows(source, name, given, join) {
       heldBp: run.heldBp ?? null,
     })),
   )
+  const hollowMarks = all.flatMap((row, i) =>
+    row.runs
+      .filter(run => run.unloaded)
+      .map(run => ({
+        row: i,
+        start: run.start,
+        bp: run.bp,
+        text: hollowMarkText(run.bp),
+      })),
+  )
   const breaks = all.flatMap((row, i) =>
     (row.along?.breaks ?? []).map(b => ({ row: i, ...b })),
   )
@@ -206,10 +219,14 @@ export async function walkRows(source, name, given, join) {
       ...GAP_CAUSE_TEXT,
       outside: gapStyle(undefined).label,
     },
-    marks: { reversed: reversedText(cut.reference.label) },
-    abridged,
+    marks: {
+      reversed: reversedText(cut.reference.label),
+      offReference: offReferenceKeyText(cut.reference.label),
+    },
+    message,
     abridgedKey: {
-      label: NOT_READ_KEY_TEXT,
+      label: abridgedKeyText(abridged, 'print'),
+      count: abridgedCountText(abridged),
       fill: abgrHex(NOT_LOADED_FILL_COLOR),
       rim: abgrHex(NOT_LOADED_COLOR),
       notCompared: NOT_COMPARED_TEXT,
@@ -247,6 +264,7 @@ export async function walkRows(source, name, given, join) {
       'unloaded',
       'heldBp',
     ]),
+    hollowMarks: columns(hollowMarks, ['row', 'start', 'bp', 'text']),
     breaks: columns(breaks, ['row', 'at', 'bp', 'drawn']),
     links: columns(walkRowLinks(all, joined), ['row', 'a0', 'a1', 'b0', 'b1']),
     blocks: columns(walkRowBlocks(all, joined), [

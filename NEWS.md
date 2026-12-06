@@ -1,18 +1,36 @@
 # ggbandage (development version)
 
 - `bandage_layout()`, `bandage_walk_rows()`, `bandage_gfa()` and
-  `bandage_walk_steps()` take `unabridged`, the abridged walks of a walk file to
-  read in full: `"auto"`, the default, reads every one where the cut then keeps
-  to the browser readers' budgets and none where it does not, `TRUE` every one,
-  `FALSE` none, and a character vector those it names. It is the spec's
-  `data.unabridged`. A cut used to read every one, which `TRUE` still does, and
-  a dense region could take very long
-- A cut that leaves walks abridged says how many in a message
+  `bandage_walk_steps()` take `unabridged`, the haplotypes of a walk file to
+  read in full. Where haplotypes carry long extra sequence, such as a repeat
+  array, a region can be too large to read whole, and a cut reads as many
+  haplotypes in full as it can and draws the rest of that sequence as hollow
+  marks that show only its length. `"auto"`, the default, does that; a character
+  vector names haplotypes to read for certain, before as many of the others as
+  fit; `TRUE` reads every one for certain; and `FALSE` reads none in full. It is
+  the spec's `data.unabridged`. A cut used to read every one, which `TRUE` still
+  does, and a dense region could take very long
+- Under `"auto"` or names, a message lists the haplotypes a cut drew as length
+  only, up to five by name with the length of each, and nothing is printed when
+  every one was read. A haplotype asked for by name or by `TRUE` that cannot be
+  read in full is an error, and the strings `"true"` and `"false"` are refused
+  with a pointer to `TRUE` and `FALSE`
+- A hollow mark is pale grey under a solid grey rim, in a graph and in walk
+  rows, where a walk row's mark had the hairline of the white boxes for sequence
+  a bar does not draw. A walk row's mark with room carries its length inside,
+  such as `106 kb · length only`, and both keys read
+  `length only: sequence not read` over the haplotypes that have one, such as
+  `3 of 90 haplotypes`. The shared blocks past the three filled ones are a
+  darker grey, so they do not read as hollow marks
+- A walk row's key reads `sequence not on GRCh38#0's path` for its charcoal
+  stretches, as the graph's key does, where it read `off the GRCh38 path`
 - Breaking: in `bandage_walk_rows()`'s `runs`, a stretch with its length only
-  has the `kind` `abridged`, where it had bandage-core's label
-  `nodes not shown`. The label, now `length only: sequence not read yet`, is the
-  object's `abridged$label`, which `autoplot()` writes in the key; the object's
-  `not_loaded` is `abridged`
+  has the `kind` `abridged`, where it had the key's words for it. The key's
+  words are the object's `abridged$label`, with `abridged$count` and
+  `abridged$marks` for the count under them and the words inside each mark; the
+  object's `not_loaded` is `abridged`
+- The bundle is built from `@gmod/gfa-tabix` 11.0.0 and `@jbrowse/bandage-core`
+  23.0.0
 - The graph's key names a node colour by `depth`, `length`, `rank`, `order` or
   `frequency` as a bar of its colours, such as `nodes by depth` over `1 to 5`,
   and one by `node` as `a random hue per node`, with bandage-core 22.1.0. Only

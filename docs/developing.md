@@ -77,14 +77,22 @@ every byte it reads.
   departure-read budgets lifted, since R asks for one region and waits
 - `unabridged` reaches the cut as gfa-tabix's option of the same name and
   values, from the argument or `bandage_layout()`'s
-  `data = list(unabridged = )`, which `stated_unabridged` makes one value. Under
-  `"auto"` gfa-tabix first reads every abridged walk in full under its own
-  `WALK_BUDGETS`, and where that throws `RegionTooLargeError` cuts again under
-  the preset with none read in full. `walkCut` returns gfa-tabix's
-  `abridgedWalks` of the tables, which `note_abridged` counts in a message
-- A walk row's stretch with its length only has the `kind` `abridged` in `runs`;
-  bandage-core's `NOT_READ_KEY_TEXT` is the key's label, the object's
-  `abridged$label`
+  `data = list(unabridged = )`, which `stated_unabridged` makes one value.
+  gfa-tabix chooses the walks to read in full: under `"auto"` as many as fit its
+  `WALK_BUDGETS`, since the preset's own budgets are lifted, and the walks named
+  or every walk under `TRUE` against the preset's budgets, so in R they are
+  missed only where their bytes cannot be read
+- `walkCut` is the one place that reads gfa-tabix's result. It returns the cut's
+  `abridged` for bandage-core's keys, which `bandage.figure` passes to
+  `figureData`, and `message`, gfa-tabix's `hollowMessageText` over the region
+  as R wrote it with a sentence for each haplotype whose bytes could not be
+  read, which `say_length_only` prints. The preset throws gfa-tabix's
+  `UnabridgedMissedError` where a walk asked for stays length only, and
+  `walkCut` passes its message on as the R error
+- A walk row's stretch with its length only has the `kind` `abridged` in `runs`.
+  The object's `abridged` holds bandage-core's `abridgedKeyText` for print as
+  `label`, its `abridgedCountText` as `count`, the hollow mark's inks, and
+  `marks`, each stretch with gfa-tabix's `hollowMarkText`
 - A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted format
   5 file
 
