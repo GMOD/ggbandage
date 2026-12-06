@@ -45,9 +45,9 @@ and C
 | Mark | Key | Meaning |
 |----|----|----|
 | Gradient colour | The position scale | Sequence on the reference’s path, coloured by the reference position it covers. A duplicated stretch repeats the colours, and an inverted stretch shows them in reverse order |
-| Charcoal | off the GRCh38 path, by the reference’s name | Sequence on non-reference nodes. This sequence can still resemble the reference, as an extra repeat copy does |
+| Charcoal | sequence not on GRCh38#0’s path, by the reference’s name | Sequence on non-reference nodes. This sequence can still resemble the reference, as an extra repeat copy does |
 | Letter | The block letters | A block of non-reference nodes that two or more drawn rows walk. A is the block with the most bp. [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) fills the three largest blocks |
-| Hollow grey box | length only: sequence not read yet | A stretch of an abridged walk that the cut did not read, so only its length is known. It is drawn like the placeholder in a graph drawing, and its `kind` in `rows$runs` is `abridged`. The row gets no ribbons or letters, and its line ends `not compared`. `unabridged = TRUE` reads every such walk in full. Walk files only |
+| Pale grey, solid grey rim | length only: sequence not read, over a count such as 3 of 90 haplotypes | A stretch of a haplotype that the cut did not read in full, so only its length is known. A mark with room carries its length inside, such as `106 kb · length only`. It takes the inks of the hollow mark in a graph drawing, and its `kind` in `rows$runs` is `abridged`. The row gets no ribbons or letters, and its line ends `not compared`. `unabridged = "HG002#1"` reads that haplotype in full. Walk files only |
 | White, dashed outline | away from the window | The walk’s sequence away from the window, either elsewhere on the reference or left out of the graph. Walk files only |
 | White, solid dark outline | left out of graph | bp of the walk’s contig that the graph builder dropped. Walk files only |
 | White, solid dark outline, the whole row | no step on the reference | The haplotype has no step on the reference across the window, and no line is drawn beside the row. `rows$rows$readout` gives the stretch between the ends of the haplotype’s departure and the haplotype’s bp across it. Walk files only |

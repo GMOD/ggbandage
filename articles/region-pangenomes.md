@@ -92,18 +92,40 @@ g <- bandage_layout(walks, region = "chr1:196,640,001-196,900,000", haplotypes =
   that way
 - `haplotypes` lists the `sample#haplotype` walks to include. The
   default is every walk
-- `unabridged` chooses which abridged walks to read in full. A walk file
-  stores the costliest walks of a dense stretch apart, and a cut that
-  does not read one gets only the length of each stretch it walks off
-  the reference, which draws as a hollow grey mark:
-  - `"auto"`, the default, reads every abridged walk in full when the
-    cut then stays within the budgets the browser readers use, and none
-    otherwise
-  - `TRUE` reads every one, which can be slow over a dense region
-  - `FALSE` reads none
-  - `c("HG00097", "HG02055#1")` reads the walks it names, by sample,
-    haplotype or full walk name
-  - A message says how many walks a cut left abridged
+- `unabridged` chooses which haplotypes to read in full. Where
+  haplotypes carry long extra sequence, such as a repeat array, a region
+  can be too large to read whole. ggbandage reads as many haplotypes in
+  full as it can and draws the rest of that sequence as hollow marks
+  that show only its length:
+  - `"auto"`, the default, reads as many haplotypes in full as fit
+  - `c("HG00097", "HG02055#1")` reads the haplotypes it names for
+    certain, by sample, haplotype or full walk name, and then as many of
+    the others as fit
+  - `TRUE` reads every haplotype for certain, which can be slow over a
+    dense region
+  - `FALSE` reads none in full
+  - Under `"auto"` or names, a message lists the haplotypes drawn as
+    length only, and nothing is printed when every one was read. A
+    haplotype asked for by name or by `TRUE` that cannot be read in full
+    is an error
+
+The 300 kb around LPA’s KIV-2 repeat is such a region:
+
+``` r
+
+g <- bandage_layout(walks, region = "chr6:160,500,001-160,800,000")
+#> 291 of 463 haplotypes are drawn as length only over chr6:160500001-160800000: the sequence there was not read, to keep the cut small.
+#> - CHM13#0: 90 kb
+#> - HG00128#1: 90 kb
+#> - HG00128#2: 93 kb
+#> - HG00133#1: 106 kb
+#> - HG00133#2: 123 kb
+#> - and 286 more
+#> unabridged = c("CHM13#0") reads the ones you name; unabridged = TRUE reads every one and can be slow.
+```
+
+The other arguments of a walk file cut:
+
 - `context` adds that many bp of reference past each end of the region.
   The default is the amount the browser readers keep
 - `links` chooses which links to draw:

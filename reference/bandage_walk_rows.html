@@ -106,17 +106,19 @@ walk file, also the walks to cut, its <code>data.haplotypes</code></p></dd>
 
 
 <dt id="arg-unabridged">unabridged<a class="anchor" aria-label="anchor" href="#arg-unabridged"></a></dt>
-<dd><p>on a walk file, the abridged walks to read in full. A
-walk file stores the costliest walks of a dense stretch apart, abridged,
-and a cut that does not read one gets only the length of each stretch it
-walks off the reference, drawn as a hollow grey mark. <code>"auto"</code>, the
-default, reads every one in full where the cut then keeps to the browser
-readers' budgets, and none where it does not; <code>TRUE</code> reads every one
-whatever it takes, which can be slow over a dense region; <code>FALSE</code> reads
-none; and a character vector reads those it names by sample (<code>"HG002"</code>),
-haplotype (<code>"HG002#1"</code>) or full walk name (<code>"HG002#1#chr6"</code>). A cut that
-leaves walks abridged says how many in a message, unless <code>FALSE</code> asked
-for that. The spec's <code>data.unabridged</code></p></dd>
+<dd><p>on a walk file, the haplotypes to read in full. Where
+haplotypes carry long extra sequence, such as a repeat array, a region
+can be too large to read whole: a cut reads as many haplotypes in full as
+it can and draws the rest of that sequence as hollow marks that show only
+its length. <code>"auto"</code>, the default, does that, and a message lists the
+haplotypes drawn as length only where there are any. A character vector
+names haplotypes to read in full for certain, by sample (<code>"HG002"</code>),
+haplotype (<code>"HG002#1"</code>) or full walk name (<code>"HG002#1#chr6"</code>), before as
+many of the others as fit. <code>TRUE</code> reads every one for certain, which can
+be slow over a dense region, and <code>FALSE</code> reads none in full and says
+nothing. A haplotype asked for by name or by <code>TRUE</code> that cannot be read
+in full is an error, and the strings <code>"true"</code> and <code>"false"</code> are refused.
+The spec's <code>data.unabridged</code></p></dd>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>
@@ -163,12 +165,15 @@ and on a gap, the <code>cause</code> a walk-file cut states:
 <code>outside</code>, and <code>heldBp</code>, the bp a stretch away from the window holds
 where it is drawn shorter; <code>causes</code>, the words bandage-core gives each
 cause, which a gap's <code>kind</code> takes. Each row reads its walk's contig as
-it is stored. A stretch of an abridged walk the cut did not read, which
-has its length alone, has the <code>kind</code> <code>abridged</code>, a level that stays
+it is stored. A stretch of a haplotype the cut did not read in full,
+which has its length alone, has the <code>kind</code> <code>abridged</code>, a level that stays
 whatever words the key gives it: <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> labels it with the object's
-<code>abridged$label</code>, bandage-core's <code>length only: sequence not read yet</code>.
+<code>abridged$label</code>, <code>length only: sequence not read</code>, over
+<code>abridged$count</code>, such as <code>3 of 90 haplotypes</code>, and writes
+<code>abridged$marks</code>' <code>text</code>, such as <code>106 kb · length only</code>, inside each
+mark with room for it.
 Its row, which ribbons and blocks leave out, ends its line and readout
-<code>not compared</code>, and <code>unabridged</code> reads such a walk in full;
+<code>not compared</code>, and <code>unabridged</code> reads such a haplotype in full;
 and <code>links</code>, a row per ribbon from row
 <code>row</code> to the next, <code>a0</code>/<code>a1</code> along the upper bar and <code>b0</code>/<code>b1</code> along the
 lower, <code>b0 &gt; b1</code> where the lower walks it backwards; and <code>blocks</code>, a row

@@ -131,7 +131,7 @@ stretch shows them in reverse order</td>
 </tr>
 <tr class="even">
 <td>Charcoal</td>
-<td>off the GRCh38 path, by the reference’s name</td>
+<td>sequence not on GRCh38#0’s path, by the reference’s name</td>
 <td>Sequence on non-reference nodes. This sequence can still resemble
 the reference, as an extra repeat copy does</td>
 </tr>
@@ -143,14 +143,16 @@ is the block with the most bp. <code><a href="https://ggplot2.tidyverse.org/refe
 largest blocks</td>
 </tr>
 <tr class="even">
-<td>Hollow grey box</td>
-<td>length only: sequence not read yet</td>
-<td>A stretch of an abridged walk that the cut did not read, so only its
-length is known. It is drawn like the placeholder in a graph drawing,
-and its <code>kind</code> in <code>rows$runs</code> is
-<code>abridged</code>. The row gets no ribbons or letters, and its line
-ends <code>not compared</code>. <code>unabridged = TRUE</code> reads
-every such walk in full. Walk files only</td>
+<td>Pale grey, solid grey rim</td>
+<td>length only: sequence not read, over a count such as 3 of 90
+haplotypes</td>
+<td>A stretch of a haplotype that the cut did not read in full, so only
+its length is known. A mark with room carries its length inside, such as
+<code>106 kb · length only</code>. It takes the inks of the hollow mark
+in a graph drawing, and its <code>kind</code> in <code>rows$runs</code>
+is <code>abridged</code>. The row gets no ribbons or letters, and its
+line ends <code>not compared</code>. <code>unabridged = "HG002#1"</code>
+reads that haplotype in full. Walk files only</td>
 </tr>
 <tr class="odd">
 <td>White, dashed outline</td>

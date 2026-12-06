@@ -207,26 +207,44 @@ exactly one sequence name ends that way</li>
 <code>haplotypes</code> lists the <code>sample#haplotype</code>
 walks to include. The default is every walk</li>
 <li>
-<code>unabridged</code> chooses which abridged walks to read in
-full. A walk file stores the costliest walks of a dense stretch apart,
-and a cut that does not read one gets only the length of each stretch it
-walks off the reference, which draws as a hollow grey mark:
+<code>unabridged</code> chooses which haplotypes to read in full.
+Where haplotypes carry long extra sequence, such as a repeat array, a
+region can be too large to read whole. ggbandage reads as many
+haplotypes in full as it can and draws the rest of that sequence as
+hollow marks that show only its length:
 <ul>
 <li>
-<code>"auto"</code>, the default, reads every abridged walk in full
-when the cut then stays within the budgets the browser readers use, and
-none otherwise</li>
+<code>"auto"</code>, the default, reads as many haplotypes in full
+as fit</li>
 <li>
-<code>TRUE</code> reads every one, which can be slow over a dense
-region</li>
+<code>c("HG00097", "HG02055#1")</code> reads the haplotypes it names
+for certain, by sample, haplotype or full walk name, and then as many of
+the others as fit</li>
 <li>
-<code>FALSE</code> reads none</li>
+<code>TRUE</code> reads every haplotype for certain, which can be
+slow over a dense region</li>
 <li>
-<code>c("HG00097", "HG02055#1")</code> reads the walks it names, by
-sample, haplotype or full walk name</li>
-<li>A message says how many walks a cut left abridged</li>
+<code>FALSE</code> reads none in full</li>
+<li>Under <code>"auto"</code> or names, a message lists the haplotypes
+drawn as length only, and nothing is printed when every one was read. A
+haplotype asked for by name or by <code>TRUE</code> that cannot be read
+in full is an error</li>
 </ul>
 </li>
+</ul>
+<p>The 300 kb around LPA’s KIV-2 repeat is such a region:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">walks</span>, region <span class="op">=</span> <span class="st">"chr6:160,500,001-160,800,000"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; 291 of 463 haplotypes are drawn as length only over chr6:160500001-160800000: the sequence there was not read, to keep the cut small.</span></span>
+<span><span class="co">#&gt; - CHM13#0: 90 kb</span></span>
+<span><span class="co">#&gt; - HG00128#1: 90 kb</span></span>
+<span><span class="co">#&gt; - HG00128#2: 93 kb</span></span>
+<span><span class="co">#&gt; - HG00133#1: 106 kb</span></span>
+<span><span class="co">#&gt; - HG00133#2: 123 kb</span></span>
+<span><span class="co">#&gt; - and 286 more</span></span>
+<span><span class="co">#&gt; unabridged = c("CHM13#0") reads the ones you name; unabridged = TRUE reads every one and can be slow.</span></span></code></pre></div>
+<p>The other arguments of a walk file cut:</p>
+<ul>
 <li>
 <code>context</code> adds that many bp of reference past each end of
 the region. The default is the amount the browser readers keep</li>
@@ -249,7 +267,7 @@ between the shown nodes</li>
 <p><code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code> returns the region as GFA text. You can
 pass the text to any tool that reads GFA, such as odgi or ggtubemap’s
 <code>read_gfa()</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_gfa.html">bandage_gfa</a></span><span class="op">(</span><span class="va">walks</span>, region <span class="op">=</span> <span class="st">"chr6:160,616,004-160,646,753"</span>, haplotypes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00097#1"</span>, <span class="st">"HG00133#2"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="va">gfa</span>, <span class="st">"kiv2.gfa"</span><span class="op">)</span></span></code></pre></div>
 <p>Each W line in the output contains the haplotype’s contig and the
@@ -279,7 +297,7 @@ script runs. The default is <code>impg</code> on the
 <code>PATH</code>.</p>
 <p>ggbandage includes the RHD graph the script built, and <a href="https://gmod.org/ggbandage/articles/gallery.html#rhd-deletion-and-duplication-in-an-impg-syng-graph">the
 gallery</a> shows a figure of it:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rhd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"rhd.syng.gfa.gz"</span>, package <span class="op">=</span> <span class="st">"ggbandage"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">rhd</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>

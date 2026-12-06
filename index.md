@@ -80,11 +80,12 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 - `--refs GRCh38` means `region` is given in GRCh38 coordinates
 - `haplotypes` picks walks by the `sample#haplotype` part of their
   [PanSN](https://github.com/pangenome/PanSN-spec) name
-- `unabridged` chooses the abridged walks to read in full. A walk file
-  stores the costliest walks of a dense stretch apart, and by default a
-  cut reads them when that stays quick. Otherwise it draws a hollow grey
-  mark the length of each stretch, and `unabridged = TRUE` reads them
-  all
+- `unabridged` chooses the haplotypes to read in full. Where haplotypes
+  carry long extra sequence, such as a repeat array, a region can be too
+  large to read whole. ggbandage reads as many haplotypes in full as it
+  can, draws the rest of that sequence as hollow marks that show only
+  its length, and lists those haplotypes in a message.
+  `unabridged = "HG002#1"` reads one for certain
 
 ## Docs
 

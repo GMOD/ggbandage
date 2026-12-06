@@ -48,17 +48,20 @@ bandage_walk_steps(
 
 - unabridged:
 
-  on a walk file, the abridged walks to read in full. A walk file stores
-  the costliest walks of a dense stretch apart, abridged, and a cut that
-  does not read one gets only the length of each stretch it walks off
-  the reference, drawn as a hollow grey mark. `"auto"`, the default,
-  reads every one in full where the cut then keeps to the browser
-  readers' budgets, and none where it does not; `TRUE` reads every one
-  whatever it takes, which can be slow over a dense region; `FALSE`
-  reads none; and a character vector reads those it names by sample
+  on a walk file, the haplotypes to read in full. Where haplotypes carry
+  long extra sequence, such as a repeat array, a region can be too large
+  to read whole: a cut reads as many haplotypes in full as it can and
+  draws the rest of that sequence as hollow marks that show only its
+  length. `"auto"`, the default, does that, and a message lists the
+  haplotypes drawn as length only where there are any. A character
+  vector names haplotypes to read in full for certain, by sample
   (`"HG002"`), haplotype (`"HG002#1"`) or full walk name
-  (`"HG002#1#chr6"`). A cut that leaves walks abridged says how many in
-  a message, unless `FALSE` asked for that. The spec's `data.unabridged`
+  (`"HG002#1#chr6"`), before as many of the others as fit. `TRUE` reads
+  every one for certain, which can be slow over a dense region, and
+  `FALSE` reads none in full and says nothing. A haplotype asked for by
+  name or by `TRUE` that cannot be read in full is an error, and the
+  strings `"true"` and `"false"` are refused. The spec's
+  `data.unabridged`
 
 - context:
 
