@@ -247,7 +247,7 @@ walk_origin <- function(walk) {
 #'   only by those shown, and `data = list(reference = "R")` names the
 #'   reference walk. `sites = list(small = list(show = TRUE))` draws every
 #'   site at any size, and `ends = list(show = FALSE)` draws no tip where a
-#'   line leads outside the loaded region
+#'   line continues outside the region
 #' @return a `bandage_layout`: tables of the drawing, a row per point of each
 #'   stroke, with the grammar's fields as columns (nodes: `node`, `order`,
 #'   `depth`, `length`, `rank`, `position` with its `start` and `end`,
@@ -587,6 +587,7 @@ as_bandage_layout <- function(d, spec) {
   pass_runs <- frame(d$passRuns)
   pass_bars <- frame(d$passBars)
   graph_key <- frame(d$meta$graphKey)
+  graph_key_marks <- frame(d$meta$graphKeyMarks)
   pane <- list(x = c(d$pane$minX, d$pane$maxX), y = -c(d$pane$maxY, d$pane$minY))
 
   structure(
@@ -594,7 +595,8 @@ as_bandage_layout <- function(d, spec) {
       nodes = nodes, edges = edges, arrows = arrows, tips = tips, rows = rows,
       panels = panels, keys = keys, genes = genes, exons = exons,
       labels = labels, passes = passes, pass_runs = pass_runs, pass_bars = pass_bars,
-      sites = sites, graph_key = graph_key, pane = pane, spec = spec, meta = d$meta
+      sites = sites, graph_key = graph_key, graph_key_marks = graph_key_marks,
+      pane = pane, spec = spec, meta = d$meta
     ),
     class = "bandage_layout"
   )

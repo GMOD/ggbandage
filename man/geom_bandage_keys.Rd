@@ -17,5 +17,10 @@ under the panel's title, as \link[=autoplot.bandage_layout]{autoplot()} gives it
 \description{
 A bar of the walk's colour, or of the scale a shaded walk runs over, with
 its name and what it leaves out, at the top left of the panel; unfaceted,
-the rest of the graph's key follows.
+the rest of the graph's key follows. A deletion's row draws its arch, solid
+or dashed as the drawing paints it, from one reference node over a second
+to a third, \verb{deletion from K12 chr}, the nodes in the position colours where
+the key has them, and a line end's row its tip leaving a node,
+\verb{continues outside the region}, each as bandage-core draws it, from the
+layout's \code{graph_key_marks}.
 }

@@ -1,5 +1,13 @@
 # ggbandage (development version)
 
+- The key's marks read apart at a glance: a deletion's row draws its arch, solid
+  or dashed as the drawing paints it, over three reference nodes in the position
+  colours, `deletion from K12 chr`, where a bare arch said
+  `skips K12 chr sequence`, and its thickness rows say `deletion of 12 kb`; a
+  line end's row draws its tip leaving a node, `continues outside the region`;
+  and a plain link has no row. The swatches come from bandage-core's own
+  geometry, the object's new `graph_key_marks`, a row a point, and `graph_key`
+  has `motifWidth` where it had `dashed` and `arch`
 - A walk row's hollow mark keeps its words in a shorter figure: where
   `106 kb · length only` does not fit the mark at full size it is written
   smaller, down to 5.5 pt, then as the length alone, `106 kb`, and left out only

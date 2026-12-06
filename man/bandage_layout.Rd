@@ -126,7 +126,7 @@ walk file, the links taken by any haplotype between the nodes shown, not
 only by those shown, and \code{data = list(reference = "R")} names the
 reference walk. \code{sites = list(small = list(show = TRUE))} draws every
 site at any size, and \code{ends = list(show = FALSE)} draws no tip where a
-line leads outside the loaded region}
+line continues outside the region}
 }
 \value{
 a \code{bandage_layout}: tables of the drawing, a row per point of each

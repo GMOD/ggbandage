@@ -49,7 +49,24 @@ test_that("the key is bandage-core's graph key: each lifted walk, what the lift 
   k <- drawn_keys(ggplot2::autoplot(g), 8)
   expect_equal(k$labels, key_words(g))
   expect_equal(utils::head(k$labels, 3), c("K12", "IAI39", "other haplotypes"))
-  expect_true(all(c("Thickness", "skips K12 chr sequence") %in% k$labels))
+  expect_true(all(c("Thickness", "deletion from K12 chr") %in% k$labels))
+})
+
+test_that("a skip's swatch is core's motif: three nodes and its arch over them, as wide as core draws it", {
+  g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
+  skip <- key_rows(g)[key_rows(g)$text == "deletion from K12 chr", ]
+  marks <- g$graph_key_marks[g$graph_key_marks$key == "deletion", ]
+  expect_equal(skip$motif_px, g$graph_key$motifWidth[g$graph_key$key == "deletion"])
+  expect_equal(swatch_px(skip$swatch, skip$motif_px), skip$motif_px)
+  expect_equal(sort(unique(marks$shape)), c("curve", "fill"))
+  expect_equal(skip$motif[[1]], marks)
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  drawn <- swatch_grob(skip, 6, grid::unit(0.5, "npc"))$children
+  expect_equal(
+    unname(vapply(drawn, function(grob) class(grob)[1], "")),
+    c("polygon", "polygon", "polygon", "beziergrob")
+  )
 })
 
 test_that("under compress the key says node lengths are not to scale", {
@@ -1353,14 +1370,16 @@ test_that("the key's skip rows are bandage-core's, a graph with walks keying its
   g <- bandage_layout(pggb, width = 4000)
   skips <- g$graph_key[g$graph_key$section == "skips", ]
   expect_gt(nrow(skips), 0)
-  expect_true(any(skips$arch))
-  expect_false(any(skips$dashed))
+  marks <- g$graph_key_marks[g$graph_key_marks$key %in% skips$key, ]
+  expect_true(any(marks$shape == "curve"))
+  expect_false(any(nzchar(marks$dash)))
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   grobs <- key_grobs(key_rows(g), TRUE, 2000)$grobs
-  arches <- Filter(function(x) inherits(x, "beziergrob"), grobs)
-  dashes <- Filter(function(x) inherits(x, "segments") && identical(x$gp$lwd, px_linewidth(2) * ggplot2::.pt), grobs)
-  expect_length(arches, sum(skips$arch))
+  parts <- unlist(lapply(grobs, function(x) if (inherits(x, "gTree")) x$children else list(x)), recursive = FALSE)
+  arches <- Filter(function(x) inherits(x, "beziergrob"), parts)
+  dashes <- Filter(function(x) !identical(x$gp$lty, "solid") && !is.null(x$gp$lty), parts)
+  expect_length(arches, nrow(skips))
   expect_length(dashes, 0)
 })
 

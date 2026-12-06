@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_bandage_tips}
 \alias{geom_bandage_tips}
-\title{Tips at the ends of lines that lead on outside the loaded region}
+\title{Tips at the ends of lines that continue outside the region}
 \usage{
 geom_bandage_tips(
   mapping = NULL,

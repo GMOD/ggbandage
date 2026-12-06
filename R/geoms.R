@@ -309,7 +309,7 @@ tip_outline <- function(d) {
   )
 }
 
-#' Tips at the ends of lines that lead on outside the loaded region
+#' Tips at the ends of lines that continue outside the region
 #'
 #' A small open arrow tip in the line's colour, its apex on the line's tip,
 #' drawn where the loaded data shows the line's sequence goes on: a haplotype
@@ -331,14 +331,6 @@ geom_bandage_tips <- function(mapping = NULL, data = NULL,
     inherit.aes = FALSE, show.legend = FALSE,
     params = list(background = background, ...)
   )
-}
-
-# How far a tip's arms run back along a line `half` px wide each side and out
-# from it, as bandage-core's tipSize gives them
-tip_size <- function(half) {
-  angle <- 32.5 * pi / 180
-  side <- max(5 * sin(angle), half + 2.15)
-  list(back = side / tan(angle), side = side)
 }
 
 # Each head's tip, left barb, notch and right barb, a column each, in px off
@@ -531,8 +523,8 @@ key_rows <- function(model, dropped = character()) {
   rows <- data.frame(
     strong = k$strong, text = k$text, under = k$under, swatch = k$swatch,
     colour = k$color, alpha = k$alpha, stops = k$stops,
-    px = as.numeric(k$px), dashed = as.logical(k$dashed), arch = as.logical(k$arch),
-    rim = k$rim, rim_px = as.numeric(k$rimPx),
+    px = as.numeric(k$px), motif = motifs_of(model$graph_key_marks, k$key),
+    motif_px = as.numeric(k$motifWidth), rim = k$rim, rim_px = as.numeric(k$rimPx),
     stringsAsFactors = FALSE
   )
   headed <- which(k$group %in% c("Thickness", "Node thickness", "Link thickness") & !duplicated(k$group))
@@ -545,7 +537,9 @@ key_rows <- function(model, dropped = character()) {
 key_entry <- function(strong = "", text = "", swatch = "", stops = "") {
   data.frame(
     strong = strong, text = text, under = "", swatch = swatch, colour = "", alpha = 1,
-    stops = stops, px = NA_real_, dashed = FALSE, arch = FALSE, rim = "", rim_px = NA_real_
+    stops = stops, px = NA_real_, motif = I(rep(list(NULL), max(lengths(list(strong, text, swatch, stops))))),
+    motif_px = NA_real_,
+    rim = "", rim_px = NA_real_
   )
 }
 
@@ -553,7 +547,7 @@ empty_key <- function() {
   data.frame(
     strong = character(), text = character(), under = character(), swatch = character(),
     colour = character(), alpha = numeric(), stops = character(), px = numeric(),
-    dashed = logical(), arch = logical(), rim = character(), rim_px = numeric()
+    motif = I(list()), motif_px = numeric(), rim = character(), rim_px = numeric()
   )
 }
 
@@ -567,7 +561,7 @@ walk_bars <- function(model) {
   data.frame(
     strong = k$walk, text = k$note, under = k$scale, swatch = ifelse(shades, "scale", "swatch"),
     colour = ifelse(shades, "", k$stops), alpha = 1, stops = ifelse(shades, k$stops, ""),
-    px = NA_real_, dashed = FALSE, arch = FALSE, rim = "", rim_px = NA_real_,
+    px = NA_real_, motif = I(rep(list(NULL), nrow(k))), motif_px = NA_real_, rim = "", rim_px = NA_real_,
     panel = factor(k$panel, levels = model$panels$panel)
   )
 }
@@ -580,7 +574,7 @@ GeomBandageKey <- ggplot2::ggproto("GeomBandageKey", ggplot2::Geom,
   required_aes = c("swatch", "text"),
   default_aes = ggplot2::aes(
     strong = "", under = "", ink = "", alpha = 1, stops = "", px = NA,
-    dashed = FALSE, arch = FALSE, rim = "", rim_px = NA
+    motif = list(NULL), motif_px = NA, rim = "", rim_px = NA
   ),
   extra_params = c("na.rm", "text"),
   draw_panel = function(data, panel_params, coord, text = TRUE) {
@@ -605,10 +599,46 @@ makeContent.bandage_keys <- function(x) {
 key_font <- grid::gpar(fontsize = 8.25, col = "grey15")
 key_bold <- grid::gpar(fontsize = 8.25, col = "grey15", fontface = "bold")
 
-# px a swatch takes along the line: a scale's or a thickness's bar, a mark's
-# square, or nothing for a note
-swatch_px <- function(swatch) {
-  ifelse(swatch %in% c("scale", "width"), 48, ifelse(nzchar(swatch), 18, 0))
+# px a swatch takes along the line: a scale's or a thickness's bar, a motif
+# as wide as core draws it, a mark's square, or nothing for a note
+swatch_px <- function(swatch, motif_px = NA_real_) {
+  ifelse(
+    swatch %in% c("scale", "width"), 48,
+    ifelse(!is.na(motif_px), pmax(18, motif_px), ifelse(nzchar(swatch), 18, 0))
+  )
+}
+
+# Each entry's motif, its nodes and strokes as core's keyMotif draws them and
+# figureData lists them in graph_key_marks, a row a point; none for the rest
+motifs_of <- function(marks, keys) {
+  I(lapply(keys, function(key) if (key %in% marks$key) marks[marks$key == key, ]))
+}
+
+# A dash in px as an lty, in multiples of the line's width
+dash_lty <- function(dash, lwd) {
+  steps <- as.numeric(strsplit(dash, " ", fixed = TRUE)[[1]]) / lwd
+  paste(sprintf("%X", pmin(15, pmax(1, round(steps)))), collapse = "")
+}
+
+# A motif's parts at `at` px along the line whose middle is `mid`: a node's
+# corners filled, a stroke's points joined by lines or as one Bezier curve
+motif_grob <- function(motif, at, mid) {
+  grid::gTree(children = do.call(grid::gList, lapply(split(motif, motif$part), function(p) {
+    x <- px(at + p$x)
+    y <- mid - px(p$y)
+    ink <- ggplot2::alpha(p$color[1], p$alpha[1])
+    if (p$shape[1] == "fill") {
+      grid::polygonGrob(x, y, gp = grid::gpar(col = NA, fill = ink))
+    } else {
+      lwd <- p$lineWidth[1]
+      round <- isTRUE(p$round[1])
+      gp <- grid::gpar(
+        col = ink, lwd = lwd, lty = if (nzchar(p$dash[1])) dash_lty(p$dash[1], lwd) else "solid",
+        lineend = if (round) "round" else "butt", linejoin = if (round) "round" else "mitre"
+      )
+      if (p$shape[1] == "curve") grid::bezierGrob(x, y, gp = gp) else grid::linesGrob(x, y, gp = gp)
+    }
+  })))
 }
 
 # One entry's swatch at `at` px along the line whose middle is `mid`
@@ -630,16 +660,9 @@ swatch_grob <- function(k, at, mid) {
       x(1), mid, px(16), px(8), just = "left", r = grid::unit(0.5, "snpc"),
       gp = grid::gpar(col = k$rim, fill = ink(), lwd = lwd(k$rim_px))
     ),
-    line = if (isTRUE(k$arch)) {
-      grid::bezierGrob(
-        x(c(2, 20 / 3, 34 / 3, 16)), mid + px(c(-4, 4, 4, -4)),
-        gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")
-      )
-    } else if (isTRUE(k$dashed)) {
-      grid::segmentsGrob(x(0), mid, x(18), mid, gp = grid::gpar(col = ink(), lwd = lwd(2), lty = "22", lineend = "butt"))
-    } else {
-      grid::segmentsGrob(x(5), mid, x(13), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt"))
-    },
+    line = grid::segmentsGrob(x(5), mid, x(13), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")),
+    skip = ,
+    lineEnd = motif_grob(k$motif[[1]], at, mid),
     outline = grid::roundrectGrob(
       x(1), mid, px(16), px(10), just = "left", r = grid::unit(0.4, "snpc"),
       gp = grid::gpar(col = ink(), fill = NA, lwd = lwd(2))
@@ -649,16 +672,6 @@ swatch_grob <- function(k, at, mid) {
       x(0), mid + px(c(3, 0, -3)), x(18), mid + px(c(3, 0, -3)),
       gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")
     ),
-    lineEnd = {
-      tip <- tip_size(0.75)
-      grid::gList(
-        grid::segmentsGrob(x(0.75), mid, x(17), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "round")),
-        grid::linesGrob(
-          x(17 - c(tip$back, 0, tip$back)), mid + px(c(tip$side, 0, -tip$side)),
-          gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "round", linejoin = "round")
-        )
-      )
-    },
     heads = grid::segmentsGrob(
       x(0), mid, x(c(9, 18)), mid,
       arrow = grid::arrow(angle = 25, length = px(5), type = "closed"),
@@ -671,7 +684,7 @@ swatch_grob <- function(k, at, mid) {
 entry_words <- function(k, text) {
   said <- function(words, font) if (text && nzchar(words)) grid::textGrob(words, just = "left", gp = font)
   wide_of <- function(g) if (is.null(g)) 0 else width_px(grid::grobWidth(g))
-  bar <- swatch_px(k$swatch)
+  bar <- swatch_px(k$swatch, k$motif_px)
   e <- list(
     bar = bar, gap = if (bar > 0) 5 else 0,
     strong = said(k$strong, key_bold), words = said(k$text, key_font), under = said(k$under, key_font)
@@ -751,7 +764,12 @@ heightDetails.bandage_key_guide <- function(x) {
 #'
 #' A bar of the walk's colour, or of the scale a shaded walk runs over, with
 #' its name and what it leaves out, at the top left of the panel; unfaceted,
-#' the rest of the graph's key follows.
+#' the rest of the graph's key follows. A deletion's row draws its arch, solid
+#' or dashed as the drawing paints it, from one reference node over a second
+#' to a third, `deletion from K12 chr`, the nodes in the position colours where
+#' the key has them, and a line end's row its tip leaving a node,
+#' `continues outside the region`, each as bandage-core draws it, from the
+#' layout's `graph_key_marks`.
 #' @inheritParams geom_bandage_nodes
 #' @param text write each entry's words beside its bar; faceted, the panel's
 #'   title already does. A bar without its words stands just above the panel,
@@ -764,7 +782,7 @@ geom_bandage_keys <- function(data = NULL, text = TRUE) {
     data = table_from(data, keys_of),
     mapping = ggplot2::aes(
       swatch = swatch, text = text, strong = strong, under = under, ink = colour,
-      alpha = I(alpha), stops = stops, px = px, dashed = dashed, arch = arch, rim = rim, rim_px = rim_px
+      alpha = I(alpha), stops = stops, px = px, motif = motif, motif_px = motif_px, rim = rim, rim_px = rim_px
     ),
     inherit.aes = FALSE, show.legend = FALSE,
     params = list(text = text)
