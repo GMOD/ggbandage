@@ -142,7 +142,8 @@ stays whatever words the key gives it:
 labels it with the object's `abridged$label`,
 `length only: sequence not read`, over `abridged$count`, such as
 `3 of 90 haplotypes`, and writes `abridged$marks`' `text`, such as
-`106 kb · length only`, inside each mark with room for it. Its row,
+`106 kb · length only`, inside each mark with room for it, shrunk to fit
+down to 5.5 pt, or its `short`, `106 kb`, where only that fits. Its row,
 which ribbons and blocks leave out, ends its line and readout
 `not compared`, and `unabridged` reads such a haplotype in full; and
 `links`, a row per ribbon from row `row` to the next, `a0`/`a1` along

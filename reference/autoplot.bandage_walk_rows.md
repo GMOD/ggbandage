@@ -14,14 +14,15 @@ the three largest blocks are filled and the rest grey, except under
 under a solid grey rim, is a stretch of a haplotype the cut did not read
 in full, which has its length alone: it is drawn in the inks of the
 graph's hollow mark, with its length and `length only` inside where it
-has room, and keyed `length only: sequence not read` over the haplotypes
-that have one, such as `3 of 90 haplotypes`. White chevrons pointing
-left mark a stretch walked against the reference's strand. White under a
-hairline is sequence the bar does not draw: for a cut from a walk file,
-dashed where the walk is away from the window, elsewhere on the
-reference or left out of the graph, drawn no wider than a small fixed
-share of the reference's bar and crossed by a slash where that shortens
-it, solid dark where a departure says the graph lacks it or the
+has room, in smaller text down to 5.5 pt or as its length alone where
+that is what fits, and keyed `length only: sequence not read` over the
+haplotypes that have one, such as `3 of 90 haplotypes`. White chevrons
+pointing left mark a stretch walked against the reference's strand.
+White under a hairline is sequence the bar does not draw: for a cut from
+a walk file, dashed where the walk is away from the window, elsewhere on
+the reference or left out of the graph, drawn no wider than a small
+fixed share of the reference's bar and crossed by a slash where that
+shortens it, solid dark where a departure says the graph lacks it or the
 haplotype has no step on the reference across the window, and dotted
 where it is the walk's own sequence the cut did not read. The line past
 a bar gives `// N kb` for the bp its slashes stand for; the rest, as
