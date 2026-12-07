@@ -2,6 +2,13 @@
 
 ## ggbandage (development version)
 
+- Node names from `labels = list(nodes = list(field = ))` no longer
+  cover each other: a name with no free spot along its node stands
+  beside it on a leader, and no length covers a name.
+  `lengths = list(show = FALSE)` hides loop lengths too. A gene’s leader
+  stops at its exon outline near the pin, the thickness key writes no “0
+  walks” row, and a walk facet’s panels follow the order `walks` names
+  them (bandage-core 27.2.1)
 - [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
   draws walks that share blocks in many orders, such as a mitochondrial
   genome’s circles, each as a row of block arrows on its own bp,
