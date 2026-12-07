@@ -2,7 +2,7 @@
 % Please edit documentation in R/geoms.R
 \name{geom_bandage_labels}
 \alias{geom_bandage_labels}
-\title{Node lengths and pass names, where the Bandage view writes them}
+\title{Node lengths, node names and pass names, where the Bandage view writes them}
 \usage{
 geom_bandage_labels(data = NULL)
 }
@@ -10,14 +10,17 @@ geom_bandage_labels(data = NULL)
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 }
 \value{
-the leaders and the labels of the lengths, then the leaders, the
-dots and the names of the passes, five layers
+the node names, the leaders and the labels of the lengths, then
+the leaders, the dots and the names of the passes, six layers
 }
 \description{
 Each placeholder's length, the bp of a stretch the cut did not read, and
 every node's where node lengths are on (\code{nodeLengths} when the layout is
 made, else bandage-core's default), on a pale backing at the place the Bandage view gives it, with a leader to its loop
-where the label stands off. A walk lifted by pass has each pass named in
+where the label stands off. Where the layout states
+\code{labels = list(nodes = list(field = ))}, each node's value of that field,
+such as a name from the \code{nodes} table, in bold on a white backing at the
+middle of the node. A walk lifted by pass has each pass named in
 the pass's colour beside one of its threads, with a leader in that colour
 to a dot on the thread.
 \link[=autoplot.bandage_layout]{autoplot()} adds it.

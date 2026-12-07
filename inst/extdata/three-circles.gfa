@@ -1,0 +1,20 @@
+S	a	*	LN:i:100
+S	b	*	LN:i:400
+S	c	*	LN:i:300
+S	d	*	LN:i:200
+S	e	*	LN:i:250
+S	f	*	LN:i:150
+L	a	+	b	+	0M
+L	b	+	c	+	0M
+L	c	+	d	+	0M
+L	d	+	a	+	0M
+L	a	+	c	-	0M
+L	c	-	b	-	0M
+L	b	-	e	+	0M
+L	e	+	a	+	0M
+L	b	+	f	+	0M
+L	f	+	a	+	0M
+L	a	+	c	+	0M
+P	one	a+,b+,c+,d+	*
+P	two	a+,c-,b-,e+	*
+P	three	a+,b+,f+,a+,c+,d+	*

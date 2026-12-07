@@ -1,0 +1,11 @@
+S	a	*	LN:i:300
+S	b	*	LN:i:200
+S	c	*	LN:i:400
+S	d	*	LN:i:250
+L	a	+	b	+	0M
+L	b	+	c	+	0M
+L	c	+	a	+	0M
+L	a	+	d	+	0M
+L	d	+	a	+	0M
+P	ring	a+,b+,c+	*
+P	twice	a+,b+,c+,a+,d+	*

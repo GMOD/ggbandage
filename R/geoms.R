@@ -377,26 +377,44 @@ placed_labels <- function(data, kinds, ink, params, mapping = ggplot2::aes(),
   )
 }
 
-#' Node lengths and pass names, where the Bandage view writes them
+#' Node lengths, node names and pass names, where the Bandage view writes them
 #'
 #' Each placeholder's length, the bp of a stretch the cut did not read, and
 #' every node's where node lengths are on (`nodeLengths` when the layout is
 #' made, else bandage-core's default), on a pale backing at the place the Bandage view gives it, with a leader to its loop
-#' where the label stands off. A walk lifted by pass has each pass named in
+#' where the label stands off. Where the layout states
+#' `labels = list(nodes = list(field = ))`, each node's value of that field,
+#' such as a name from the `nodes` table, in bold on a white backing at the
+#' middle of the node. A walk lifted by pass has each pass named in
 #' the pass's colour beside one of its threads, with a leader in that colour
 #' to a dot on the thread.
 #' [autoplot()][autoplot.bandage_layout] adds it.
 #' @inheritParams geom_bandage_nodes
-#' @return the leaders and the labels of the lengths, then the leaders, the
-#'   dots and the names of the passes, five layers
+#' @return the node names, the leaders and the labels of the lengths, then
+#'   the leaders, the dots and the names of the passes, six layers
 #' @export
 geom_bandage_labels <- function(data = NULL) {
   c(
+    list(node_names(data)),
     placed_labels(
       data, c("placeholder", "length"), SIZE_INK,
       list(colour = SIZE_INK, fill = ggplot2::alpha("white", 0.8), border.colour = NA)
     ),
     pass_labels(data)
+  )
+}
+
+# Each node's name in bold on a white backing at the middle of the node
+node_names <- function(data) {
+  ggplot2::layer(
+    geom = ggplot2::GeomLabel, stat = "identity", position = "identity",
+    data = table_from(data, function(m) m$labels[m$labels$kind == "name", ]),
+    mapping = ggplot2::aes(x = x, y = y, label = text, size = I(px_size(size))),
+    inherit.aes = FALSE, show.legend = FALSE,
+    params = list(
+      colour = SIZE_INK, fill = ggplot2::alpha("white", 0.85), border.colour = NA,
+      fontface = "bold", label.padding = grid::unit(1.5, "pt"), label.r = grid::unit(2, "pt")
+    )
   )
 }
 

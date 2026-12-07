@@ -63,7 +63,8 @@ among several names \code{"auto"}, \code{"all"} and \code{"none"} are names. The
 \value{
 a data frame of \code{walk}, as \code{sample#haplotype#contig:start-end} for
 a W line or the path's name for a P line; \code{step}, from 1 in each line;
-\code{node}; \code{pass}; and \code{start} and \code{end}, bp from the line's first base
+\code{node}; \code{strand}, \code{"-"} where the step reads the node backwards; \code{pass};
+and \code{start} and \code{end}, bp from the line's first base
 }
 \description{
 The walks (W and P lines) of the GFA that \code{\link[=bandage_gfa]{bandage_gfa()}} returns, a row

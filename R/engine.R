@@ -95,7 +95,8 @@ bandage_gfa <- function(gfa, region = NULL, haplotypes = NULL, unabridged = "aut
 #' @inheritParams bandage_gfa
 #' @return a data frame of `walk`, as `sample#haplotype#contig:start-end` for
 #'   a W line or the path's name for a P line; `step`, from 1 in each line;
-#'   `node`; `pass`; and `start` and `end`, bp from the line's first base
+#'   `node`; `strand`, `"-"` where the step reads the node backwards; `pass`;
+#'   and `start` and `end`, bp from the line's first base
 #' @export
 bandage_walk_steps <- function(gfa, region = NULL, haplotypes = NULL, unabridged = "auto",
                                context = NULL) {
@@ -108,24 +109,32 @@ bandage_walk_steps <- function(gfa, region = NULL, haplotypes = NULL, unabridged
       ranged <- grepl("^[0-9]+$", f[5]) && grepl("^[0-9]+$", f[6])
       list(
         name = paste0(f[2], "#", f[3], "#", f[4], if (ranged) paste0(":", f[5], "-", f[6])),
-        nodes = regmatches(f[7], gregexpr("[^<>]+", f[7]))[[1]]
+        nodes = regmatches(f[7], gregexpr("[^<>]+", f[7]))[[1]],
+        strands = ifelse(regmatches(f[7], gregexpr("[<>]", f[7]))[[1]] == "<", "-", "+")
       )
     }),
     lapply(records("P\t"), function(f) {
-      list(name = f[2], nodes = sub("[+-]$", "", strsplit(f[3], ",", fixed = TRUE)[[1]]))
+      steps <- strsplit(f[3], ",", fixed = TRUE)[[1]]
+      list(
+        name = f[2], nodes = sub("[+-]$", "", steps),
+        strands = ifelse(endsWith(steps, "-"), "-", "+")
+      )
     })
   )
-  empty <- data.frame(walk = character(), step = integer(), node = character(), start = numeric(), end = numeric())
+  empty <- data.frame(
+    walk = character(), step = integer(), node = character(), strand = character(),
+    start = numeric(), end = numeric()
+  )
   steps <- do.call(rbind, c(list(empty), lapply(Filter(function(w) length(w$nodes) > 0, walks), function(w) {
     length <- unname(bp[w$nodes])
     length[is.na(length)] <- 0
     data.frame(
-      walk = w$name, step = seq_along(w$nodes), node = w$nodes,
+      walk = w$name, step = seq_along(w$nodes), node = w$nodes, strand = w$strands,
       start = cumsum(length) - length, end = cumsum(length)
     )
   })))
   steps$pass <- stats::ave(seq_len(nrow(steps)), walk_base(steps$walk), steps$node, FUN = seq_along) - 1L
-  steps[c("walk", "step", "node", "pass", "start", "end")]
+  steps[c("walk", "step", "node", "strand", "pass", "start", "end")]
 }
 
 segment_bp <- function(fields) {
@@ -245,7 +254,16 @@ walk_origin <- function(walk) {
 #'   ones the arguments state: `data = list(links = "between")` draws, on a
 #'   walk file, the links taken by any haplotype between the nodes shown, not
 #'   only by those shown, and `data = list(reference = "R")` names the
-#'   reference walk. `sites = list(small = list(show = TRUE))` draws every
+#'   reference walk, which genes are pinned on.
+#'   `layout = list(mode = "force", along = "R")` lays the graph out along
+#'   walk R whatever the reference, so layouts that differ only in their
+#'   reference or genes share one map. `data = list(nodes = list(url = ))`
+#'   names a node table, a TSV whose header starts `node` with a row per node
+#'   by its segment name, or `data = list(nodes = <data frame>)` gives one;
+#'   each other column becomes a node field, which
+#'   `labels = list(nodes = list(field = "label"))` writes on each node and
+#'   `nodes = list(encoding = list(color = list(field = )))` may colour by.
+#'   `sites = list(small = list(show = TRUE))` draws every
 #'   site at any size, and `ends = list(show = FALSE)` draws no tip where a
 #'   line continues outside the region
 #' @return a `bandage_layout`: tables of the drawing, a row per point of each
@@ -266,17 +284,20 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
   unabridged <- stated_unabridged(unabridged, !missing(unabridged), parts$data$unabridged)
   parts$data$unabridged <- NULL
   src <- graph_source(gfa, region, haplotypes, unabridged, context, links)
+  table <- node_table(parts$data$nodes)
+  parts$data$nodes <- NULL
   spec <- graph_spec(
     gfa, layout, walks, facet, ncol, width, height, region, genes,
-    haplotypes, unabridged, context, frequencies, parts
+    haplotypes, unabridged, context, frequencies, parts, table$url
   )
   json <- engine()$call(
-    "(source, name, spec, genes) => bandage.figure(source, name, spec, genes).then(JSON.stringify)",
-    src$source, src$name, spec, gene_source(spec$genes$data),
+    "(source, name, spec, genes, nodes) => bandage.figure(source, name, spec, genes, nodes).then(JSON.stringify)",
+    src$source, src$name, spec, gene_source(spec$genes$data), table$text,
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
   say_length_only(d$message)
+  warn_unheld_columns(d$fallbacks)
   warn_unmatched(d, unlist(d$unmatchedWalks))
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
@@ -288,7 +309,8 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
 # The spec the arguments state, in the grammar's spelling, lists where JSON
 # needs arrays
 graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
-                       genes, haplotypes, unabridged, context, frequencies, parts) {
+                       genes, haplotypes, unabridged, context, frequencies, parts,
+                       nodes = NULL) {
   data <- Filter(Negate(is.null), list(
     url = gfa,
     format = list(type = if (is_walk_file(gfa)) "walks" else if (is_tabix_graph(gfa)) "tabix" else "gfa"),
@@ -296,7 +318,8 @@ graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
     haplotypes = if (length(haplotypes)) as.list(haplotypes),
     unabridged = if (!identical(unabridged, "auto")) unabridged,
     context = context,
-    frequencies = if (!is.null(frequencies)) frequency_map(frequencies)
+    frequencies = if (!is.null(frequencies)) frequency_map(frequencies),
+    nodes = if (!is.null(nodes)) list(url = nodes)
   ))
   stated <- Filter(Negate(is.null), list(
     width = width,
@@ -375,6 +398,33 @@ warn_unmatched <- function(d, missing = unlist(d$unmatched)) {
 
 listed <- function(x, n) {
   paste0(paste(utils::head(x, n), collapse = ", "), if (length(x) > n) ", ...")
+}
+
+# A node table's file and text, from the spec's data.nodes or a data frame,
+# which is written to a TSV first
+node_table <- function(nodes) {
+  if (is.null(nodes)) {
+    return(list())
+  }
+  url <- if (!is.data.frame(nodes)) {
+    nodes$url
+  } else {
+    if (names(nodes)[1] != "node") {
+      stop("a node table's first column is node, not ", names(nodes)[1], call. = FALSE)
+    }
+    file <- tempfile(fileext = ".tsv")
+    utils::write.table(nodes, file, sep = "\t", quote = FALSE, row.names = FALSE)
+    file
+  }
+  list(url = url, text = read_text(url))
+}
+
+# A node channel naming a column no node has draws as unset
+warn_unheld_columns <- function(fallbacks) {
+  unheld <- fallbacks$path %in% c("labels.nodes.field", "nodes.encoding.color.field")
+  for (i in which(unheld)) {
+    warning(sprintf("%s %s", fallbacks$path[i], fallbacks$reason[i]), call. = FALSE)
+  }
 }
 
 frequency_map <- function(x) {

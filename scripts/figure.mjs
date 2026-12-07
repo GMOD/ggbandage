@@ -9,8 +9,10 @@ import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
 import { shownGenes } from '@jbrowse/bandage-core/figureScene'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
+import { genesFromText } from '@jbrowse/bandage-core/genes/geneFiles'
 import { nameable } from '@jbrowse/bandage-core/genes/geneNames'
 import { GAP_CAUSE_TEXT } from '@jbrowse/bandage-core/gfa/departures'
+import { nodeTableFromText } from '@jbrowse/bandage-core/nodeTable'
 import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
@@ -115,11 +117,15 @@ function paneOf(layout, spec) {
   return viewportOf(fit, axisScaleOf(fit.scale, pixelRows), width, height)
 }
 
-export async function figure(source, name, given, genes) {
+// R sends NULL as {}
+const tableOf = nodes =>
+  typeof nodes === 'string' ? nodeTableFromText(nodes) : undefined
+
+export async function figure(source, name, given, genes, nodes) {
   const stated = graphSpecOf(given)
   const { graph: read, region, abridged, message } = await held(source, stated)
   const spec = withRegion(stated, region)
-  const { graph, layout } = await laidOutGraph(read, name, spec)
+  const { graph, layout } = await laidOutGraph(read, name, spec, tableOf(nodes))
   const pins = geneSource(genes)
   const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
   const d = figureData(graph, layout, { spec, genes: pinned.genes, abridged })
@@ -157,6 +163,17 @@ export const statedSpec = given =>
 
 function columns(records, keys) {
   return Object.fromEntries(keys.map(k => [k, records.map(r => r[k])]))
+}
+
+// A gene file's features as they lie on their sequences, as core reads them
+export function geneFeatures(text, format) {
+  return columns(genesFromText(text, format), [
+    'name',
+    'refName',
+    'start',
+    'end',
+    'strand',
+  ])
 }
 
 // cutRows' rows and runs, with ribbons joining the nodes neighbouring rows
