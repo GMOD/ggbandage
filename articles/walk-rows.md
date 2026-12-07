@@ -127,12 +127,12 @@ opposite ways.
 
 The *Toxoplasma gondii* mitochondrial genome is 21 blocks on circles of
 many orders, from Namasivayam et al. 2021, as
-[pantubemap](https://github.com/cmdcolin/pantubemap) rebuilds it from
-public data:
+[pantubemap](https://github.com/GMOD/pantubemap) rebuilds it from public
+data:
 
 ``` r
 
-toxo <- "https://raw.githubusercontent.com/cmdcolin/pantubemap/main/exampleData/toxo-mt-paper/"
+toxo <- "https://raw.githubusercontent.com/GMOD/pantubemap/main/exampleData/toxo-mt-paper/"
 rows <- bandage_synteny_rows(
   paste0(toxo, "toxo-mt-paper.gfa"),
   walks = c("circle7", "circle8", "circle5", "circle6", "circle4", "circle3", "circle9", "circle2", "circle1"),

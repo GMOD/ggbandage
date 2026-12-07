@@ -317,10 +317,10 @@ pairs once per pass. A ribbon is straight where the rows hold the node
 at the same place, slanted where it sits further along one of them, and
 twisted where they read it opposite ways.</p>
 <p>The <em>Toxoplasma gondii</em> mitochondrial genome is 21 blocks on
-circles of many orders, from Namasivayam et al. 2021, as <a href="https://github.com/cmdcolin/pantubemap" class="external-link">pantubemap</a> rebuilds it
+circles of many orders, from Namasivayam et al. 2021, as <a href="https://github.com/GMOD/pantubemap" class="external-link">pantubemap</a> rebuilds it
 from public data:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">toxo</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/cmdcolin/pantubemap/main/exampleData/toxo-mt-paper/"</span></span>
+<code class="sourceCode R"><span><span class="va">toxo</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/GMOD/pantubemap/main/exampleData/toxo-mt-paper/"</span></span>
 <span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_synteny_rows.html">bandage_synteny_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">toxo</span>, <span class="st">"toxo-mt-paper.gfa"</span><span class="op">)</span>,</span>
 <span>  walks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"circle7"</span>, <span class="st">"circle8"</span>, <span class="st">"circle5"</span>, <span class="st">"circle6"</span>, <span class="st">"circle4"</span>, <span class="st">"circle3"</span>, <span class="st">"circle9"</span>, <span class="st">"circle2"</span>, <span class="st">"circle1"</span><span class="op">)</span>,</span>
