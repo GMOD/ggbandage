@@ -385,17 +385,20 @@ placed_labels <- function(data, kinds, ink, params, mapping = ggplot2::aes(),
 #' where the label stands off. Where the layout states
 #' `labels = list(nodes = list(field = ))`, each node's value of that field,
 #' such as a name from the `nodes` table, in bold on a white backing at the
-#' middle of the node. A walk lifted by pass has each pass named in
+#' middle of the node, a quarter of the way along it, or beside it on a leader
+#' where other labels hold every spot along it. A walk lifted by pass has each
+#' pass named in
 #' the pass's colour beside one of its threads, with a leader in that colour
 #' to a dot on the thread.
 #' [autoplot()][autoplot.bandage_layout] adds it.
 #' @inheritParams geom_bandage_nodes
-#' @return the node names, the leaders and the labels of the lengths, then
-#'   the leaders, the dots and the names of the passes, six layers
+#' @return the node names' leaders and the names, the leaders and the labels
+#'   of the lengths, then the leaders, the dots and the names of the passes,
+#'   seven layers
 #' @export
 geom_bandage_labels <- function(data = NULL) {
   c(
-    list(node_names(data)),
+    node_names(data),
     placed_labels(
       data, c("placeholder", "length"), SIZE_INK,
       list(colour = SIZE_INK, fill = ggplot2::alpha("white", 0.8), border.colour = NA)
@@ -404,16 +407,30 @@ geom_bandage_labels <- function(data = NULL) {
   )
 }
 
-# Each node's name in bold on a white backing at the middle of the node
+# Each node's name in bold on a white backing on its node, or beside it on a
+# leader
 node_names <- function(data) {
-  ggplot2::layer(
-    geom = ggplot2::GeomLabel, stat = "identity", position = "identity",
-    data = table_from(data, function(m) m$labels[m$labels$kind == "name", ]),
-    mapping = ggplot2::aes(x = x, y = y, label = text, size = I(px_size(size))),
-    inherit.aes = FALSE, show.legend = FALSE,
-    params = list(
-      colour = SIZE_INK, fill = ggplot2::alpha("white", 0.85), border.colour = NA,
-      fontface = "bold", label.padding = grid::unit(1.5, "pt"), label.r = grid::unit(2, "pt")
+  names <- function(m) m$labels[m$labels$kind == "name", ]
+  list(
+    ggplot2::layer(
+      geom = ggplot2::GeomSegment, stat = "identity", position = "identity",
+      data = table_from(data, function(m) {
+        l <- names(m)
+        l[!is.na(l$x1), ]
+      }),
+      mapping = ggplot2::aes(x = x1, y = y1, xend = x2, yend = y2),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(colour = SIZE_INK, alpha = 0.6, linewidth = px_linewidth(0.8))
+    ),
+    ggplot2::layer(
+      geom = ggplot2::GeomLabel, stat = "identity", position = "identity",
+      data = table_from(data, names),
+      mapping = ggplot2::aes(x = x, y = y, label = text, size = I(px_size(size))),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(
+        colour = SIZE_INK, fill = ggplot2::alpha("white", 0.85), border.colour = NA,
+        fontface = "bold", label.padding = grid::unit(1.5, "pt"), label.r = grid::unit(2, "pt")
+      )
     )
   )
 }
