@@ -12,8 +12,8 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^13.2.4
-        version: 13.2.4
+        specifier: ^13.3.0
+        version: 13.3.0
       '@gmod/tabix':
         specifier: 3.13.1
         version: 3.13.1
@@ -201,8 +201,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@13.2.4':
-    resolution: {integrity: sha512-ZBTA/e5S0MaJ/mZSUBCZCn2AllJw7t2//uDHsznYQejtOxsbHcDLu8NJD/ajLkG/dyWRQohYea/AV5cSCbB6lA==}
+  '@gmod/gfa-tabix@13.3.0':
+    resolution: {integrity: sha512-NJGhIMD3lEoQ4VfIffHcwUvtVd6tezT5hLxW1wXsnvFDxiVgC+SgfIQ2+xUb6qozVCz7RXLCD8CRjRRMMKSFkA==}
     engines: {node: '>=20'}
 
   '@gmod/gfa@1.1.0':
@@ -677,7 +677,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.7.1
 
-  '@gmod/gfa-tabix@13.2.4':
+  '@gmod/gfa-tabix@13.3.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
@@ -698,7 +698,7 @@ snapshots:
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.1.0
-      '@gmod/gfa-tabix': 13.2.4
+      '@gmod/gfa-tabix': 13.3.0
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.0.2
       '@jbrowse/graph-fold': 2.2.0
