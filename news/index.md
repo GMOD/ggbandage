@@ -2,6 +2,12 @@
 
 ## ggbandage (development version)
 
+- A crowded figure names its genes beside their pins only, thinned
+  evenly, where it named every gene somewhere, many far off on long
+  leaders: names rank by the exon bp drawn, then gene length, nearness
+  to the region’s middle and name. Genes pinned on one point are named
+  once with a count, as `CFH +4`, and the key says under the gene
+  outline how many are named, as `8 of 20 genes named`
 - The key’s marks read apart at a glance: a deletion’s row draws its
   arch, solid or dashed as the drawing paints it, over three reference
   nodes in the position colours, `deletion from K12 chr`, where a bare
@@ -99,7 +105,7 @@
   count under them and the words inside each mark; the object’s
   `not_loaded` is `abridged`
 - The bundle is built from `@gmod/gfa-tabix` 13.2.2 and
-  `@jbrowse/bandage-core` 26.0.3
+  `@jbrowse/bandage-core` 26.1.0
 - The graph’s key names a node colour by `depth`, `length`, `rank`,
   `order` or `frequency` as a bar of its colours, such as
   `nodes by depth` over `1 to 5`, and one by `node` as
