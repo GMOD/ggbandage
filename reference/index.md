@@ -4,6 +4,8 @@
 
 - [`autoplot(`*`<bandage_layout>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
   : The graph as the Bandage view draws it
+- [`autoplot(`*`<bandage_synteny_rows>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_synteny_rows.md)
+  : Draw synteny rows
 - [`autoplot(`*`<bandage_walk_rows>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_walk_rows.md)
   : Walk rows as the Bandage view draws them
 - [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
@@ -16,6 +18,9 @@
   : The colour schemes bandage-core paints with
 - [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   : A plot written back as a graph spec
+- [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
+  : Each walk as a row of blocks, joined where adjacent rows share a
+  node
 - [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
   : Each walk as a bar on its own bp
 - [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
@@ -31,7 +36,8 @@
 - [`geom_bandage_keys()`](https://gmod.org/ggbandage/reference/geom_bandage_keys.md)
   : Each lifted walk's colour bar, as the Bandage view's key draws it
 - [`geom_bandage_labels()`](https://gmod.org/ggbandage/reference/geom_bandage_labels.md)
-  : Node lengths and pass names, where the Bandage view writes them
+  : Node lengths, node names and pass names, where the Bandage view
+  writes them
 - [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   : Graph nodes as thick paths
 - [`geom_bandage_tips()`](https://gmod.org/ggbandage/reference/geom_bandage_tips.md)

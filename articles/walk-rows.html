@@ -301,6 +301,62 @@ departure or remove it, as where a walk follows one copy of a collapsed
 repeat</li>
 </ul>
 </div>
+<div class="section level2">
+<h2 id="synteny-rows">Synteny rows<a class="anchor" aria-label="anchor" href="#synteny-rows"></a>
+</h2>
+<p><code><a href="../reference/bandage_synteny_rows.html">bandage_synteny_rows()</a></code> draws walks that share blocks in
+many orders, such as the circles of a mitochondrial genome, each as a
+row of block arrows on its own bp from its first base. No row is a
+reference. Each arrow points the way its walk reads the block and takes
+the colour of the gene it helps build: dark where the row holds the gene
+whole, which is bracketed and named above the row, pale where it holds a
+piece, grey for no gene. Grey ribbons join sequence on the same graph
+node in adjacent rows: each step of a row joins the first step of the
+row below on the same node not joined yet, so a node a row passes twice
+pairs once per pass. A ribbon is straight where the rows hold the node
+at the same place, slanted where it sits further along one of them, and
+twisted where they read it opposite ways.</p>
+<p>The <em>Toxoplasma gondii</em> mitochondrial genome is 21 blocks on
+circles of many orders, from Namasivayam et al. 2021, as <a href="https://github.com/cmdcolin/pantubemap" class="external-link">pantubemap</a> rebuilds it
+from public data:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">toxo</span> <span class="op">&lt;-</span> <span class="st">"https://raw.githubusercontent.com/cmdcolin/pantubemap/main/exampleData/toxo-mt-paper/"</span></span>
+<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_synteny_rows.html">bandage_synteny_rows</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">toxo</span>, <span class="st">"toxo-mt-paper.gfa"</span><span class="op">)</span>,</span>
+<span>  walks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"circle7"</span>, <span class="st">"circle8"</span>, <span class="st">"circle5"</span>, <span class="st">"circle6"</span>, <span class="st">"circle4"</span>, <span class="st">"circle3"</span>, <span class="st">"circle9"</span>, <span class="st">"circle2"</span>, <span class="st">"circle1"</span><span class="op">)</span>,</span>
+<span>  blocks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">toxo</span>, <span class="st">"toxo-mt-paper-blocks.bed"</span><span class="op">)</span>,</span>
+<span>  genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">toxo</span>, <span class="st">"toxo-mt-paper-gene-parts.bed"</span><span class="op">)</span>,</span>
+<span>  joins <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>walk <span class="op">=</span> <span class="st">"circle9"</span>, at <span class="op">=</span> <span class="fl">1097</span>, label <span class="op">=</span> <span class="st">"circle1 | circle2"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="synteny_rows.png" alt="Nine Toxoplasma mitochondrial circles as rows of block arrows from block J. circle7 and circle8 hold cob whole, circle3 coxI and circle9 coxIII, across the dashed join of its circle1 and circle2 halves; grey ribbons join each block to the same block in the next row"><div class="figcaption">Nine Toxoplasma mitochondrial circles as rows of
+block arrows from block J. circle7 and circle8 hold cob whole, circle3
+coxI and circle9 coxIII, across the dashed join of its circle1 and
+circle2 halves; grey ribbons join each block to the same block in the
+next row</div>
+</div>
+<ul>
+<li>
+<strong>blocks:</strong> a BED of the blocks along each walk, named
+with a leading <code>-</code> where the walk reads one backwards.
+Without it each step is a block named for its node</li>
+<li>
+<strong>genes:</strong> a gene file of the walks. A feature named
+for its gene alone, as <code>coxIII</code>, is the whole gene; one named
+for its gene and more, as <code>coxIII 5′ part</code>, is a piece of it.
+A block takes the class of a feature it shares 30 bp or more with
+(<code>overlap</code>)</li>
+<li>
+<strong>ribbons:</strong> a table of ribbons stands in for those the
+steps give</li>
+<li>
+<strong>joins:</strong> places to mark across a row with a dashed
+line and a label</li>
+<li>The rows’ <code>label</code> column is what <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>
+writes beside each row</li>
+</ul>
+</div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
 </div>

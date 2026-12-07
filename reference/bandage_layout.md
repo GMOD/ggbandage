@@ -177,9 +177,18 @@ bandage_layout(
   the ones the arguments state: `data = list(links = "between")` draws,
   on a walk file, the links taken by any haplotype between the nodes
   shown, not only by those shown, and `data = list(reference = "R")`
-  names the reference walk. `sites = list(small = list(show = TRUE))`
-  draws every site at any size, and `ends = list(show = FALSE)` draws no
-  tip where a line continues outside the region
+  names the reference walk, which genes are pinned on.
+  `layout = list(mode = "force", along = "R")` lays the graph out along
+  walk R whatever the reference, so layouts that differ only in their
+  reference or genes share one map. `data = list(nodes = list(url = ))`
+  names a node table, a TSV whose header starts `node` with a row per
+  node by its segment name, or `data = list(nodes = <data frame>)` gives
+  one; each other column becomes a node field, which
+  `labels = list(nodes = list(field = "label"))` writes on each node and
+  `nodes = list(encoding = list(color = list(field = )))` may colour by.
+  `sites = list(small = list(show = TRUE))` draws every site at any
+  size, and `ends = list(show = FALSE)` draws no tip where a line
+  continues outside the region
 
 ## Value
 

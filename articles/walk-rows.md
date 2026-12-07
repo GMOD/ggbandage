@@ -108,3 +108,61 @@ and C
   than once. The program that wrote the walk file chose which pass the
   step takes. Another pass would move the departure or remove it, as
   where a walk follows one copy of a collapsed repeat
+
+## Synteny rows
+
+[`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
+draws walks that share blocks in many orders, such as the circles of a
+mitochondrial genome, each as a row of block arrows on its own bp from
+its first base. No row is a reference. Each arrow points the way its
+walk reads the block and takes the colour of the gene it helps build:
+dark where the row holds the gene whole, which is bracketed and named
+above the row, pale where it holds a piece, grey for no gene. Grey
+ribbons join sequence on the same graph node in adjacent rows: each step
+of a row joins the first step of the row below on the same node not
+joined yet, so a node a row passes twice pairs once per pass. A ribbon
+is straight where the rows hold the node at the same place, slanted
+where it sits further along one of them, and twisted where they read it
+opposite ways.
+
+The *Toxoplasma gondii* mitochondrial genome is 21 blocks on circles of
+many orders, from Namasivayam et al. 2021, as
+[pantubemap](https://github.com/cmdcolin/pantubemap) rebuilds it from
+public data:
+
+``` r
+
+toxo <- "https://raw.githubusercontent.com/cmdcolin/pantubemap/main/exampleData/toxo-mt-paper/"
+rows <- bandage_synteny_rows(
+  paste0(toxo, "toxo-mt-paper.gfa"),
+  walks = c("circle7", "circle8", "circle5", "circle6", "circle4", "circle3", "circle9", "circle2", "circle1"),
+  blocks = paste0(toxo, "toxo-mt-paper-blocks.bed"),
+  genes = paste0(toxo, "toxo-mt-paper-gene-parts.bed"),
+  joins = data.frame(walk = "circle9", at = 1097, label = "circle1 | circle2")
+)
+autoplot(rows)
+```
+
+![Nine Toxoplasma mitochondrial circles as rows of block arrows from
+block J. circle7 and circle8 hold cob whole, circle3 coxI and circle9
+coxIII, across the dashed join of its circle1 and circle2 halves; grey
+ribbons join each block to the same block in the next
+row](synteny_rows.png)
+
+Nine Toxoplasma mitochondrial circles as rows of block arrows from block
+J. circle7 and circle8 hold cob whole, circle3 coxI and circle9 coxIII,
+across the dashed join of its circle1 and circle2 halves; grey ribbons
+join each block to the same block in the next row
+
+- **blocks:** a BED of the blocks along each walk, named with a leading
+  `-` where the walk reads one backwards. Without it each step is a
+  block named for its node
+- **genes:** a gene file of the walks. A feature named for its gene
+  alone, as `coxIII`, is the whole gene; one named for its gene and
+  more, as `coxIII 5′ part`, is a piece of it. A block takes the class
+  of a feature it shares 30 bp or more with (`overlap`)
+- **ribbons:** a table of ribbons stands in for those the steps give
+- **joins:** places to mark across a row with a dashed line and a label
+- The rows’ `label` column is what
+  [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  writes beside each row

@@ -2,6 +2,39 @@
 
 ## ggbandage (development version)
 
+- [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
+  draws walks that share blocks in many orders, such as a mitochondrial
+  genome’s circles, each as a row of block arrows on its own bp,
+  coloured by the gene each block helps build, whole or a piece, with
+  whole genes bracketed and named above their rows. Grey ribbons join
+  sequence on the same node in adjacent rows, each pass pairing once,
+  twisted where the rows read it opposite ways; they come from the
+  walks’ steps, or from a table. Blocks come from a BED or from the
+  steps, genes from a gene file, and dashed marks can say where
+  molecules were joined.
+  [`vignette("walk-rows")`](https://gmod.org/ggbandage/articles/walk-rows.md)
+  has the Toxoplasma circles.
+  [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
+  has each step’s `strand`
+- A lifted walk that is a circle, one whole record whose last step a
+  link joins back to its first, draws that closing step, so a circular
+  molecule such as a mitochondrial genome is drawn closed
+- A gene on a walk that passes a node twice lands on every pass, where
+  it landed on the first alone: coxIII on the Toxoplasma circle
+  `circle9` is drawn whole, `covered` 1 where it was 0.69
+- `layout = list(mode = "force", along = "R")` moves nodes only: layouts
+  along one walk share one map whatever their `data$reference` or
+  `genes`, so a panel per walk, each pinning its genes on its own
+  reference, draws one map. Genes never move a node
+- Nodes can be named from a table: `data = list(nodes = list(url = ))`
+  names a TSV whose header starts `node`, a row per node by its segment
+  name, or `data = list(nodes = <data frame>)` gives one, and
+  `labels = list(nodes = list(field = "label"))` writes each node its
+  `label` in bold on a white backing at its middle, drawn by
+  [`geom_bandage_labels()`](https://gmod.org/ggbandage/reference/geom_bandage_labels.md).
+  Each column is a node field, so
+  `nodes = list(encoding = list(color = list(field = )))` colours by one
+  too, and a column no node has is a warning
 - A figure writes a length only on the node, loop or skip it names, the
   biggest event first, where it stood lengths off their marks on
   leaders, a dozen or more around one loop. A deletion drawn as an arch

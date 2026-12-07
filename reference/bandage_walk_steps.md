@@ -88,4 +88,5 @@ bandage_walk_steps(
 
 a data frame of `walk`, as `sample#haplotype#contig:start-end` for a W
 line or the path's name for a P line; `step`, from 1 in each line;
-`node`; `pass`; and `start` and `end`, bp from the line's first base
+`node`; `strand`, `"-"` where the step reads the node backwards; `pass`;
+and `start` and `end`, bp from the line's first base
