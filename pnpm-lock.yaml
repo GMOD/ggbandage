@@ -12,8 +12,8 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^13.1.0
-        version: 13.1.0
+        specifier: ^13.2.2
+        version: 13.2.2
       '@gmod/tabix':
         specifier: 3.13.1
         version: 3.13.1
@@ -201,8 +201,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@13.1.0':
-    resolution: {integrity: sha512-+ZW3hrlBFd2cYLFtY1+UXddMj71CQFhAAQUMv1f9FFXhJwp+uMD+jWFSjFXfIfprOaQFh240T0vhOZko48NDBg==}
+  '@gmod/gfa-tabix@13.2.2':
+    resolution: {integrity: sha512-Wr9ntEnSNP3IFfGM3Lkx31kM2JocCukKEgU7VyVzyUW14Rw0x9KzwHa2rKLT997sgN5eqaIArDPhN4q/X5CcTQ==}
     engines: {node: '>=20'}
 
   '@gmod/shared-read-cache@2.1.0':
@@ -538,8 +538,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  generic-filehandle2@2.5.1:
-    resolution: {integrity: sha512-+0F0k0xH4erZEB3xOVBdrlJi0hyURYb/CygF8QyqAjLsitmoZYl86pMfTZ91/w2Z1CPK610mBy93bxyiby1CHA==}
+  generic-filehandle2@2.7.1:
+    resolution: {integrity: sha512-hz3T5fzPiZy3geYrGVqeEo17USv+dGmz8uore4PvsLnm/xDZos/RTYZqy1URirdyn0feto8HrV1xt/7ODrmmhQ==}
 
   oxfmt@0.81.0:
     resolution: {integrity: sha512-EIuSGUDB9hoHgppuQzTKI3DI1UJzPFTUrf3GGPqSef1tbdY1UNHsy240cOsPDxHFdvW6PJLr3WHS2RG1qvnd8Q==}
@@ -667,18 +667,18 @@ snapshots:
 
   '@gmod/bgzf-filehandle@6.8.5':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.1
       pako-esm2: 2.0.2
 
   '@gmod/gbz-base@7.4.1':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.1
 
-  '@gmod/gfa-tabix@13.1.0':
+  '@gmod/gfa-tabix@13.2.2':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.1
 
   '@gmod/shared-read-cache@2.1.0': {}
 
@@ -687,12 +687,12 @@ snapshots:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
       '@jbrowse/quick-lru': 8.0.0
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.1
 
   '@jbrowse/bandage-core@26.0.1':
     dependencies:
       '@gmod/gbz-base': 7.4.1
-      '@gmod/gfa-tabix': 13.1.0
+      '@gmod/gfa-tabix': 13.2.2
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.0.2
       '@jbrowse/graph-fold': 2.2.0
@@ -880,7 +880,7 @@ snapshots:
       '@esbuild/win32-ia32': 0.28.2
       '@esbuild/win32-x64': 0.28.2
 
-  generic-filehandle2@2.5.1: {}
+  generic-filehandle2@2.7.1: {}
 
   oxfmt@0.81.0:
     dependencies:
