@@ -1,5 +1,15 @@
 # ggbandage (development version)
 
+- A figure writes a length only on the node, loop or skip it names, the biggest
+  event first, where it stood lengths off their marks on leaders, a dozen or
+  more around one loop. A deletion drawn as an arch writes the reference bp it
+  leaves out, as `18.1 kb`. A length the drawing has no room for on its mark is
+  left out, and a placeholder's is counted under the key's length only row, as
+  `3 unlabelled, 700 bp or less each`
+- A gene's leader keeps clear of other names' chips unless both names are pinned
+  on one point, so a leader no longer runs past a neighbour's chip to a node
+  that then reads as the neighbour's. A gene whose pin lies past the drawing is
+  no longer counted among the genes left unnamed
 - A crowded figure names its genes beside their pins only, thinned evenly, where
   it named every gene somewhere, many far off on long leaders: names rank by the
   exon bp drawn, then gene length, nearness to the region's middle and name.

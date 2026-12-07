@@ -5,6 +5,7 @@ allowBuilds:
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@jbrowse/*'
+  - '@gmod/gfa'
   - '@gmod/gfa-tabix'
   - generic-filehandle2
   - '@gmod/tabix@3.13.1'

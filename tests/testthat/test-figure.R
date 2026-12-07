@@ -977,7 +977,7 @@ drawn_labels <- function(p, g) {
 test_that("laid out at the size its panel is drawn at, each length and gene name is drawn the size bandage-core left room for", {
   g <- bandage_layout(
     rgfa, genes = test_path("testdata", "ecoli_genes.bed"), labels = list(lengths = list(show = TRUE)),
-    width = 400, height = 300
+    width = 600, height = 400
   )
   drawn <- drawn_labels(autoplot(g), g)
   expect_equal(drawn$scale, 1, tolerance = 0.01)
@@ -989,16 +989,13 @@ test_that("laid out at the size its panel is drawn at, each length and gene name
   expect_true(all(backing$h <= room$h))
 })
 
-test_that("placeholders on one spot take one length, the longest, and the key counts the rest under its length only row", {
+test_that("placeholders on one spot, too short to hold any of their lengths, are counted under the key's length only row", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(one_spot_gfa, gfa)
   g <- bandage_layout(gfa, layout = "auto", labels = list(lengths = list(show = FALSE)))
-  expect_equal(g$labels$text[g$labels$kind == "placeholder"], "700 bp")
-  p <- ggplot2::autoplot(g)
-  drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
-  expect_equal(drawn$label, "700 bp")
-  note <- "2 unlabelled, 500 bp or less each"
+  expect_false("placeholder" %in% g$labels$kind)
+  note <- "3 unlabelled, 700 bp or less each"
   expect_equal(g$graph_key$under[g$graph_key$text == "length only: sequence not read"], note)
   expect_true(note %in% drawn_keys(ggplot2::autoplot(g), 8)$labels)
 })
@@ -1909,7 +1906,10 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
   expect_message(named <- own_rows(unabridged = "S#1"), "- Y#1: 40 bp\n- X#1: 30 bp\n- Z#1: 10 bp\n- V#1: 20 bp", fixed = TRUE)
   expect_equal(named$rows$unloadedBp[named$rows$label == "S#1"], 0)
   expect_message(g <- own_layout(), "^4 of 8 haplotypes are drawn as length only over c:1-30")
-  expect_equal(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "4 of 8 haplotypes")
+  expect_equal(
+    g$graph_key$under[g$graph_key$text == LENGTH_ONLY],
+    "4 of 8 haplotypes · 4 unlabelled, 40 bp or less each"
+  )
 })
 
 test_that("a haplotype left length only to make room for those read in full is the reader's error of its own where it was asked for", {
@@ -1918,7 +1918,10 @@ test_that("a haplotype left length only to make room for those read in full is t
   expect_equal(named$abridged$label, LENGTH_ONLY)
   expect_true("abridged" %in% named$runs$kind)
   expect_no_message(only <- own_layout(unabridged = list(only = "Y#1")))
-  expect_equal(only$graph_key$under[only$graph_key$text == LENGTH_ONLY], "4 of 8 haplotypes")
+  expect_equal(
+    only$graph_key$under[only$graph_key$text == LENGTH_ONLY],
+    "4 of 8 haplotypes · 4 unlabelled, 30 bp or less each"
+  )
   expect_error(
     own_rows(unabridged = c("X#1", "Y#1")),
     "^Y#1 stays length only to make room for the haplotypes read in full\\. Read fewer haplotypes in full\\.$"
