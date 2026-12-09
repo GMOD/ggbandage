@@ -18,7 +18,8 @@
 #' spec states it. Core reads the result, so a field the grammar has no column
 #' for is refused with the reason. The list is JSON-able as panbandage, JBrowse's
 #' graph plugin and `bandage-figure` read it:
-#' `jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)`.
+#' `jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)`. A channel turned
+#' off, the spec's `null`, is `NA` in the list, as [bandage_layout()] takes it.
 #' @param plot a ggplot of a `bandage_layout`, as `autoplot()` or
 #'   `ggplot(<bandage_layout>)` makes
 #' @return the graph spec, a list
@@ -47,7 +48,13 @@ bandage_spec <- function(plot) {
     spec$facet$columns <- plot$facet$params$ncol
   }
   json <- engine()$call("bandage.statedSpec", scale_json(spec))
-  jsonlite::fromJSON(json, simplifyVector = FALSE)
+  nulls_as_na(jsonlite::fromJSON(json, simplifyVector = FALSE))
+}
+
+# The spec's null, which turns a channel off, as the NA that R writes back as
+# null, where a NULL in a list is written as {}
+nulls_as_na <- function(x) {
+  if (is.null(x)) NA else if (is.list(x)) lapply(x, nulls_as_na) else x
 }
 
 CHANNELS <- c(colour = "color", linewidth = "strokeWidth", alpha = "opacity")

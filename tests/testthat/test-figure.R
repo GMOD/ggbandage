@@ -1554,6 +1554,16 @@ test_that("bandage_spec writes autoplot's plot back as the spec stated, and a pl
   expect_error(bandage_spec(ggplot2::ggplot(mtcars)), "bandage_layout")
 })
 
+test_that("a node opacity of NA, the spec's null, fades nothing under a lift, and bandage_spec writes it back", {
+  expect_lt(min(bandage_layout(pggb, walks = lifted[1])$nodes$fade), 1)
+  g <- bandage_layout(pggb, walks = lifted[1], nodes = list(encoding = list(opacity = NA)))
+  expect_true(all(g$nodes$fade == 1))
+  spec <- bandage_spec(ggplot2::autoplot(g))
+  expect_identical(spec$nodes$encoding$opacity, NA)
+  expect_match(as.character(jsonlite::toJSON(spec, auto_unbox = TRUE)), '"opacity":null', fixed = TRUE)
+  expect_true(all(do.call(bandage_layout, c(list(pggb), spec[c("walks", "nodes")]))$nodes$fade == 1))
+})
+
 test_that("a constant mapping draws and leaves the spec alone, and the .data pronoun names a field", {
   plain <- bandage_layout(pggb)
   for (constant in list(ggplot2::aes(alpha = 0.5), ggplot2::aes(colour = "red"))) {

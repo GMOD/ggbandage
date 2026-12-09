@@ -25,7 +25,8 @@
   is by depth over 1 to 10 px, where it drew every node 10 px wide. `NA`, the
   spec's `null`, turns off the two channels that can be off, as
   `nodes = list(encoding = list(opacity = NA))`, which fades nothing under a
-  lift, and `sites = list(encoding = list(lightness = NA))`
+  lift, and `sites = list(encoding = list(lightness = NA))`; `bandage_spec()`
+  writes it back as `NA`
 - A node or link colour on a `threshold` or `ordinal` scale is keyed as a chip
   for each class the drawing holds, where one gradient bar stood for them all. A
   `log` scale's domain starts above zero, where a log width by depth or length

@@ -32,5 +32,6 @@ What \code{autoplot()} drew from the spec and the plot leaves alone stays as the
 spec states it. Core reads the result, so a field the grammar has no column
 for is refused with the reason. The list is JSON-able as panbandage, JBrowse's
 graph plugin and \code{bandage-figure} read it:
-\code{jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)}.
+\code{jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)}. A channel turned
+off, the spec's \code{null}, is \code{NA} in the list, as \code{\link[=bandage_layout]{bandage_layout()}} takes it.
 }
