@@ -2,6 +2,9 @@
 
 ## ggbandage (development version)
 
+- Four key rows say less: a short deletion’s row, the off-reference
+  chip, a haplotype in pieces, and a compressed layout’s
+  `lengths not to scale` (bandage-core 27.2.2)
 - Node names from `labels = list(nodes = list(field = ))` no longer
   cover each other: a name with no free spot along its node stands
   beside it on a leader, and no length covers a name.
