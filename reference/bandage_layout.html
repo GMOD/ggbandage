@@ -6,7 +6,12 @@ data, layout, walks, facet, genes, width and height; ...
 takes any other part of it, spelled as the grammar spells it, so
 nodes = list(encoding = list(color = list(field = &quot;depth&quot;))) colours the
 nodes by depth. Core refuses a key the grammar does not have, naming the
-keys its part takes. The layout keeps the spec as stated, which
+keys its part takes. A key the grammar has and the drawing is made without
+is a warning that names the key and says why: another layout mode's, as
+layout = list(mode = &quot;anchored&quot;, engine = &quot;stress&quot;); one whose own part
+is off, as facet = &quot;walk&quot; with one walk lifted; or a name that matches
+nothing in the graph, as a walk no walk has. What the graph decides for a
+key left unset is not said. The layout keeps the spec as stated, which
 bandage_spec() writes back, and the spec as resolved on the graph, every
 default filled and each domain measured, as meta$spec, which
 autoplot() maps with aes() and scales."><meta property="og:description" content="Builds a graph spec in bandage-core's grammar from the arguments, the spec
@@ -16,7 +21,12 @@ data, layout, walks, facet, genes, width and height; ...
 takes any other part of it, spelled as the grammar spells it, so
 nodes = list(encoding = list(color = list(field = &quot;depth&quot;))) colours the
 nodes by depth. Core refuses a key the grammar does not have, naming the
-keys its part takes. The layout keeps the spec as stated, which
+keys its part takes. A key the grammar has and the drawing is made without
+is a warning that names the key and says why: another layout mode's, as
+layout = list(mode = &quot;anchored&quot;, engine = &quot;stress&quot;); one whose own part
+is off, as facet = &quot;walk&quot; with one walk lifted; or a name that matches
+nothing in the graph, as a walk no walk has. What the graph decides for a
+key left unset is not said. The layout keeps the spec as stated, which
 bandage_spec() writes back, and the spec as resolved on the graph, every
 default filled and each domain measured, as meta$spec, which
 autoplot() maps with aes() and scales."></head><body>
@@ -71,7 +81,12 @@ the graph out and draws it as tables. The R arguments build the spec's
 takes any other part of it, spelled as the grammar spells it, so
 <code>nodes = list(encoding = list(color = list(field = "depth")))</code> colours the
 nodes by depth. Core refuses a key the grammar does not have, naming the
-keys its part takes. The layout keeps the spec as stated, which
+keys its part takes. A key the grammar has and the drawing is made without
+is a warning that names the key and says why: another layout mode's, as
+<code>layout = list(mode = "anchored", engine = "stress")</code>; one whose own part
+is off, as <code>facet = "walk"</code> with one walk lifted; or a name that matches
+nothing in the graph, as a walk no walk has. What the graph decides for a
+key left unset is not said. The layout keeps the spec as stated, which
 <code><a href="bandage_spec.html">bandage_spec()</a></code> writes back, and the spec as resolved on the graph, every
 default filled and each domain measured, as <code>meta$spec</code>, which
 <a href="autoplot.bandage_layout.html">autoplot()</a> maps with <code>aes()</code> and scales.</p>
@@ -111,7 +126,7 @@ directory beside it). An index or walk file needs <code>region</code>. The spec'
 
 
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
-<dd><p>the spec's <code>layout</code>: a mode, <code>"force"</code>, <code>"auto"</code>,
+<dd><p>the spec's <code>layout</code>: a mode, <code>"force"</code>, <code>"anchored"</code>,
 <code>"ordered"</code> or <code>"samplerows"</code>, or the whole object, as
 <code>list(mode = "force", engine = "stress", spread = "compress")</code></p></dd>
 
@@ -212,10 +227,12 @@ among several names <code>"auto"</code>, <code>"all"</code> and <code>"none"</co
 
 
 <dt id="arg-frequencies">frequencies<a class="anchor" aria-label="anchor" href="#arg-frequencies"></a></dt>
-<dd><p>each node's passes per haplotype, as a data frame of
-<code>name</code> and <code>frequency</code> such as <code><a href="vcf_frequencies.html">vcf_frequencies()</a></code> returns, or a numeric
-vector named by node. They override any <code>AF</code> tag and what the walks give.
-The spec's <code>data.frequencies</code>, which the <code>frequency</code> field reads</p></dd>
+<dd><p>each node's frequency, as a data frame of <code>name</code> and
+<code>frequency</code> such as <code><a href="vcf_frequencies.html">vcf_frequencies()</a></code> returns, or a numeric vector
+named by node. Each stands as given, above 1 too, in place of the node's
+<code>AF</code> tag and of the share of the graph's haplotypes that pass it, which
+the walks give. The spec's <code>data.frequencies</code>, which the <code>frequency</code>
+field reads</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -242,11 +259,11 @@ line continues outside the region</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>a <code>bandage_layout</code>: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: <code>node</code>, <code>order</code>,
-<code>depth</code>, <code>length</code>, <code>rank</code>, <code>position</code> with its <code>start</code> and <code>end</code>,
-<code>frequency</code>, <code>lifted</code>; links: <code>from</code>, <code>to</code>, <code>depth</code>, <code>skipped</code>, <code>lifted</code>;
-lanes: <code>walk</code>, <code>lane</code>, <code>pass</code>, <code>slot</code>, <code>progress</code>, <code>position</code>) beside the
-resolved <code>color</code>, <code>alpha</code> and <code>width</code>, and a <code>mark</code> naming what paints the
-row</p>
+<code>depth</code>, <code>haplotypes</code>, <code>length</code>, <code>rank</code>, <code>position</code> with its <code>start</code> and
+<code>end</code>, <code>frequency</code>, <code>lifted</code>; links: <code>from</code>, <code>to</code>, <code>depth</code>, <code>haplotypes</code>,
+<code>skipped</code>, <code>lifted</code>; lanes: <code>walk</code>, <code>lane</code>, <code>pass</code>, <code>slot</code>, <code>progress</code>,
+<code>position</code>) beside the resolved <code>color</code>, <code>alpha</code> and <code>width</code>, and a <code>mark</code>
+naming what paints the row</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

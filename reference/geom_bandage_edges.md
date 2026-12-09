@@ -10,8 +10,8 @@ before
 and these with `over_nodes = TRUE` after it, as
 [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 and the Bandage view do. Map `colour`, `alpha` or `linewidth` to a link
-field, `from`, `to`, `depth` or `skipped`, to draw the links your own
-way.
+field, `from`, `to`, `depth`, `haplotypes` or `skipped`, to draw the
+links your own way.
 
 ## Usage
 

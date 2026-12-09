@@ -17,6 +17,21 @@ bandage-core rejects a key that the grammar does not have, and its error
 lists the keys it accepts. For example, `nodeWidth = "uniform"` fails
 with `nodeWidth is no key here` and a list of the spec’s parts.
 
+A key the grammar has and the drawing is made without is a warning,
+which names the key and says why:
+
+- another layout mode’s key, such as
+  `layout = list(mode = "anchored", engine = "stress")`, since the
+  anchored layout places the nodes itself
+- a key whose own part is off, such as `facet = "walk"` with one walk
+  lifted
+- a name that matches nothing in the graph, such as a walk in `walks`
+  that the graph does not have
+
+The layout is drawn without the key, or with what the warning names in
+its place. A default that the graph chose for a key you left unset is
+not a warning.
+
 The layout keeps the spec as you stated it in `$spec`, and the spec as
 resolved on the graph, with every default filled in and each domain
 measured, in `$meta$spec`.
@@ -56,9 +71,9 @@ nested the way the spec nests it, and pass it through `...`. The spec’s
 
 A channel’s `field` names a column of one of the layout’s tables:
 
-- nodes have `node`, `order`, `depth`, `length`, `rank`, `position` and
-  `frequency`
-- links have `from`, `to`, `depth` and `skipped`
+- nodes have `node`, `order`, `depth`, `haplotypes`, `length`, `rank`,
+  `position` and `frequency`
+- links have `from`, `to`, `depth`, `haplotypes` and `skipped`
 - the lanes of a lifted walk have `walk`, `lane`, `pass` and `slot`
 
 For each channel in the spec that has a field,

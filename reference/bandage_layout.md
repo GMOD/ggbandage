@@ -8,7 +8,13 @@ spec's `data`, `layout`, `walks`, `facet`, `genes`, `width` and
 spells it, so
 `nodes = list(encoding = list(color = list(field = "depth")))` colours
 the nodes by depth. Core refuses a key the grammar does not have, naming
-the keys its part takes. The layout keeps the spec as stated, which
+the keys its part takes. A key the grammar has and the drawing is made
+without is a warning that names the key and says why: another layout
+mode's, as `layout = list(mode = "anchored", engine = "stress")`; one
+whose own part is off, as `facet = "walk"` with one walk lifted; or a
+name that matches nothing in the graph, as a walk no walk has. What the
+graph decides for a key left unset is not said. The layout keeps the
+spec as stated, which
 [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
 writes back, and the spec as resolved on the graph, every default filled
 and each domain measured, as `meta$spec`, which
@@ -49,7 +55,7 @@ bandage_layout(
 
 - layout:
 
-  the spec's `layout`: a mode, `"force"`, `"auto"`, `"ordered"` or
+  the spec's `layout`: a mode, `"force"`, `"anchored"`, `"ordered"` or
   `"samplerows"`, or the whole object, as
   `list(mode = "force", engine = "stress", spread = "compress")`
 
@@ -163,12 +169,13 @@ bandage_layout(
 
 - frequencies:
 
-  each node's passes per haplotype, as a data frame of `name` and
-  `frequency` such as
+  each node's frequency, as a data frame of `name` and `frequency` such
+  as
   [`vcf_frequencies()`](https://gmod.org/ggbandage/reference/vcf_frequencies.md)
-  returns, or a numeric vector named by node. They override any `AF` tag
-  and what the walks give. The spec's `data.frequencies`, which the
-  `frequency` field reads
+  returns, or a numeric vector named by node. Each stands as given,
+  above 1 too, in place of the node's `AF` tag and of the share of the
+  graph's haplotypes that pass it, which the walks give. The spec's
+  `data.frequencies`, which the `frequency` field reads
 
 - ...:
 
@@ -194,8 +201,8 @@ bandage_layout(
 
 a `bandage_layout`: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: `node`, `order`,
-`depth`, `length`, `rank`, `position` with its `start` and `end`,
-`frequency`, `lifted`; links: `from`, `to`, `depth`, `skipped`,
-`lifted`; lanes: `walk`, `lane`, `pass`, `slot`, `progress`, `position`)
-beside the resolved `color`, `alpha` and `width`, and a `mark` naming
-what paints the row
+`depth`, `haplotypes`, `length`, `rank`, `position` with its `start` and
+`end`, `frequency`, `lifted`; links: `from`, `to`, `depth`,
+`haplotypes`, `skipped`, `lifted`; lanes: `walk`, `lane`, `pass`,
+`slot`, `progress`, `position`) beside the resolved `color`, `alpha` and
+`width`, and a `mark` naming what paints the row

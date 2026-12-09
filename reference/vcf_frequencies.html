@@ -82,6 +82,11 @@ genotyped cohort</p></li>
 <li><p><strong>Out:</strong> a node's frequency is the sum, over the alleles that pass it, of
 each allele's frequency times its passes. A node on every allele of a site
 gets 1; a node only a 5% allele passes twice gets 0.1</p></li>
+<li><p>It counts passes, so a node the alleles pass more than once, as a
+repeat's, can get more than 1. The <code>frequency</code> a layout counts from its
+walks is the share of the haplotypes that pass the node, each counted
+once, and never passes 1; <code><a href="bandage_layout.html">bandage_layout()</a></code> draws a <code>frequencies</code> table
+as given, in place of that share</p></li>
 <li><p>An allele's frequency is <code>AF</code>, else <code>AC / AN</code>, else its share of the
 called genotypes. The reference allele takes the rest</p></li>
 <li><p>Where the VCF has <code>LV</code>, only top-level sites (<code>LV=0</code>) count, because a
