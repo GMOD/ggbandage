@@ -49,6 +49,54 @@ test_that("a prefix lifts every walk it begins, and a name matching none warns",
   expect_equal(levels(g$nodes$panel), c("K12", "IAI39"))
 })
 
+test_that("a stated key the drawing is made without warns, once, and a key left unset says nothing", {
+  expect_no_warning(bandage_layout(pggb))
+  expect_no_warning(bandage_layout(rgfa, layout = "anchored"))
+  expect_warning(
+    bandage_layout(pggb, walks = "K12#1", facet = "walk"),
+    "facet.field splits by two or more lifted walks, and walks lifts 1: one drawing",
+    fixed = TRUE
+  )
+  expect_warning(
+    bandage_layout(pggb, layout = list(mode = "force", along = "nope")),
+    "layout.along names no walk in the graph: laid out along K12#1#chr",
+    fixed = TRUE
+  )
+  expect_warning(
+    bandage_layout(pggb, frequencies = c(nope = 0.5)),
+    "data.frequencies names 1 segment the graph does not hold, nope: unused",
+    fixed = TRUE
+  )
+})
+
+test_that("another layout mode's key is a warning, and the layout draws without it", {
+  expect_warning(
+    g <- bandage_layout(rgfa, layout = list(mode = "anchored", engine = "stress")),
+    "layout.engine is the force engine's, and layout.mode 'anchored' lays this graph out itself",
+    fixed = TRUE
+  )
+  expect_equal(g$nodes[c("node", "x", "y")], bandage_layout(rgfa, layout = "anchored")$nodes[c("node", "x", "y")])
+  expect_warning(
+    bandage_layout(pggb, tubes = list(encoding = list(color = list(field = "walk")))),
+    "tubes is not drawn under layout.mode 'force': tubes are a tube map's",
+    fixed = TRUE
+  )
+})
+
+test_that("walks named twice and names no walk has warn apart, the names in one warning", {
+  said <- character()
+  withCallingHandlers(
+    bandage_layout(pggb, walks = c("K12#1", "K12#1", "nope", "nope2")),
+    warning = function(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_length(said, 2)
+  expect_match(said[1], "no walk named nope, nope2; the graph has K12#1", fixed = TRUE)
+  expect_equal(said[2], "walks[1].name names K12#1#chr, which walks[0] lifts: lifted once")
+})
+
 test_that("an anchored layout draws a bp axis and its rows on y", {
   g <- bandage_layout(rgfa, layout = "anchored")
   expect_true(g$meta$referenceAxis)

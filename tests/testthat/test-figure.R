@@ -1524,9 +1524,9 @@ test_that("a scale + replaces takes its key entry out of the graph's key, and it
 })
 
 test_that("bandage_spec writes autoplot's plot back as the spec stated, and a plot's changes as the grammar spells them", {
-  g <- bandage_layout(pggb, walks = lifted[1], facet = "walk", ncol = 1, sites = list(small = list(show = TRUE)))
+  g <- bandage_layout(pggb, walks = lifted, facet = "walk", ncol = 1, sites = list(small = list(show = TRUE)))
   spec <- bandage_spec(ggplot2::autoplot(g))
-  expect_equal(spec$walks, list(list(name = lifted[1])))
+  expect_equal(spec$walks, list(list(name = lifted[1]), list(name = lifted[2])))
   expect_equal(spec$facet, list(field = "walk", columns = 1L))
   expect_equal(spec$sites, list(small = list(show = TRUE)))
   expect_equal(spec$data$format$type, "gfa")

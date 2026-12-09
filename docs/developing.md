@@ -58,10 +58,14 @@ every byte it reads.
   `laidOutGraph`, which runs the spec's `transform` and refuses a layout mode
   that draws no nodes. `figureData` then resolves the spec on the graph and
   draws it as tables, every row with its grammar fields and a `mark` naming what
-  paints it, expands a walk named by a `#`-boundary prefix, lists the walks it
-  lifts none of as `unmatchedWalks`, and keeps the genes `genes.show` and
-  `genes.data.names` keep. The bundle adds the resolved spec as JSON, so its
-  lists stay lists in R
+  paints it, expands a walk named by a `#`-boundary prefix, and keeps the genes
+  `genes.show` and `genes.data.names` keep. It returns as `fallbacks` each key
+  the drawing was made without, a record of `path`, `code`, `level`, `stated`,
+  `drew` and `reason`, of which `warn_fallbacks()` warns of every one whose
+  `level` is `unhonoured` or `inapplicable`, as `path` then `reason`, and of the
+  `walk-unmatched` names under `walks` together with the walks the graph has; a
+  `default`, what the graph chose for a key left unset, is not said. The bundle
+  adds the resolved spec as JSON, so its lists stay lists in R
 - `bandage.walkRows` reads a gene file as `bandage.figure` does, through
   `backboneGenes`, and places the genes on the reference's row with core's
   `shownGenes`, `genesOnRow` and `placeRowGenes`, as core's `bandage-figure`

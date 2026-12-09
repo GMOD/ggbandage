@@ -1,5 +1,17 @@
 # ggbandage (development version)
 
+- `bandage_layout()` warns of every key it is given that the drawing is made
+  without, naming the key and why. Another layout mode's key, such as
+  `layout = list(mode = "anchored", engine = "stress")` or `tubes` outside a
+  tube map; a key whose own part is off, such as `facet = "walk"` with one walk
+  lifted or `sites = list(ticks = )` with no fold step; a walk `walks` names
+  twice; and a name that matches nothing in the graph, such as a
+  `layout = list(along = )` or `data = list(reference = )` no walk has, a
+  haplotype in `haplotypes` no walk bears, or `frequencies` for nodes the graph
+  does not hold. It warned only of a walk in `walks` that no walk has and of a
+  node table column no node has; the rest drew without a word, and
+  `frame = "view"` stopped with an error. What the graph decides for a key left
+  unset is not said
 - The anchored layout is `layout = "anchored"`, where it was `"auto"`, and
   `"auto"` is an error that says to write `"anchored"` (bandage-core 28.0.0)
 - A node's and a link's `frequency` is the share of the graph's haplotypes that

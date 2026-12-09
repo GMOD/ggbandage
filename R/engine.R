@@ -162,7 +162,12 @@ walk_origin <- function(walk) {
 #' takes any other part of it, spelled as the grammar spells it, so
 #' `nodes = list(encoding = list(color = list(field = "depth")))` colours the
 #' nodes by depth. Core refuses a key the grammar does not have, naming the
-#' keys its part takes. The layout keeps the spec as stated, which
+#' keys its part takes. A key the grammar has and the drawing is made without
+#' is a warning that names the key and says why: another layout mode's, as
+#' `layout = list(mode = "anchored", engine = "stress")`; one whose own part
+#' is off, as `facet = "walk"` with one walk lifted; or a name that matches
+#' nothing in the graph, as a walk no walk has. What the graph decides for a
+#' key left unset is not said. The layout keeps the spec as stated, which
 #' [bandage_spec()] writes back, and the spec as resolved on the graph, every
 #' default filled and each domain measured, as `meta$spec`, which
 #' [autoplot()][autoplot.bandage_layout] maps with `aes()` and scales.
@@ -299,8 +304,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
   )
   d <- jsonlite::fromJSON(json)
   say_length_only(d$message)
-  warn_unheld_columns(d$fallbacks)
-  warn_unmatched(d, unmatched_walks(d$fallbacks))
+  warn_fallbacks(d)
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
   }
@@ -414,10 +418,18 @@ warn_unmatched <- function(d, missing = unlist(d$unmatched)) {
   }
 }
 
-# The names `walks` states that no walk of the graph has
-unmatched_walks <- function(fallbacks) {
-  unmatched <- fallbacks$code %in% "walk-unmatched" & grepl("^walks\\[", fallbacks$path)
-  if (any(unmatched)) unlist(fallbacks$stated[unmatched])
+# A stated key the drawing was made without, or drew another way than
+# stated, is a warning, once each; what the graph decided for a key left
+# unset is not. The names `walks` states that no walk has share one warning,
+# with the walks the graph has
+warn_fallbacks <- function(d) {
+  fallbacks <- d$fallbacks
+  said <- fallbacks$level %in% c("unhonoured", "inapplicable")
+  unmatched <- said & fallbacks$code %in% "walk-unmatched" & grepl("^walks\\[", fallbacks$path)
+  if (any(unmatched)) warn_unmatched(d, unlist(fallbacks$stated[unmatched]))
+  for (text in unique(sprintf("%s %s", fallbacks$path, fallbacks$reason)[said & !unmatched])) {
+    warning(text, call. = FALSE)
+  }
 }
 
 listed <- function(x, n) {
@@ -441,13 +453,6 @@ node_table <- function(nodes) {
     file
   }
   list(url = url, text = read_text(url))
-}
-
-# A node channel naming a column no node has draws as unset
-warn_unheld_columns <- function(fallbacks) {
-  for (i in which(fallbacks$code %in% "column-unheld")) {
-    warning(sprintf("%s %s", fallbacks$path[i], fallbacks$reason[i]), call. = FALSE)
-  }
 }
 
 frequency_map <- function(x) {

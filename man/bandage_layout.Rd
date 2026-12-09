@@ -156,7 +156,12 @@ the graph out and draws it as tables. The R arguments build the spec's
 takes any other part of it, spelled as the grammar spells it, so
 \code{nodes = list(encoding = list(color = list(field = "depth")))} colours the
 nodes by depth. Core refuses a key the grammar does not have, naming the
-keys its part takes. The layout keeps the spec as stated, which
+keys its part takes. A key the grammar has and the drawing is made without
+is a warning that names the key and says why: another layout mode's, as
+\code{layout = list(mode = "anchored", engine = "stress")}; one whose own part
+is off, as \code{facet = "walk"} with one walk lifted; or a name that matches
+nothing in the graph, as a walk no walk has. What the graph decides for a
+key left unset is not said. The layout keeps the spec as stated, which
 \code{\link[=bandage_spec]{bandage_spec()}} writes back, and the spec as resolved on the graph, every
 default filled and each domain measured, as \code{meta$spec}, which
 \link[=autoplot.bandage_layout]{autoplot()} maps with \code{aes()} and scales.
