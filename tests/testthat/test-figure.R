@@ -69,8 +69,8 @@ test_that("a skip's swatch is core's motif: three nodes and its arch over them, 
   )
 })
 
-test_that("under compress the key says node lengths are not to scale", {
-  note <- "node lengths compressed, not to scale"
+test_that("under compress the key says lengths are not to scale", {
+  note <- "lengths not to scale"
   g <- bandage_layout(pggb, walks = lifted, layout = list(spread = "compress"))
   expect_true(note %in% g$graph_key$text)
   expect_true(note %in% drawn_keys(ggplot2::autoplot(g), 8)$labels)
