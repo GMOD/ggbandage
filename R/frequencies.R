@@ -9,6 +9,11 @@
 #' - **Out:** a node's frequency is the sum, over the alleles that pass it, of
 #'   each allele's frequency times its passes. A node on every allele of a site
 #'   gets 1; a node only a 5% allele passes twice gets 0.1
+#' - It counts passes, so a node the alleles pass more than once, as a
+#'   repeat's, can get more than 1. The `frequency` a layout counts from its
+#'   walks is the share of the haplotypes that pass the node, each counted
+#'   once, and never passes 1; [bandage_layout()] draws a `frequencies` table
+#'   as given, in place of that share
 #' - An allele's frequency is `AF`, else `AC / AN`, else its share of the
 #'   called genotypes. The reference allele takes the rest
 #' - Where the VCF has `LV`, only top-level sites (`LV=0`) count, because a

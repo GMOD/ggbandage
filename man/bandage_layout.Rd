@@ -29,7 +29,7 @@ gfa-to-tabix \code{--walks} file (\code{.walks.gz}, with its \code{.walks.gz.idx
 directory beside it). An index or walk file needs \code{region}. The spec's
 \code{data.url}}
 
-\item{layout}{the spec's \code{layout}: a mode, \code{"force"}, \code{"auto"},
+\item{layout}{the spec's \code{layout}: a mode, \code{"force"}, \code{"anchored"},
 \code{"ordered"} or \code{"samplerows"}, or the whole object, as
 \code{list(mode = "force", engine = "stress", spread = "compress")}}
 
@@ -114,10 +114,12 @@ among several names \code{"auto"}, \code{"all"} and \code{"none"} are names. The
 \code{region}; \code{NULL} keeps what the browser readers keep, gfa-tabix's
 \code{WALK_CONTEXT}. The spec's \code{data.context}}
 
-\item{frequencies}{each node's passes per haplotype, as a data frame of
-\code{name} and \code{frequency} such as \code{\link[=vcf_frequencies]{vcf_frequencies()}} returns, or a numeric
-vector named by node. They override any \code{AF} tag and what the walks give.
-The spec's \code{data.frequencies}, which the \code{frequency} field reads}
+\item{frequencies}{each node's frequency, as a data frame of \code{name} and
+\code{frequency} such as \code{\link[=vcf_frequencies]{vcf_frequencies()}} returns, or a numeric vector
+named by node. Each stands as given, above 1 too, in place of the node's
+\code{AF} tag and of the share of the graph's haplotypes that pass it, which
+the walks give. The spec's \code{data.frequencies}, which the \code{frequency}
+field reads}
 
 \item{...}{other parts of the spec, such as \code{nodes}, \code{links}, \code{deletions},
 \code{sites}, \code{ends}, \code{labels} and \code{legend}, and \code{data}, whose keys join the
@@ -140,11 +142,11 @@ line continues outside the region}
 \value{
 a \code{bandage_layout}: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: \code{node}, \code{order},
-\code{depth}, \code{length}, \code{rank}, \code{position} with its \code{start} and \code{end},
-\code{frequency}, \code{lifted}; links: \code{from}, \code{to}, \code{depth}, \code{skipped}, \code{lifted};
-lanes: \code{walk}, \code{lane}, \code{pass}, \code{slot}, \code{progress}, \code{position}) beside the
-resolved \code{color}, \code{alpha} and \code{width}, and a \code{mark} naming what paints the
-row
+\code{depth}, \code{haplotypes}, \code{length}, \code{rank}, \code{position} with its \code{start} and
+\code{end}, \code{frequency}, \code{lifted}; links: \code{from}, \code{to}, \code{depth}, \code{haplotypes},
+\code{skipped}, \code{lifted}; lanes: \code{walk}, \code{lane}, \code{pass}, \code{slot}, \code{progress},
+\code{position}) beside the resolved \code{color}, \code{alpha} and \code{width}, and a \code{mark}
+naming what paints the row
 }
 \description{
 Builds a graph spec in bandage-core's grammar from the arguments, the spec

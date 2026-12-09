@@ -28,6 +28,11 @@ genotyped cohort
 \item \strong{Out:} a node's frequency is the sum, over the alleles that pass it, of
 each allele's frequency times its passes. A node on every allele of a site
 gets 1; a node only a 5\% allele passes twice gets 0.1
+\item It counts passes, so a node the alleles pass more than once, as a
+repeat's, can get more than 1. The \code{frequency} a layout counts from its
+walks is the share of the haplotypes that pass the node, each counted
+once, and never passes 1; \code{\link[=bandage_layout]{bandage_layout()}} draws a \code{frequencies} table
+as given, in place of that share
 \item An allele's frequency is \code{AF}, else \code{AC / AN}, else its share of the
 called genotypes. The reference allele takes the rest
 \item Where the VCF has \code{LV}, only top-level sites (\code{LV=0}) count, because a

@@ -1,5 +1,31 @@
 # ggbandage (development version)
 
+- The anchored layout is `layout = "anchored"`, where it was `"auto"`, and
+  `"auto"` is an error that says to write `"anchored"` (bandage-core 28.0.0)
+- A node's and a link's `frequency` is the share of the graph's haplotypes that
+  pass it, never above 1, where it was passes per haplotype and reached 1.91 on
+  a node of C4's repeat. The node and link tables gain `haplotypes`, the
+  haplotypes that pass, each counted once, which a channel's `field` and `aes()`
+  take. An `AF` tag and a `frequencies` table stand as given, so a table from
+  `vcf_frequencies()`, which counts passes and can pass 1, draws as it did
+- A channel that states only a `scale` keeps its default's field:
+  `nodes = list(encoding = list(strokeWidth = list(scale = list(range = c(1, 10)))))`
+  is by depth over 1 to 10 px, where it drew every node 10 px wide. `NA`, the
+  spec's `null`, turns off the two channels that can be off, as
+  `nodes = list(encoding = list(opacity = NA))`, which fades nothing under a
+  lift, and `sites = list(encoding = list(lightness = NA))`
+- A node or link colour on a `threshold` or `ordinal` scale is keyed as a chip
+  for each class the drawing holds, where one gradient bar stood for them all. A
+  `log` scale's domain starts above zero, where a log width by depth or length
+  gave no node a width; a width `range` stated wide to thin is the scale
+  reversed, where it drew every node at the first width; and a `domain` of names
+  under a `linear`, `log`, `sqrt` or `threshold` scale is refused, as is a `log`
+  scale's stated `domain` that starts at 0 or less
+- A spec may name its JSON Schema as `$schema`, which was refused as an unknown
+  key, and `labels = list(nodes = list(field = "lifted"))` is refused. A `merge`
+  step stops a chain where a walk starts or ends, so every walk keeps its
+  length, and a walk an `unstrand` step turns round keeps its coordinates, so
+  its progress, passes and genes lie where they do without the step
 - Four key rows say less: a short deletion's row, the off-reference chip, a
   haplotype in pieces, and a compressed layout's `lengths not to scale`
   (bandage-core 27.2.2)

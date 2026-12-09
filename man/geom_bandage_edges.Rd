@@ -49,6 +49,6 @@ apart along the nodes would be hidden under them, so draw these over the
 nodes they meet: plain links with \code{over_nodes = FALSE} before
 \code{\link[=geom_bandage_nodes]{geom_bandage_nodes()}}, and these with \code{over_nodes = TRUE} after it, as
 \link[=autoplot.bandage_layout]{autoplot()} and the Bandage view do. Map
-\code{colour}, \code{alpha} or \code{linewidth} to a link field, \code{from}, \code{to}, \code{depth} or
-\code{skipped}, to draw the links your own way.
+\code{colour}, \code{alpha} or \code{linewidth} to a link field, \code{from}, \code{to}, \code{depth},
+\code{haplotypes} or \code{skipped}, to draw the links your own way.
 }

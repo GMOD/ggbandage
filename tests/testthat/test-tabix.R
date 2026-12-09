@@ -14,7 +14,7 @@ test_that("a window over a whole index draws the graph the GFA does", {
 test_that("a window cuts the graph to what lies under it", {
   g <- bandage_layout(
     rgfa_index,
-    layout = "auto",
+    layout = "anchored",
     region = "K12#1#chr:993,301-1,000,000"
   )
   expect_setequal(

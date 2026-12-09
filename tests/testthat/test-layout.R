@@ -14,6 +14,15 @@ test_that("a layout that draws no nodes, a misspelt one and an unknown engine ar
   expect_error(bandage_layout(pggb, layout = list(engine = "nope")), "layout.engine")
 })
 
+test_that('the layout mode "auto" is an error that names "anchored"', {
+  expect_error(bandage_layout(rgfa, layout = "auto"), 'is "anchored" now: write `layout = "anchored"`', fixed = TRUE)
+  expect_error(
+    bandage_layout(rgfa, layout = list(mode = "auto", spread = "compress")),
+    'write `layout = list(mode = "anchored")`',
+    fixed = TRUE
+  )
+})
+
 test_that("the node table places backbone nodes on the reference", {
   g <- bandage_layout(pggb)
   backbone <- g$nodes[g$nodes$backbone, ]
@@ -41,7 +50,7 @@ test_that("a prefix lifts every walk it begins, and a name matching none warns",
 })
 
 test_that("an anchored layout draws a bp axis and its rows on y", {
-  g <- bandage_layout(rgfa, layout = "auto")
+  g <- bandage_layout(rgfa, layout = "anchored")
   expect_true(g$meta$referenceAxis)
   b <- ggplot2::ggplot_build(ggplot2::autoplot(g))
   expect_equal(b$layout$panel_params[[1]]$y$get_labels(), g$rows$label)

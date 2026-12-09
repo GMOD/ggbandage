@@ -61,9 +61,9 @@ through `...`. The spec's
 
 A channel's `field` names a column of one of the layout's tables:
 
-- nodes have `node`, `order`, `depth`, `length`, `rank`, `position` and
-  `frequency`
-- links have `from`, `to`, `depth` and `skipped`
+- nodes have `node`, `order`, `depth`, `haplotypes`, `length`, `rank`,
+  `position` and `frequency`
+- links have `from`, `to`, `depth`, `haplotypes` and `skipped`
 - the lanes of a lifted walk have `walk`, `lane`, `pass` and `slot`
 
 For each channel in the spec that has a field, `autoplot()` maps the field with

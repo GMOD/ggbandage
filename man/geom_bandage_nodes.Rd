@@ -41,11 +41,15 @@ names which each row is}
 By default each node takes the colour, opacity and width bandage-core gives
 it, through \code{I()}. Map \code{colour}, \code{alpha} or \code{linewidth} to a field of the
 node table, a column named as the graph spec names it (\code{node}, \code{order},
-\code{depth}, \code{length}, \code{rank}, \code{position}, \code{frequency}), and give a scale, such
-as \code{\link[=scale_colour_bandage_rainbow]{scale_colour_bandage_rainbow()}} or \code{\link[=scale_linewidth_bandage]{scale_linewidth_bandage()}}, to
-draw it your own way; \code{\link[=bandage_spec]{bandage_spec()}} writes the mapping back as the
-spec's \code{nodes.encoding}. \code{frequency} is the node's passes per haplotype,
-\code{NA} with neither walks nor \code{frequencies} to give it. \code{position} is the
+\code{depth}, \code{haplotypes}, \code{length}, \code{rank}, \code{position}, \code{frequency}), and give
+a scale, such as \code{\link[=scale_colour_bandage_rainbow]{scale_colour_bandage_rainbow()}} or
+\code{\link[=scale_linewidth_bandage]{scale_linewidth_bandage()}}, to draw it your own way; \code{\link[=bandage_spec]{bandage_spec()}}
+writes the mapping back as the spec's \code{nodes.encoding}. \code{depth} counts the
+passes the walks make through the node, and \code{haplotypes} the haplotypes
+that pass it, each once however often it passes. \code{frequency} is the share
+of the graph's haplotypes that pass the node, \code{haplotypes} over all of
+them, never above 1, or the node's \code{AF} tag or its entry in \code{frequencies}
+as given, and \code{NA} with none of the three. \code{position} is the
 reference bp at the node's middle, or at the middle of the piece of it a
 stroke draws where the position ramp paints it in pieces, and \code{NA} off the
 reference. A row a lift fades is mixed with \code{background} after scales map

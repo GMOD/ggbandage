@@ -548,9 +548,9 @@ test_that("figure data's turn puts a link turning strand against the reference o
 })
 
 # bandage-core paints a plain link over the nodes where their ink would hide
-# it: on the rGFA slice's auto layout, link 201's ends lie apart along them
+# it: on the rGFA slice's anchored layout, link 201's ends lie apart along them
 test_that("a plain link figure data marks along is painted over the nodes, and figure data must say which", {
-  g <- bandage_layout(rgfa, layout = "auto")
+  g <- bandage_layout(rgfa, layout = "anchored")
   expect_equal(unique(g$edges$edge[g$edges$along]), 201)
   expect_false(any(with(g$edges[g$edges$edge == 201, ], deletion | turn)))
   painted <- function(g, over) painted_edges(g, over)
@@ -896,14 +896,14 @@ test_that("a placeholder's length is labelled as the Bandage view labels it, and
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(unloaded_gfa, gfa)
-  g <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = FALSE)))
+  g <- bandage_layout(gfa, layout = "anchored", data = list(reference = "R"), labels = list(lengths = list(show = FALSE)))
   expect_equal(g$labels$kind, "placeholder")
   expect_equal(g$labels$text, "75 kb")
   p <- ggplot2::autoplot(g)
   drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
   expect_equal(drawn$label, "75 kb")
   expect_true("length only: sequence not read" %in% g$graph_key$text)
-  every <- bandage_layout(gfa, layout = "auto", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
+  every <- bandage_layout(gfa, layout = "anchored", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
   expect_equal(every$labels$kind[1], "placeholder")
   expect_setequal(every$labels$text, "75 kb")
 })
@@ -993,7 +993,7 @@ test_that("placeholders on one spot, too short to hold any of their lengths, are
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(one_spot_gfa, gfa)
-  g <- bandage_layout(gfa, layout = "auto", labels = list(lengths = list(show = FALSE)))
+  g <- bandage_layout(gfa, layout = "anchored", labels = list(lengths = list(show = FALSE)))
   expect_false("placeholder" %in% g$labels$kind)
   note <- "3 unlabelled, 700 bp or less each"
   expect_equal(g$graph_key$under[g$graph_key$text == "length only: sequence not read"], note)

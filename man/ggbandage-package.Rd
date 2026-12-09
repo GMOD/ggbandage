@@ -6,7 +6,7 @@
 \alias{ggbandage-package}
 \title{ggbandage: Pangenome Graph Figures with 'ggplot2'}
 \description{
-Lays out a GFA pangenome graph with the Bandage engine from '@jbrowse/bandage-core', run in 'V8', and draws it as 'ggplot2' layers.
+Lays out a GFA pangenome graph, or a region of a 'gfa-to-tabix' walk file read by range requests, with the Bandage engine from '@jbrowse/bandage-core', run in 'V8', and draws it as 'ggplot2' layers.
 }
 \seealso{
 Useful links:

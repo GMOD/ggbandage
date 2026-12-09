@@ -131,7 +131,7 @@ bandage_layout()            R/engine.R
 ```
 
 - The cut gives each segment `LN`, `SN`, `SO` and `SR` tags and `SM` where the
-  index has it; the `auto` layout anchors on the reference through them
+  index has it; the `anchored` layout anchors on the reference through them
 - gfa-to-tabix 2.0 writes format 2, one `<prefix>.graph.bed.gz` with a row per
   node and per link. Format 1, from earlier versions or `--format 1`, puts them
   in `<prefix>.segs.bed.gz` and `<prefix>.links.bed.gz`. Each file has a `.tbi`
@@ -170,7 +170,7 @@ the
 and a [README.txt](https://jbrowse.org/demos/hprc/README.txt) that records how
 it was built. The index has 759,223 segments, and its format 2 file,
 `hprc-v2.1-mc-grch38.anchored.graph.bed.gz`, is 29 MB with a 290 kB `.tbi`.
-Timed on 2026-10-30 over a home connection, with `layout = "auto"`:
+Timed on 2026-10-30 over a home connection, with `layout = "anchored"`:
 
 | Region                                | Span   | Nodes drawn | Downloaded | Time  |
 | ------------------------------------- | ------ | ----------- | ---------- | ----- |

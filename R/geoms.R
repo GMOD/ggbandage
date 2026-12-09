@@ -162,11 +162,15 @@ GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
 #' By default each node takes the colour, opacity and width bandage-core gives
 #' it, through `I()`. Map `colour`, `alpha` or `linewidth` to a field of the
 #' node table, a column named as the graph spec names it (`node`, `order`,
-#' `depth`, `length`, `rank`, `position`, `frequency`), and give a scale, such
-#' as [scale_colour_bandage_rainbow()] or [scale_linewidth_bandage()], to
-#' draw it your own way; [bandage_spec()] writes the mapping back as the
-#' spec's `nodes.encoding`. `frequency` is the node's passes per haplotype,
-#' `NA` with neither walks nor `frequencies` to give it. `position` is the
+#' `depth`, `haplotypes`, `length`, `rank`, `position`, `frequency`), and give
+#' a scale, such as [scale_colour_bandage_rainbow()] or
+#' [scale_linewidth_bandage()], to draw it your own way; [bandage_spec()]
+#' writes the mapping back as the spec's `nodes.encoding`. `depth` counts the
+#' passes the walks make through the node, and `haplotypes` the haplotypes
+#' that pass it, each once however often it passes. `frequency` is the share
+#' of the graph's haplotypes that pass the node, `haplotypes` over all of
+#' them, never above 1, or the node's `AF` tag or its entry in `frequencies`
+#' as given, and `NA` with none of the three. `position` is the
 #' reference bp at the node's middle, or at the middle of the piece of it a
 #' stroke draws where the position ramp paints it in pieces, and `NA` off the
 #' reference. A row a lift fades is mixed with `background` after scales map
@@ -205,8 +209,8 @@ geom_bandage_nodes <- function(mapping = NULL, data = NULL, background = "white"
 #' nodes they meet: plain links with `over_nodes = FALSE` before
 #' [geom_bandage_nodes()], and these with `over_nodes = TRUE` after it, as
 #' [autoplot()][autoplot.bandage_layout] and the Bandage view do. Map
-#' `colour`, `alpha` or `linewidth` to a link field, `from`, `to`, `depth` or
-#' `skipped`, to draw the links your own way.
+#' `colour`, `alpha` or `linewidth` to a link field, `from`, `to`, `depth`,
+#' `haplotypes` or `skipped`, to draw the links your own way.
 #' @inheritParams geom_bandage_nodes
 #' @param over_nodes `TRUE` for only the links the Bandage view paints over the
 #'   nodes, those whose rows have `deletion`, `turn` or `along`, `FALSE` for

@@ -172,7 +172,7 @@ walk_origin <- function(walk) {
 #'   gfa-to-tabix `--walks` file (`.walks.gz`, with its `.walks.gz.idx`
 #'   directory beside it). An index or walk file needs `region`. The spec's
 #'   `data.url`
-#' @param layout the spec's `layout`: a mode, `"force"`, `"auto"`,
+#' @param layout the spec's `layout`: a mode, `"force"`, `"anchored"`,
 #'   `"ordered"` or `"samplerows"`, or the whole object, as
 #'   `list(mode = "force", engine = "stress", spread = "compress")`
 #' @param walks the spec's `walks`, the walks (P/W lines) to lift out of the
@@ -245,10 +245,12 @@ walk_origin <- function(walk) {
 #' @param context on a walk file, bp of reference kept past each end of
 #'   `region`; `NULL` keeps what the browser readers keep, gfa-tabix's
 #'   `WALK_CONTEXT`. The spec's `data.context`
-#' @param frequencies each node's passes per haplotype, as a data frame of
-#'   `name` and `frequency` such as [vcf_frequencies()] returns, or a numeric
-#'   vector named by node. They override any `AF` tag and what the walks give.
-#'   The spec's `data.frequencies`, which the `frequency` field reads
+#' @param frequencies each node's frequency, as a data frame of `name` and
+#'   `frequency` such as [vcf_frequencies()] returns, or a numeric vector
+#'   named by node. Each stands as given, above 1 too, in place of the node's
+#'   `AF` tag and of the share of the graph's haplotypes that pass it, which
+#'   the walks give. The spec's `data.frequencies`, which the `frequency`
+#'   field reads
 #' @param ... other parts of the spec, such as `nodes`, `links`, `deletions`,
 #'   `sites`, `ends`, `labels` and `legend`, and `data`, whose keys join the
 #'   ones the arguments state: `data = list(links = "between")` draws, on a
@@ -268,11 +270,11 @@ walk_origin <- function(walk) {
 #'   line continues outside the region
 #' @return a `bandage_layout`: tables of the drawing, a row per point of each
 #'   stroke, with the grammar's fields as columns (nodes: `node`, `order`,
-#'   `depth`, `length`, `rank`, `position` with its `start` and `end`,
-#'   `frequency`, `lifted`; links: `from`, `to`, `depth`, `skipped`, `lifted`;
-#'   lanes: `walk`, `lane`, `pass`, `slot`, `progress`, `position`) beside the
-#'   resolved `color`, `alpha` and `width`, and a `mark` naming what paints the
-#'   row
+#'   `depth`, `haplotypes`, `length`, `rank`, `position` with its `start` and
+#'   `end`, `frequency`, `lifted`; links: `from`, `to`, `depth`, `haplotypes`,
+#'   `skipped`, `lifted`; lanes: `walk`, `lane`, `pass`, `slot`, `progress`,
+#'   `position`) beside the resolved `color`, `alpha` and `width`, and a `mark`
+#'   naming what paints the row
 #' @export
 bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
                            ncol = NULL, width = 1000, height = 800,
@@ -298,7 +300,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
   d <- jsonlite::fromJSON(json)
   say_length_only(d$message)
   warn_unheld_columns(d$fallbacks)
-  warn_unmatched(d, unlist(d$unmatchedWalks))
+  warn_unmatched(d, unmatched_walks(d$fallbacks))
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
   }
@@ -325,12 +327,28 @@ graph_spec <- function(gfa, layout, walks, facet, ncol, width, height, region,
     width = width,
     height = height,
     data = utils::modifyList(data, if (is.null(parts$data)) list() else parts$data),
-    layout = if (is.list(layout)) layout else list(mode = layout),
+    layout = layout_spec(layout),
     walks = if (length(walks)) walk_specs(walks),
     facet = facet_spec(facet, ncol),
     genes = genes_spec(genes)
   ))
   c(stated, parts[setdiff(names(parts), names(stated))])
+}
+
+# The anchored layout was named auto before bandage-core 28, whose reader
+# refuses the word with the rest of the modes listed first
+layout_spec <- function(layout) {
+  spec <- if (is.list(layout)) layout else list(mode = layout)
+  if (identical(spec$mode, "auto")) {
+    stop(
+      sprintf(
+        'the layout mode "auto" is "anchored" now: write `layout = %s`',
+        if (is.list(layout)) 'list(mode = "anchored")' else '"anchored"'
+      ),
+      call. = FALSE
+    )
+  }
+  spec
 }
 
 facet_spec <- function(facet, ncol) {
@@ -396,6 +414,12 @@ warn_unmatched <- function(d, missing = unlist(d$unmatched)) {
   }
 }
 
+# The names `walks` states that no walk of the graph has
+unmatched_walks <- function(fallbacks) {
+  unmatched <- fallbacks$code %in% "walk-unmatched" & grepl("^walks\\[", fallbacks$path)
+  if (any(unmatched)) unlist(fallbacks$stated[unmatched])
+}
+
 listed <- function(x, n) {
   paste0(paste(utils::head(x, n), collapse = ", "), if (length(x) > n) ", ...")
 }
@@ -421,8 +445,7 @@ node_table <- function(nodes) {
 
 # A node channel naming a column no node has draws as unset
 warn_unheld_columns <- function(fallbacks) {
-  unheld <- fallbacks$path %in% c("labels.nodes.field", "nodes.encoding.color.field")
-  for (i in which(unheld)) {
+  for (i in which(fallbacks$code %in% "column-unheld")) {
     warning(sprintf("%s %s", fallbacks$path[i], fallbacks$reason[i]), call. = FALSE)
   }
 }
