@@ -276,7 +276,9 @@ walk_origin <- function(walk) {
 #' @return a `bandage_layout`: tables of the drawing, a row per point of each
 #'   stroke, with the grammar's fields as columns (nodes: `node`, `order`,
 #'   `depth`, `haplotypes`, `length`, `rank`, `position` with its `start` and
-#'   `end`, `frequency`, `lifted`; links: `from`, `to`, `depth`, `haplotypes`,
+#'   `end`, `frequency`, `lifted`, and `walk`, `sample` and `haplotype`, those
+#'   of the walks stepping on the node where they all have one, though under
+#'   a lift `walk` is a lane's walk; links: `from`, `to`, `depth`, `haplotypes`,
 #'   `skipped`, `lifted`; lanes: `walk`, `lane`, `pass`, `slot`, `progress`,
 #'   `position`) beside the resolved `color`, `alpha` and `width`, and a `mark`
 #'   naming what paints the row
@@ -652,6 +654,10 @@ as_bandage_layout <- function(d, spec) {
   nodes <- faded_by(upright(frame(d$nodes), c("y", "ny")), fade)
   extra <- setdiff(names(info), names(nodes))
   nodes[extra] <- info[match(nodes$node, info$node), extra]
+  if (!is.null(info$walk) && length(spec$walks) == 0) {
+    laneless <- is.na(nodes$walk)
+    nodes$walk[laneless] <- info$walk[match(nodes$node[laneless], info$node)]
+  }
   edges <- faded_by(upright(frame(d$edges), c("y0", "cy0", "cy1", "y1", "ny", "ny1")), fade)
   arrows <- faded_by(upright(frame(d$arrows), c("y", "angle")), fade)
   tips <- faded_by(upright(frame(if (is.null(d$tips)) no_tips else d$tips), c("y", "angle")), fade)

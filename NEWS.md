@@ -7,9 +7,17 @@
   before its length: up to `max` names (3 by default), then `+N`, then a count.
   A folded thread, or a walk whose run of nodes is drawn merged into a longer
   loop, is counted as similar and never named. Where no spot along the loop is
-  free, the names stand beside it on a leader. They are written in the loop's
-  colour where a node table column colours every node of it, or the walks do
-  (bandage-core 28.1.0)
+  free, the names stand beside it on a leader (bandage-core 28.1.0)
+- `nodes = list(encoding = list(color = list(field = "sample")))`, or `"walk"`
+  or `"haplotype"`, colours each node by the one sample whose walks step on it,
+  and in the colour for no value where several samples do, none does, or the cut
+  did not load every step of every walk. The node table gains `walk`, `sample`
+  and `haplotype` columns, `walk` where no walk is lifted. A loop named by the
+  same field takes its sample's colour, which
+  `labels = list(loops = list(encoding = list(color = )))` states otherwise, by
+  a `field` or a `value` (bandage-core 28.2.0)
+- A node table column named as a node field of the grammar's, such as `sample`
+  or `depth`, is warned of, since the field stands in for it
 - `autoplot()` draws a layout whose nodes a node table column colours, such as
   `nodes = list(encoding = list(color = list(field = "allele")))`; it stopped
   with `object 'allele' not found`, as the column was not among the nodes'

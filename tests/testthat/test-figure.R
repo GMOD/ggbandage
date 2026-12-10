@@ -2367,24 +2367,45 @@ test_that("ends.show = FALSE leaves the tips table empty, and the retired line_e
   expect_error(bandage_layout(pggb, line_ends = "stop"), "line_ends")
 })
 
-test_that("labels.loops.field names a loop's walks in the colour a node table column gives it, and autoplot draws them", {
+one_insertion <- function(walks) {
   gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
   writeLines(c(
     "S\ta\t*\tLN:i:20000", "S\tb\t*\tLN:i:20000", "S\tx\t*\tLN:i:30000",
     "L\ta\t+\tb\t+\t0M", "L\ta\t+\tx\t+\t0M", "L\tx\t+\tb\t+\t0M",
     "W\tref\t0\tchr\t0\t40000\t>a>b",
-    "W\ts1\t1\tchr\t0\t70000\t>a>x>b",
-    "W\ts2\t1\tchr\t0\t70000\t>a>x>b"
+    sprintf("W\t%s\t1\tchr\t0\t70000\t>a>x>b", walks)
   ), gfa)
+  gfa
+}
+
+test_that("a node table column colours nodes, and autoplot draws them", {
+  gfa <- one_insertion(c("s1", "s2"))
+  on.exit(unlink(gfa))
   g <- bandage_layout(
     gfa, data = list(reference = "ref", nodes = data.frame(node = "x", allele = "ins")),
-    nodes = list(encoding = list(color = list(field = "allele"))),
-    labels = list(lengths = list(show = FALSE), loops = list(field = "sample"))
+    nodes = list(encoding = list(color = list(field = "allele")))
   )
-  named <- g$labels[g$labels$text == "s1, s2", ]
-  expect_equal(nrow(named), 1)
-  expect_match(named$color, "^#[0-9a-f]{6}$")
   expect_true("allele" %in% names(g$nodes))
   expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g)))
+})
+
+test_that("nodes coloured by the one sample stepping on them name each loop in that sample's colour, and autoplot draws them", {
+  gfa <- one_insertion("s1")
+  on.exit(unlink(gfa))
+  by_sample <- function(field) {
+    bandage_layout(
+      gfa, data = list(reference = "ref"),
+      nodes = list(encoding = list(color = list(field = field))),
+      labels = list(lengths = list(show = FALSE), loops = list(field = "sample"))
+    )
+  }
+  g <- by_sample("sample")
+  expect_equal(unique(g$nodes$sample[g$nodes$node == "x+"]), "s1")
+  expect_true(all(is.na(g$nodes$sample[g$nodes$node != "x+"])))
+  expect_match(g$labels$color[g$labels$text == "s1"], "^#[0-9a-f]{6}$")
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g)))
+  expect_equal(by_sample("length")$labels$color[g$labels$text == "s1"], "")
+  walked <- by_sample("walk")
+  expect_equal(unique(walked$nodes$walk[walked$nodes$node == "x+"]), "s1#1#chr")
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(walked)))
 })

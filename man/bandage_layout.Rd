@@ -143,7 +143,9 @@ line continues outside the region}
 a \code{bandage_layout}: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: \code{node}, \code{order},
 \code{depth}, \code{haplotypes}, \code{length}, \code{rank}, \code{position} with its \code{start} and
-\code{end}, \code{frequency}, \code{lifted}; links: \code{from}, \code{to}, \code{depth}, \code{haplotypes},
+\code{end}, \code{frequency}, \code{lifted}, and \code{walk}, \code{sample} and \code{haplotype}, those
+of the walks stepping on the node where they all have one, though under
+a lift \code{walk} is a lane's walk; links: \code{from}, \code{to}, \code{depth}, \code{haplotypes},
 \code{skipped}, \code{lifted}; lanes: \code{walk}, \code{lane}, \code{pass}, \code{slot}, \code{progress},
 \code{position}) beside the resolved \code{color}, \code{alpha} and \code{width}, and a \code{mark}
 naming what paints the row
