@@ -390,24 +390,66 @@ placed_labels <- function(data, kinds, ink, params, mapping = ggplot2::aes(),
 #' `labels = list(nodes = list(field = ))`, each node's value of that field,
 #' such as a name from the `nodes` table, in bold on a white backing at the
 #' middle of the node, a quarter of the way along it, or beside it on a leader
-#' where other labels hold every spot along it. A walk lifted by pass has each
+#' where other labels hold every spot along it. Where the layout states
+#' `labels = list(loops = list(field = ))`, each loop writes the names of the
+#' walks taking it before its length, along it or beside it on a leader, in
+#' the colour the loop is drawn in where a node table column or the walks give
+#' it one. A walk lifted by pass has each
 #' pass named in
 #' the pass's colour beside one of its threads, with a leader in that colour
 #' to a dot on the thread.
 #' [autoplot()][autoplot.bandage_layout] adds it.
 #' @inheritParams geom_bandage_nodes
 #' @return the node names' leaders and the names, the leaders and the labels
-#'   of the lengths, then the leaders, the dots and the names of the passes,
-#'   seven layers
+#'   of the lengths, the leaders and the names beside loops, then the leaders,
+#'   the dots and the names of the passes, nine layers
 #' @export
 geom_bandage_labels <- function(data = NULL) {
   c(
     node_names(data),
     placed_labels(
       data, c("placeholder", "length"), SIZE_INK,
-      list(colour = SIZE_INK, fill = ggplot2::alpha("white", 0.8), border.colour = NA)
+      list(fill = ggplot2::alpha("white", 0.8), border.colour = NA),
+      mapping = ggplot2::aes(colour = I(ink)),
+      pick = function(m, l) inked_labels(l)
     ),
+    loop_labels(data),
     pass_labels(data)
+  )
+}
+
+# Each label with the colour it is written in: the one its loop is drawn in
+# where it names the loop's walks, else the lengths' ink
+inked_labels <- function(l) {
+  l$ink <- ifelse(is.na(l$color) | l$color == "", SIZE_INK, l$color)
+  l
+}
+
+# A loop's names beside it, where none fit along it: a leader in the loop's
+# colour from the names to the loop's middle, and the names in that colour
+loop_labels <- function(data) {
+  loops <- table_from(data, function(m) inked_labels(m$labels[m$labels$kind == "loop", ]))
+  list(
+    ggplot2::layer(
+      geom = ggplot2::GeomSegment, stat = "identity", position = "identity",
+      data = table_from(data, function(m) {
+        l <- inked_labels(m$labels[m$labels$kind == "loop", ])
+        l[!is.na(l$x1), ]
+      }),
+      mapping = ggplot2::aes(x = x1, y = y1, xend = x2, yend = y2, colour = I(ink)),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(linewidth = px_linewidth(0.8))
+    ),
+    ggplot2::layer(
+      geom = ggplot2::GeomLabel, stat = "identity", position = "identity",
+      data = loops,
+      mapping = ggplot2::aes(x = x, y = y, label = text, size = I(px_size(size)), colour = I(ink)),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(
+        label.padding = grid::unit(1.5, "pt"), label.r = grid::unit(2, "pt"),
+        fill = ggplot2::alpha("white", 0.85), border.colour = NA
+      )
+    )
   )
 }
 

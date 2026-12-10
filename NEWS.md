@@ -1,5 +1,18 @@
 # ggbandage (development version)
 
+- `labels = list(loops = list(field = "sample"))`, or `"walk"` or
+  `"haplotype"`, names each loop off the reference by the walks that step on
+  exactly its nodes, before its length: up to `max` names (3 by default), then
+  `+N`, then a count. A folded thread, or a walk whose run of nodes is drawn
+  merged into a longer loop, is counted as similar and never named. Where no spot along the
+  loop is free, the names stand beside it on a leader. They are written in the
+  loop's colour where a node table column colours every node of it, or the
+  walks do (bandage-core 28.1.0)
+- `autoplot()` draws a layout whose nodes a node table column colours, such as
+  `nodes = list(encoding = list(color = list(field = "allele")))`; it stopped
+  with `object 'allele' not found`, as the column was not among the nodes'
+  columns
+
 - `bandage_layout()` warns of every key it is given that the drawing is made
   without, naming the key and why. Another layout mode's key, such as
   `layout = list(mode = "anchored", engine = "stress")` or `tubes` outside a

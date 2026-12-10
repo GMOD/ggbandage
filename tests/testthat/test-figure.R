@@ -900,7 +900,7 @@ test_that("a placeholder's length is labelled as the Bandage view labels it, and
   expect_equal(g$labels$kind, "placeholder")
   expect_equal(g$labels$text, "75 kb")
   p <- ggplot2::autoplot(g)
-  drawn <- ggplot2::layer_data(p, length(p$layers) - 3)
+  drawn <- ggplot2::layer_data(p, length(p$layers) - 5)
   expect_equal(drawn$label, "75 kb")
   expect_true("length only: sequence not read" %in% g$graph_key$text)
   every <- bandage_layout(gfa, layout = "anchored", data = list(reference = "R"), labels = list(lengths = list(show = TRUE)))
@@ -2360,4 +2360,26 @@ test_that("a tip is drawn in its line's colour, a faded one opaque in that colou
 test_that("ends.show = FALSE leaves the tips table empty, and the retired line_ends is refused", {
   expect_equal(nrow(bandage_layout(pggb, ends = list(show = FALSE))$tips), 0)
   expect_error(bandage_layout(pggb, line_ends = "stop"), "line_ends")
+})
+
+test_that("labels.loops.field names a loop's walks in the colour a node table column gives it, and autoplot draws them", {
+  gfa <- tempfile(fileext = ".gfa")
+  on.exit(unlink(gfa))
+  writeLines(c(
+    "S\ta\t*\tLN:i:20000", "S\tb\t*\tLN:i:20000", "S\tx\t*\tLN:i:30000",
+    "L\ta\t+\tb\t+\t0M", "L\ta\t+\tx\t+\t0M", "L\tx\t+\tb\t+\t0M",
+    "W\tref\t0\tchr\t0\t40000\t>a>b",
+    "W\ts1\t1\tchr\t0\t70000\t>a>x>b",
+    "W\ts2\t1\tchr\t0\t70000\t>a>x>b"
+  ), gfa)
+  g <- bandage_layout(
+    gfa, data = list(reference = "ref", nodes = data.frame(node = "x", allele = "ins")),
+    nodes = list(encoding = list(color = list(field = "allele"))),
+    labels = list(lengths = list(show = FALSE), loops = list(field = "sample"))
+  )
+  named <- g$labels[g$labels$text == "s1, s2", ]
+  expect_equal(nrow(named), 1)
+  expect_match(named$color, "^#[0-9a-f]{6}$")
+  expect_true("allele" %in% names(g$nodes))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g)))
 })

@@ -11,8 +11,8 @@ geom_bandage_labels(data = NULL)
 }
 \value{
 the node names' leaders and the names, the leaders and the labels
-of the lengths, then the leaders, the dots and the names of the passes,
-seven layers
+of the lengths, the leaders and the names beside loops, then the leaders,
+the dots and the names of the passes, nine layers
 }
 \description{
 Each placeholder's length, the bp of a stretch the cut did not read, and
@@ -22,7 +22,11 @@ where the label stands off. Where the layout states
 \code{labels = list(nodes = list(field = ))}, each node's value of that field,
 such as a name from the \code{nodes} table, in bold on a white backing at the
 middle of the node, a quarter of the way along it, or beside it on a leader
-where other labels hold every spot along it. A walk lifted by pass has each
+where other labels hold every spot along it. Where the layout states
+\code{labels = list(loops = list(field = ))}, each loop writes the names of the
+walks taking it before its length, along it or beside it on a leader, in
+the colour the loop is drawn in where a node table column or the walks give
+it one. A walk lifted by pass has each
 pass named in
 the pass's colour beside one of its threads, with a leader in that colour
 to a dot on the thread.
