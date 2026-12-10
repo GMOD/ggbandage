@@ -2,6 +2,11 @@
 
 ## ggbandage (development version)
 
+- A gene the drawing holds only part of is labelled `TNXB (part shown)`,
+  where it read `TNXB · 13.5 of 68.2 kb`, and the label is never cut to
+  `TNXB …`; the deletion key reads `(short ones solid)` (bandage-core
+  28.4.0)
+
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   no longer adds a `depth` legend to a graph whose nodes are all one
   width, such as a segment index, which has no walks to count

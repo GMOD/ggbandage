@@ -396,32 +396,35 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
 force-directed, each node coloured by the share of haplotypes through
 it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%,
 orange. A pale green band under the nodes marks GRCh38’s path, from
-GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. GSTM4, GSTM2 and GSTM5
-run as thick charcoal strands, flecked pale grey where the links of
-small variants cross them. GSTM1’s loop, labelled 16%, and the
-non-reference loop beside it, labelled 19%, are blue shell, and a small
-orange loop hangs off the second. A solid light grey edge off the green
-band, a little narrower than the charcoal strands, skips GSTM1’s loop,
-lands where the second loop hangs, and is labelled 84%. The caption says
-the percentages are shares of HPRC haplotypes and that the grey edge
-skips part of GRCh38’s path, and a bar below splits the graph’s bp into
-43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7
-kb](gallery/gstm1_core.png)
+GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the
+genes’ exons along it, and GSTM4 and GSTM5, which run past the window,
+are labelled part shown. GSTM4, GSTM2 and GSTM5 run as thick charcoal
+strands, flecked pale grey where the links of small variants cross them.
+GSTM1’s loop, labelled 16%, and the non-reference loop beside it,
+labelled 19%, are blue shell, and a small orange loop hangs off the
+second. A solid light grey edge off the green band, a little narrower
+than the charcoal strands, skips GSTM1’s loop, lands where the second
+loop hangs, and is labelled 84%. The caption says the percentages are
+shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s
+path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47%
+shell, 37 kb, and 9% cloud, 7 kb](gallery/gstm1_core.png)
 
 The GSTM1 locus cut from the walk file with all HPRC haplotypes,
 force-directed, each node coloured by the share of haplotypes through
 it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%,
 orange. A pale green band under the nodes marks GRCh38’s path, from
-GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. GSTM4, GSTM2 and GSTM5
-run as thick charcoal strands, flecked pale grey where the links of
-small variants cross them. GSTM1’s loop, labelled 16%, and the
-non-reference loop beside it, labelled 19%, are blue shell, and a small
-orange loop hangs off the second. A solid light grey edge off the green
-band, a little narrower than the charcoal strands, skips GSTM1’s loop,
-lands where the second loop hangs, and is labelled 84%. The caption says
-the percentages are shares of HPRC haplotypes and that the grey edge
-skips part of GRCh38’s path, and a bar below splits the graph’s bp into
-43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb
+GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the
+genes’ exons along it, and GSTM4 and GSTM5, which run past the window,
+are labelled part shown. GSTM4, GSTM2 and GSTM5 run as thick charcoal
+strands, flecked pale grey where the links of small variants cross them.
+GSTM1’s loop, labelled 16%, and the non-reference loop beside it,
+labelled 19%, are blue shell, and a small orange loop hangs off the
+second. A solid light grey edge off the green band, a little narrower
+than the charcoal strands, skips GSTM1’s loop, lands where the second
+loop hangs, and is labelled 84%. The caption says the percentages are
+shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s
+path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47%
+shell, 37 kb, and 9% cloud, 7 kb
 
 ``` r
 
@@ -453,10 +456,10 @@ graph <- ggplot(g) +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = FALSE) +
   geom_bandage_nodes(aes(colour = share(frequency))) +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = TRUE) +
-  geom_bandage_genes(outline = 0, key = NULL) +
+  geom_bandage_genes() +
   geom_label(aes(x, y, label = scales::percent(frequency, 1)), data = loops, size = 3.2, fill = "white", linewidth = 0) +
   geom_label(aes(x0, y0, label = scales::percent(share, 1)), data = gap, size = 3.2, fill = "white", linewidth = 0, vjust = 1.4) +
-  scale_colour_manual("share of HPRC haplotypes", values = classes) +
+  scale_colour_manual("share of HPRC haplotypes", values = classes, guide = guide_legend(order = 1)) +
   labs(caption = "Percentages are shares of HPRC haplotypes. The pale green band is GRCh38's path, and the grey edge skips part of it") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
