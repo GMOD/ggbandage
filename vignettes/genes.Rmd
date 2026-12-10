@@ -51,9 +51,9 @@ The layout is the same, and the figure gains:
 - **A label for each gene**, in italics, with a line to the gene where the
   label is set apart from it. The dashed edge now reads as a route from C4A to
   C4B that leaves out one copy of the repeat
-- **`C2 · 13.5 of 47.9 kb`** and **`TNXB · 13.5 of 68.2 kb`** for the two genes
-  the region cuts, with the kb of each gene that the graph holds. A gene that
-  lies whole in the graph is labelled with its name alone
+- **`C2 (part shown)`** and **`TNXB (part shown)`** for the two genes the
+  region cuts, of which the graph holds 13.5 kb each. A gene that lies whole in
+  the graph is labelled with its name alone
 - **A key entry**, `exon`, beside a gold outline
 
 ggbandage reads the genes under the graph from the 40 MB file through the
