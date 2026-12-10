@@ -504,6 +504,42 @@ kb</div>
 </h2>
 <p>Narrower cases, and other ways to draw the same loci.</p>
 <div class="section level3">
+<h3 id="insertions-on-yeast-chromosome-i-named-by-strain">Insertions on yeast chromosome I, named by strain<a class="anchor" aria-label="anchor" href="#insertions-on-yeast-chromosome-i-named-by-strain"></a>
+</h3>
+<p><code>S. cerevisiae chrI, 15 strains</code></p>
+<p>The graph is the Minigraph-Cactus build of chromosome I in 15 strains
+from <a href="https://zenodo.org/records/10932490" class="external-link">Zenodo record
+10932490</a>. <code>scripts/build-yeast-chr1.sh</code> names each walk
+by its strain code and ships it in <code>inst/extdata</code>.</p>
+<ul>
+<li>
+<code>labels = list(loops = list(field = "sample"))</code> writes on
+each loop the strains whose walk steps on exactly its nodes.
+<code>+1 similar</code> counts a strain whose insertion is drawn merged
+into that loop, and is not named</li>
+<li>The 5.9 kb insertions in ASN and CMF align end to end with S288C’s
+Ty1 retrotransposon YARCTy1-1, at 92 to 94% identity (minimap2
+<code>-x asm20</code>)</li>
+</ul>
+<div class="float">
+<img src="gallery/yeast_loops.png" alt="Force-directed Minigraph-Cactus graph of yeast chromosome I in 15 strains, CKB’s path coloured by position from red to magenta and folded into a ring, with insertions off it in charcoal. Each insertion is labelled with the strains whose walk steps on exactly its nodes and its length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the green, ASN 5.9 kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the magenta end, and AEL +5 similar, 11 to 11.3 kb, on the long loop below the middle. A cluster of short insertions near the red end is labelled AAC, CLL, BBF and AIS +1 similar, each on a leader"><div class="figcaption">Force-directed Minigraph-Cactus graph of yeast
+chromosome I in 15 strains, CKB’s path coloured by position from red to
+magenta and folded into a ring, with insertions off it in charcoal. Each
+insertion is labelled with the strains whose walk steps on exactly its
+nodes and its length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the
+green, ASN 5.9 kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the
+magenta end, and AEL +5 similar, 11 to 11.3 kb, on the long loop below
+the middle. A cluster of short insertions near the red end is labelled
+AAC, CLL, BBF and AIS +1 similar, each on a leader</div>
+</div>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">yeast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"yeast-chr1.gfa.gz"</span>, package <span class="op">=</span> <span class="st">"ggbandage"</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">yeast</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="st">"CKB"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">900</span>, height <span class="op">=</span> <span class="fl">560</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
 <h3 id="c4-copies-as-threads-round-an-impg-syng-graph">C4 copies as threads round an impg syng graph<a class="anchor" aria-label="anchor" href="#c4-copies-as-threads-round-an-impg-syng-graph"></a>
 </h3>
 <p><code>chr6:31,972,047-32,055,647</code></p>
@@ -537,7 +573,7 @@ Walk rows below, each on its walk’s ramp under a grey strip where it
 runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2
 116 kb and HG01952#1 71 kb</div>
 </div>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span></span>
@@ -578,7 +614,7 @@ purple threads and both orange ones pass the loop by. Walk rows below
 give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb,
 HG01952#1 71 kb and HG00438#2 51 kb</div>
 </div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span></span>
@@ -624,7 +660,7 @@ light grey edge, narrower than the black strands, that skips GSTM1’s
 loop and lands where the second loop hangs. A caption says that edge
 skips GRCh38’s GSTM1 loop.</div>
 </div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
@@ -664,7 +700,7 @@ region plus flank either side, and a key below the panels names the
 shading, the faded nodes and the node thickness, and counts the small
 sites it leaves out</div>
 </div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
@@ -691,7 +727,7 @@ hang off them in charcoal loops, the longest sweeping round the lower
 left. Two dashed edges skip reference sequence, one from the red stretch
 across to the blue ones and a shorter one on to the purple ones</div>
 </div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored.graph.bed.gz"</span></span>
@@ -714,7 +750,7 @@ CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of
 C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal
 loops, one below C4A and one below C4B</div>
 </div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored.graph.bed.gz"</span></span>
@@ -756,7 +792,7 @@ A caption under the graph gives 51% of haplotypes walking the loop and
 49% taking the grey edge, and a key gives node widths of 100%, 50% and
 10% of haplotypes and link widths of 464, 232 and 1 to 46 walks</div>
 </div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>

@@ -479,6 +479,51 @@ graph / split + plot_layout(heights = c(5, 1))
 
 Narrower cases, and other ways to draw the same loci.
 
+### Insertions on yeast chromosome I, named by strain
+
+`S. cerevisiae chrI, 15 strains`
+
+The graph is the Minigraph-Cactus build of chromosome I in 15 strains
+from [Zenodo record 10932490](https://zenodo.org/records/10932490).
+`scripts/build-yeast-chr1.sh` names each walk by its strain code and
+ships it in `inst/extdata`.
+
+- `labels = list(loops = list(field = "sample"))` writes on each loop
+  the strains whose walk steps on exactly its nodes. `+1 similar` counts
+  a strain whose insertion is drawn merged into that loop, and is not
+  named
+- The 5.9 kb insertions in ASN and CMF align end to end with S288C’s Ty1
+  retrotransposon YARCTy1-1, at 92 to 94% identity (minimap2 `-x asm20`)
+
+![Force-directed Minigraph-Cactus graph of yeast chromosome I in 15
+strains, CKB’s path coloured by position from red to magenta and folded
+into a ring, with insertions off it in charcoal. Each insertion is
+labelled with the strains whose walk steps on exactly its nodes and its
+length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the green, ASN 5.9
+kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the magenta end, and
+AEL +5 similar, 11 to 11.3 kb, on the long loop below the middle. A
+cluster of short insertions near the red end is labelled AAC, CLL, BBF
+and AIS +1 similar, each on a leader](gallery/yeast_loops.png)
+
+Force-directed Minigraph-Cactus graph of yeast chromosome I in 15
+strains, CKB’s path coloured by position from red to magenta and folded
+into a ring, with insertions off it in charcoal. Each insertion is
+labelled with the strains whose walk steps on exactly its nodes and its
+length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the green, ASN 5.9
+kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the magenta end, and
+AEL +5 similar, 11 to 11.3 kb, on the long loop below the middle. A
+cluster of short insertions near the red end is labelled AAC, CLL, BBF
+and AIS +1 similar, each on a leader
+
+``` r
+
+library(ggbandage)
+
+yeast <- system.file("extdata", "yeast-chr1.gfa.gz", package = "ggbandage")
+g <- bandage_layout(yeast, data = list(reference = "CKB"), labels = list(loops = list(field = "sample")), width = 900, height = 560)
+autoplot(g)
+```
+
 ### C4 copies as threads round an impg syng graph
 
 `chr6:31,972,047-32,055,647`
