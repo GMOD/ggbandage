@@ -15,8 +15,8 @@ importers:
         specifier: 3.13.1
         version: 3.13.1
       '@jbrowse/bandage-core':
-        specifier: ^28.0.1
-        version: 28.0.1
+        specifier: ^28.0.2
+        version: 28.0.2
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -211,13 +211,13 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@28.0.1':
-    resolution: {integrity: sha512-GHWkrAsNafQ5X2zY3jWDhyg2TIcr+iw8R/OizPJ1y0D72c43IxrR5tcnPAqR0by96F4miEIecYidAm8aEJjnfg==}
+  '@jbrowse/bandage-core@28.0.2':
+    resolution: {integrity: sha512-zz6tMrS/MTwxIyTa740CMxJ/awoTkFjpNgmNHA0m6PpAYBNH3Te6SS08O1K6CdDxRO+Rh6szpEAYE1IBYLo9hQ==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@jbrowse/graph-fmmm-layout@1.1.0':
-    resolution: {integrity: sha512-lCrMFwpqBmolL0Tb/WDNuyvMNAUx5nUINCYdhcQUFNOZHxMEZiqIZ+XI3vVmMMu0uZxBzwnEkN/LkvWuBfBvDA==}
+  '@jbrowse/graph-fmmm-layout@1.1.1':
+    resolution: {integrity: sha512-/RBiVCbEW5bWw33Pn4CugEVIghmg7r7EQ1ogC/uzcaFlTO3bVLx+Rw8GS8l5OStN7oVJEnqrkkf90rmxLlIO2Q==}
     engines: {node: '>=20'}
 
   '@jbrowse/graph-fold@4.0.0':
@@ -691,18 +691,18 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.1
 
-  '@jbrowse/bandage-core@28.0.1':
+  '@jbrowse/bandage-core@28.0.2':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.1.0
       '@gmod/gfa-tabix': 13.4.0
       '@gmod/tabix': 3.13.1
-      '@jbrowse/graph-fmmm-layout': 1.1.0
+      '@jbrowse/graph-fmmm-layout': 1.1.1
       '@jbrowse/graph-fold': 4.0.0
       '@jbrowse/graph-stress-layout': 1.1.0
       '@jbrowse/tubemap-core': 6.3.0
 
-  '@jbrowse/graph-fmmm-layout@1.1.0': {}
+  '@jbrowse/graph-fmmm-layout@1.1.1': {}
 
   '@jbrowse/graph-fold@4.0.0': {}
 
