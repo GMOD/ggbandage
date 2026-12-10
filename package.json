@@ -12,7 +12,7 @@
   "devDependencies": {
     "@gmod/gfa-tabix": "^13.4.1",
     "@gmod/tabix": "3.13.1",
-    "@jbrowse/bandage-core": "^28.4.0",
+    "@jbrowse/bandage-core": "^29.0.0",
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "oxfmt": "^0.81.0",
