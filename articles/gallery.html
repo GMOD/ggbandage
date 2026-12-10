@@ -504,39 +504,58 @@ kb</div>
 </h2>
 <p>Narrower cases, and other ways to draw the same loci.</p>
 <div class="section level3">
-<h3 id="insertions-on-yeast-chromosome-i-named-by-strain">Insertions on yeast chromosome I, named by strain<a class="anchor" aria-label="anchor" href="#insertions-on-yeast-chromosome-i-named-by-strain"></a>
+<h3 id="loops-in-six-yeast-strains-each-in-its-strains-colour">Loops in six yeast strains, each in its strain’s colour<a class="anchor" aria-label="anchor" href="#loops-in-six-yeast-strains-each-in-its-strains-colour"></a>
 </h3>
-<p><code>S. cerevisiae chrI, 15 strains</code></p>
-<p>The graph is the Minigraph-Cactus build of chromosome I in 15 strains
-from <a href="https://zenodo.org/records/10932490" class="external-link">Zenodo record
+<p><code>S. cerevisiae chrI, CKB 140-172 kb</code></p>
+<p>The graph is 140 to 172 kb of CKB’s chromosome I and the six strains
+with insertions there, cut from the Minigraph-Cactus build of 15 strains
+in <a href="https://zenodo.org/records/10932490" class="external-link">Zenodo record
 10932490</a>. <code>scripts/build-yeast-chr1.sh</code> names each walk
-by its strain code and ships it in <code>inst/extdata</code>.</p>
+by its strain code, cuts the graph, and ships it in
+<code>inst/extdata</code>.</p>
 <ul>
 <li>
+<code>color = list(field = "sample")</code> colours a node by the
+one sample whose walks step on it. The domain leaves out CKB, so the few
+hundred bases only CKB has draw grey, as <code>other</code>, with the
+sequence several strains share</li>
+<li>
 <code>labels = list(loops = list(field = "sample"))</code> writes on
-each loop the strains whose walk steps on exactly its nodes.
-<code>+1 similar</code> counts a strain whose insertion is drawn merged
-into that loop, and is not named</li>
-<li>The 5.9 kb insertions in ASN and CMF align end to end with S288C’s
-Ty1 retrotransposon YARCTy1-1, at 92 to 94% identity (minimap2
+each loop the strains whose walk steps on exactly its nodes, in the
+colour their nodes take. The <code>+1 similar</code> on CMF’s loop is
+CLL’s 12.1 kb insertion, drawn merged into it</li>
+<li>ASN, CLL and CMF take 12.1 to 13.5 kb in place of 6.7 kb of CKB that
+ALI, ASB and CNT keep, and share 5.8 kb of it</li>
+<li>ASB’s 12.5 kb and ASN’s 12.2 kb hold a stretch that aligns with 5.5
+to 5.8 kb of S288C’s 5.9 kb Ty1 retrotransposon YARCTy1-1, at 92 to 97%
+identity. ALI’s 5.6 kb and CNT’s 5.7 kb insertions align end to end with
+each other at 97%, and with Ty1 over about 2 kb (minimap2
 <code>-x asm20</code>)</li>
 </ul>
 <div class="float">
-<img src="gallery/yeast_loops.png" alt="Force-directed Minigraph-Cactus graph of yeast chromosome I in 15 strains, CKB’s path coloured by position from red to magenta and folded into a ring, with insertions off it in charcoal. Each insertion is labelled with the strains whose walk steps on exactly its nodes and its length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the green, ASN 5.9 kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the magenta end, and AEL +5 similar, 11 to 11.3 kb, on the long loop below the middle. A cluster of short insertions near the red end is labelled AAC, CLL, BBF and AIS +1 similar, each on a leader"><div class="figcaption">Force-directed Minigraph-Cactus graph of yeast
-chromosome I in 15 strains, CKB’s path coloured by position from red to
-magenta and folded into a ring, with insertions off it in charcoal. Each
-insertion is labelled with the strains whose walk steps on exactly its
-nodes and its length: CMF 5.9 kb on the cyan stretch, BFH 5 kb on the
-green, ASN 5.9 kb on the orange, ASB 12.5 kb and ALI 5.6 kb near the
-magenta end, and AEL +5 similar, 11 to 11.3 kb, on the long loop below
-the middle. A cluster of short insertions near the red end is labelled
-AAC, CLL, BBF and AIS +1 similar, each on a leader</div>
+<img src="gallery/yeast_loops.png" alt="Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain’s colour, and the rest are grey. On the left two loops leave CKB’s path at one point, ASB’s 12.5 kb in yellow and ALI’s 5.6 kb in red, with a 333 bp CLL insertion there. On the right CNT’s 5.7 kb loop is magenta, and CKB’s path splits into a lower arc, with ASB’s 2.7 kb loop on it in yellow, and an upper arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label is in its strain’s colour"><div class="figcaption">Force-directed Minigraph-Cactus graph of 32 kb
+of yeast chromosome I in CKB and six other strains, drawn to scale along
+CKB. Nodes only one strain steps on take that strain’s colour, and the
+rest are grey. On the left two loops leave CKB’s path at one point,
+ASB’s 12.5 kb in yellow and ALI’s 5.6 kb in red, with a 333 bp CLL
+insertion there. On the right CNT’s 5.7 kb loop is magenta, and CKB’s
+path splits into a lower arc, with ASB’s 2.7 kb loop on it in yellow,
+and an upper arc that ASN, CLL and CMF take in its place, green where
+only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node
+labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label
+is in its strain’s colour</div>
 </div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">yeast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"yeast-chr1.gfa.gz"</span>, package <span class="op">=</span> <span class="st">"ggbandage"</span><span class="op">)</span></span>
-<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">yeast</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="st">"CKB"</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">900</span>, height <span class="op">=</span> <span class="fl">560</span><span class="op">)</span></span>
+<span><span class="va">yeast</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"yeast-chr1-insertions.gfa.gz"</span>, package <span class="op">=</span> <span class="st">"ggbandage"</span><span class="op">)</span></span>
+<span><span class="va">strains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ALI"</span>, <span class="st">"ASB"</span>, <span class="st">"ASN"</span>, <span class="st">"CLL"</span>, <span class="st">"CMF"</span>, <span class="st">"CNT"</span><span class="op">)</span></span>
+<span><span class="va">by_strain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>domain <span class="op">=</span> <span class="va">strains</span>, unknown <span class="op">=</span> <span class="st">"#a3a3a3"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span></span>
+<span>  <span class="va">yeast</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="st">"CKB"</span><span class="op">)</span>,</span>
+<span>  nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>encoding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">by_strain</span>, strokeWidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">800</span>, height <span class="op">=</span> <span class="fl">460</span></span>
+<span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">

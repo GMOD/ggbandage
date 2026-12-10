@@ -260,7 +260,9 @@ line continues outside the region</p></dd>
     <p>a <code>bandage_layout</code>: tables of the drawing, a row per point of each
 stroke, with the grammar's fields as columns (nodes: <code>node</code>, <code>order</code>,
 <code>depth</code>, <code>haplotypes</code>, <code>length</code>, <code>rank</code>, <code>position</code> with its <code>start</code> and
-<code>end</code>, <code>frequency</code>, <code>lifted</code>; links: <code>from</code>, <code>to</code>, <code>depth</code>, <code>haplotypes</code>,
+<code>end</code>, <code>frequency</code>, <code>lifted</code>, and <code>walk</code>, <code>sample</code> and <code>haplotype</code>, those
+of the walks stepping on the node where they all have one, though under
+a lift <code>walk</code> is a lane's walk; links: <code>from</code>, <code>to</code>, <code>depth</code>, <code>haplotypes</code>,
 <code>skipped</code>, <code>lifted</code>; lanes: <code>walk</code>, <code>lane</code>, <code>pass</code>, <code>slot</code>, <code>progress</code>,
 <code>position</code>) beside the resolved <code>color</code>, <code>alpha</code> and <code>width</code>, and a <code>mark</code>
 naming what paints the row</p>
