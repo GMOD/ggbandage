@@ -451,9 +451,9 @@ gap$share <- length(unique(on$row[jump == max(jump)])) / (length(unique(runs$row
 graph <- ggplot(g) +
   geom_path(aes(x, y, group = interaction(node, stroke)), data = g$nodes[g$nodes$backbone, ], colour = "#cfe8c6", linewidth = 6, lineend = "round") +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = FALSE) +
-  geom_bandage_genes(outline = 0, key = NULL) +
   geom_bandage_nodes(aes(colour = share(frequency))) +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = TRUE) +
+  geom_bandage_genes(outline = 0, key = NULL) +
   geom_label(aes(x, y, label = scales::percent(frequency, 1)), data = loops, size = 3.2, fill = "white", linewidth = 0) +
   geom_label(aes(x0, y0, label = scales::percent(share, 1)), data = gap, size = 3.2, fill = "white", linewidth = 0, vjust = 1.4) +
   scale_colour_manual("share of HPRC haplotypes", values = classes) +
@@ -710,9 +710,9 @@ loops <- loops[!duplicated(loops$depth), ]
 share <- "share of HPRC haplotypes"
 ggplot(g) +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = FALSE) +
-  geom_bandage_genes() +
   geom_bandage_nodes(aes(colour = frequency, linewidth = frequency)) +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = TRUE) +
+  geom_bandage_genes() +
   geom_label(aes(x, y, label = scales::percent(frequency, 1)), data = loops, size = 3, fill = "white", linewidth = 0) +
   scale_colour_viridis_c(share, option = "mako", direction = -1, end = 0.9, labels = scales::label_percent()) +
   scale_linewidth(share, range = c(0.4, 3.5), labels = scales::label_percent()) +

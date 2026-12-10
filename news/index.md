@@ -6,6 +6,17 @@
   no longer adds a `depth` legend to a graph whose nodes are all one
   width, such as a segment index, which has no walks to count
 
+- Exon outlines are gold rings drawn over the nodes, as bandage-core’s
+  figure draws them: each clears the node’s ink and any walks lifted on
+  it, by the width core gives each exon in each panel, and outlines that
+  touch join into one. They sat under the nodes, as wide as the node
+  alone, so lifted walks covered all but scraps of them.
+  [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)’s
+  `outline` is the ring’s width in px, core’s 2 by default, where it was
+  how far the outline reached past the node, 3 by default; add the layer
+  after the nodes. The rings are cut with polyclip, now imported, so
+  every device draws them (bandage-core 28.3.0)
+
 - `labels = list(loops = list(field = "sample"))`, or `"walk"` or
   `"haplotype"`, names each loop off the reference by the walks that
   step on exactly its nodes, before its length: up to `max` names (3 by

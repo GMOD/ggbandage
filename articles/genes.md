@@ -185,9 +185,9 @@ g$genes <- g$genes[g$genes$covered == 1, ]
 
 ggplot(g) +
   geom_bandage_edges(over_nodes = FALSE) +
-  geom_bandage_genes(outline = 5, colour = "#0072B2", key = "RefSeq exon") +
   geom_bandage_nodes() +
   geom_bandage_edges(over_nodes = TRUE) +
+  geom_bandage_genes(outline = 5, colour = "#0072B2", key = "RefSeq exon") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
   theme(legend.position = "bottom")
@@ -203,9 +203,9 @@ are outlined and have no label
 
 Add
 [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)
-before
-[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md),
-so the nodes are drawn over the outlines.
+after the nodes and edges: each outline is a ring drawn over them, clear
+of the node’s ink and of any walks lifted on it, and `outline` is the
+ring’s width in px.
 
 ## Genes on walk rows
 

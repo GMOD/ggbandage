@@ -1,18 +1,20 @@
 # Genes pinned on the backbone
 
-Outlines each exon round the stretch of node that carries it, under the
-nodes, on the nodes the drawing strokes, and names each gene where the
-Bandage view places its name, with a leader to its pin. Needs a layout
-made with `genes`; add it before
-[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
-so the nodes draw over the outline. A gene whose row is dropped from the
-layout's `genes` goes unnamed, and one dropped from its `exons`
-unoutlined.
+Outlines each exon with a ring round the stretch of node that carries
+it, clear of the node's ink and of the lifted lanes on it, as
+bandage-core outlines it, on the nodes the drawing strokes, and names
+each gene where the Bandage view places its name, with a leader to its
+pin. Needs a layout made with `genes`; add it after
+[`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md),
+since the ring is drawn over what lies under it. Each ring clears the
+widths bandage-core draws, so a node a mapped `linewidth` draws wider
+can reach past it. A gene whose row is dropped from the layout's `genes`
+goes unnamed, and one dropped from its `exons` unoutlined.
 
 ## Usage
 
 ``` r
-geom_bandage_genes(data = NULL, outline = 3, colour = NULL, key = "exon")
+geom_bandage_genes(data = NULL, outline = NULL, colour = NULL, key = "exon")
 ```
 
 ## Arguments
@@ -23,7 +25,8 @@ geom_bandage_genes(data = NULL, outline = 3, colour = NULL, key = "exon")
 
 - outline:
 
-  px the outline reaches past each side of the node
+  px width of the outline's line, bandage-core's when `NULL`; 0 draws
+  none
 
 - colour:
 
