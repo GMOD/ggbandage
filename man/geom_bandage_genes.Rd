@@ -4,12 +4,13 @@
 \alias{geom_bandage_genes}
 \title{Genes pinned on the backbone}
 \usage{
-geom_bandage_genes(data = NULL, outline = 3, colour = NULL, key = "exon")
+geom_bandage_genes(data = NULL, outline = NULL, colour = NULL, key = "exon")
 }
 \arguments{
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 
-\item{outline}{px the outline reaches past each side of the node}
+\item{outline}{px width of the outline's line, bandage-core's when \code{NULL};
+0 draws none}
 
 \item{colour}{the outline's colour, the Bandage view's exon gold when \code{NULL}}
 
@@ -20,10 +21,13 @@ the outlines, the names' leaders and the names, and the outline's
 legend entry
 }
 \description{
-Outlines each exon round the stretch of node that carries it, under the
-nodes, on the nodes the drawing strokes, and names each gene where the
-Bandage view places its name, with a leader to its pin. Needs a layout made with \code{genes}; add it before
-\code{\link[=geom_bandage_nodes]{geom_bandage_nodes()}} so the nodes draw over the outline. A gene whose
-row is dropped from the layout's \code{genes} goes unnamed, and one dropped
-from its \code{exons} unoutlined.
+Outlines each exon with a ring round the stretch of node that carries it,
+clear of the node's ink and of the lifted lanes on it, as bandage-core
+outlines it, on the nodes the drawing strokes, and names each gene where the
+Bandage view places its name, with a leader to its pin. Needs a layout made
+with \code{genes}; add it after \code{\link[=geom_bandage_nodes]{geom_bandage_nodes()}}, since the ring is drawn
+over what lies under it. Each ring clears the widths bandage-core draws, so
+a node a mapped \code{linewidth} draws wider can reach past it. A gene whose row
+is dropped from the layout's \code{genes} goes unnamed, and one dropped from its
+\code{exons} unoutlined.
 }

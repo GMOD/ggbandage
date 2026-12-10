@@ -58,7 +58,7 @@ import { openIndexed } from './tabix-cut.mjs'
 import { walkCut } from './walks-cut.mjs'
 
 export { walkRowInks } from '@jbrowse/bandage-core/figureData'
-export { EXON_COLOR } from '@jbrowse/bandage-core/genes/exonOutline'
+export { EXON_COLOR, EXON_LINE_PX } from '@jbrowse/bandage-core/genes/exonOutline'
 
 const regionText = ({ refName, start, end }) => `${refName}:${start}-${end}`
 

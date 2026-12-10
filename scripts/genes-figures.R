@@ -30,9 +30,9 @@ saved(
   "c4_styled",
   ggplot(g) +
     geom_bandage_edges(over_nodes = FALSE) +
-    geom_bandage_genes(outline = 5, colour = "#0072B2", key = "RefSeq exon") +
     geom_bandage_nodes() +
     geom_bandage_edges(over_nodes = TRUE) +
+    geom_bandage_genes(outline = 5, colour = "#0072B2", key = "RefSeq exon") +
     coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
     theme_void() +
     theme(legend.position = "bottom")

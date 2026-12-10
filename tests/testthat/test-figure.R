@@ -121,7 +121,7 @@ test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or
   folded <- function(g) unlist(strsplit(g$sites$nodes, ",", fixed = TRUE))
   lanes_only <- function(g) unlist(strsplit(g$sites$laneNodes, ",", fixed = TRUE))
   skips <- function(g) as.numeric(unlist(strsplit(g$sites$links, ",", fixed = TRUE)))
-  outlined <- function(g) unique(exons_of(g, 3)$node)
+  outlined <- function(g) unique(exons_of(g, 2)$node)
   # a lifted lane across a folded site runs along it as one stroke, which
   # figure data gives the walk's own link there
   plain_links <- function(g) g$edges$edge[is.na(g$edges$walk)]
@@ -132,8 +132,8 @@ test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or
     expect_false(any(folded(g) %in% c(g$nodes$node, g$arrows$node, g$labels$item, outlined(g))))
     expect_false(any(skips(g) %in% c(plain_links(g), g$arrows$edge)))
     p <- ggplot2::autoplot(g)
-    exon_layer <- which(vapply(p$layers, function(l) class(l$geom)[1] == "GeomBandagePath", TRUE))
-    expect_equal(nrow(ggplot2::layer_data(p, exon_layer)), nrow(exons_of(g, 3)))
+    exon_layer <- which(vapply(p$layers, function(l) class(l$geom)[1] == "GeomBandageExons", TRUE))
+    expect_equal(nrow(ggplot2::layer_data(p, exon_layer)), nrow(exons_of(g, 2)))
   }
   expect_true(all(c("29+", "30+") %in% lanes_only(g)))
   expect_false(any(lanes_only(g) %in% g$nodes$node))
@@ -141,6 +141,21 @@ test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or
   expect_true("28+" %in% outlined(g))
   drawn <- thumbnail(walks = lifted, genes = bed, sites = list(small = list(show = TRUE)))
   expect_true(all(c("29+", "30+") %in% outlined(drawn)))
+})
+
+test_that("an exon outline clears the lifted lanes on its node by bandage-core's inner width, drawn over the nodes", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  writeLines("chr\t1004670\t1004700\tgeneB\t0\t+", bed)
+  g <- thumbnail(walks = lifted, genes = bed)
+  e <- exons_of(g, 2)
+  lanes <- with(g$nodes[g$nodes$node %in% e$node, ], tapply(abs(offset) + width / 2, node, max))
+  expect_true(any(g$nodes$offset[g$nodes$node %in% e$node] != 0))
+  expect_true(all(e$inner > 2 * as.numeric(lanes[e$node])))
+  expect_equal(e$width, e$inner + 4)
+  p <- ggplot2::autoplot(g)
+  geoms <- vapply(p$layers, function(l) class(l$geom)[1], "")
+  expect_gt(which(geoms == "GeomBandageExons"), max(which(geoms == "GeomBandageNodes")))
 })
 
 # The thumbnail leaves out 18 of the 54 nodes and 37 of the 72 links: two
@@ -2408,4 +2423,31 @@ test_that("nodes coloured by the one sample stepping on them name each loop in t
   walked <- by_sample("walk")
   expect_equal(unique(walked$nodes$walk[walked$nodes$node == "x+"]), "s1#1#chr")
   expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(walked)))
+})
+
+drawn_rings <- function(grob) {
+  png(tempfile(fileext = ".png"))
+  on.exit(grDevices::dev.off())
+  grid::grid.newpage()
+  grid::grid.draw(grob)
+  grid::grid.force()
+  found <- grid::grid.get(grid::gPath("pathgrob"), grep = TRUE, global = TRUE)
+  if (inherits(found, "grob")) list(found) else found
+}
+
+test_that("an exon outline is drawn as a gold ring, a ring for a stretch with no length too", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  writeLines("chr\t1004670\t1004700\tgeneB\t0\t+", bed)
+  rings <- drawn_rings(ggplot2::ggplotGrob(ggplot2::autoplot(thumbnail(walks = lifted, genes = bed))))
+  expect_gt(length(rings), 0)
+  expect_true(all(vapply(rings, function(r) r$gp$fill == "#daa520" && length(r$x) > 0, TRUE)))
+  point <- grid::gTree(
+    d = data.frame(x = c(0.5, 0.5), y = c(0.5, 0.5), group = 1, width = 20, colour = "gold"),
+    line = 2, cl = "bandage_exon_rings"
+  )
+  ring <- drawn_rings(point)[[1]]
+  across <- diff(range(grid::convertX(ring$x, "inches", valueOnly = TRUE))) * 96
+  expect_equal(across, 20, tolerance = 0.05)
+  expect_equal(length(unique(ring$id)), 2)
 })

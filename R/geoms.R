@@ -526,39 +526,43 @@ inked <- function(colour) {
   }
 }
 
-# An exon's stretch is outlined only on a node the drawing strokes
-exons_of <- function(model, outline) {
+# Each exon's stretch in each panel, outlined `line` px wide round the `inner`
+# px bandage-core gives it to clear
+exons_of <- function(model, line) {
   e <- model$exons
-  width <- tapply(model$nodes$width, model$nodes$node, max)
-  e$width <- as.numeric(width[e$node]) + 2 * outline
-  e[!is.na(e$width), ]
+  e$width <- e$inner + 2 * line
+  e
 }
 
 #' Genes pinned on the backbone
 #'
-#' Outlines each exon round the stretch of node that carries it, under the
-#' nodes, on the nodes the drawing strokes, and names each gene where the
-#' Bandage view places its name, with a leader to its pin. Needs a layout made with `genes`; add it before
-#' [geom_bandage_nodes()] so the nodes draw over the outline. A gene whose
-#' row is dropped from the layout's `genes` goes unnamed, and one dropped
-#' from its `exons` unoutlined.
+#' Outlines each exon with a ring round the stretch of node that carries it,
+#' clear of the node's ink and of the lifted lanes on it, as bandage-core
+#' outlines it, on the nodes the drawing strokes, and names each gene where the
+#' Bandage view places its name, with a leader to its pin. Needs a layout made
+#' with `genes`; add it after [geom_bandage_nodes()], since the ring is drawn
+#' over what lies under it. Each ring clears the widths bandage-core draws, so
+#' a node a mapped `linewidth` draws wider can reach past it. A gene whose row
+#' is dropped from the layout's `genes` goes unnamed, and one dropped from its
+#' `exons` unoutlined.
 #' @inheritParams geom_bandage_nodes
-#' @param outline px the outline reaches past each side of the node
+#' @param outline px width of the outline's line, bandage-core's when `NULL`;
+#'   0 draws none
 #' @param colour the outline's colour, the Bandage view's exon gold when `NULL`
 #' @param key the legend entry naming the outline, or `NULL` for none
 #' @return the outlines, the names' leaders and the names, and the outline's
 #'   legend entry
 #' @export
-geom_bandage_genes <- function(data = NULL, outline = 3, colour = NULL,
+geom_bandage_genes <- function(data = NULL, outline = NULL, colour = NULL,
                                key = "exon") {
   ink <- inked(colour)
+  line <- if (is.null(outline)) core_exon_line() else outline
   c(
     list(ggplot2::layer(
-      geom = GeomBandagePath, stat = "identity", position = "identity",
-      data = table_from(data, function(m) ink(m, exons_of(m, outline))),
-      mapping = ggplot2::aes(
-        x = x, y = y, group = stretch, linewidth = I(px_linewidth(width)), colour = I(ink)
-      ),
+      geom = GeomBandageExons, stat = "identity", position = "identity",
+      data = table_from(data, function(m) ink(m, exons_of(m, line))),
+      mapping = ggplot2::aes(x = x, y = y, group = interaction(panel, stretch), width = width, colour = I(ink)),
+      params = list(line = line),
       inherit.aes = FALSE, show.legend = FALSE
     )),
     placed_labels(
@@ -574,6 +578,66 @@ geom_bandage_genes <- function(data = NULL, outline = 3, colour = NULL,
 }
 
 core_exon <- function() engine()$get("bandage.EXON_COLOR")
+
+core_exon_line <- function() engine()$get("bandage.EXON_LINE_PX")
+
+GeomBandageExons <- ggplot2::ggproto("GeomBandageExons", ggplot2::Geom,
+  required_aes = c("x", "y", "width"),
+  default_aes = ggplot2::aes(colour = "#daa520"),
+  draw_key = ggplot2::draw_key_path,
+  draw_panel = function(data, panel_params, coord, line) {
+    if (!nrow(data) || line <= 0) {
+      return(grid::nullGrob())
+    }
+    d <- coord$transform(data[order(data$group), ], panel_params)
+    grid::gTree(d = d, line = line, cl = "bandage_exon_rings")
+  }
+)
+
+# The outlines as bandage-core's exonOutlineTree draws them: every stretch's
+# outer band, its inner width and the line each side, less every stretch's
+# inner band, so outlines that touch join into one and none crosses the ink
+# inside. The bands are cut in inches when the panel is drawn, since a band's
+# width is in px whatever the panel's scale
+#' @exportS3Method grid::makeContent
+makeContent.bandage_exon_rings <- function(x) {
+  d <- x$d
+  d$x <- grid::convertX(grid::unit(d$x, "npc"), "inches", valueOnly = TRUE)
+  d$y <- grid::convertY(grid::unit(d$y, "npc"), "inches", valueOnly = TRUE)
+  paths <- lapply(split(d, d$group), function(s) list(x = s$x, y = s$y))
+  width <- vapply(split(d$width, d$group), `[`, 0, 1)
+  point <- vapply(paths, function(p) all(p$x == p$x[1] & p$y == p$y[1]), TRUE)
+  band <- function(inset) {
+    radius <- (width - inset * 2) / 2 / 96
+    lines <- lapply(split(which(!point), radius[!point]), function(i) {
+      polyclip::polylineoffset(
+        unname(paths[i]), radius[i[1]],
+        jointype = "round", endtype = "openround", arctol = abs(radius[i[1]]) / ROUND_STEPS
+      )
+    })
+    discs <- lapply(which(point), function(i) disc(paths[[i]]$x[1], paths[[i]]$y[1], radius[i]))
+    polyclip::polysimplify(c(unlist(unname(lines), recursive = FALSE), discs), filltype = "nonzero")
+  }
+  ring <- polyclip::polyclip(band(0), band(x$line), op = "minus")
+  grid::setChildren(x, grid::gList(if (length(ring)) {
+    grid::pathGrob(
+      unlist(lapply(ring, `[[`, "x")), unlist(lapply(ring, `[[`, "y")),
+      id = rep(seq_along(ring), lengths(lapply(ring, `[[`, "x"))),
+      rule = "evenodd", default.units = "inches",
+      gp = grid::gpar(fill = d$colour[1], col = NA)
+    )
+  }))
+}
+
+# polyclip's arcs deviate from a true circle by at most radius / ROUND_STEPS,
+# so a round end reads as a curve in a zoomed PDF, as the SVG figure's does
+ROUND_STEPS <- 2000
+
+# A round cap's circle, anticlockwise as polyclip's outer polygons run
+disc <- function(x, y, r, n = 200) {
+  a <- seq(0, 2 * pi, length.out = n + 1)[-1]
+  list(x = x + r * cos(a), y = y + r * sin(a))
+}
 
 exon_key <- function(colour, label) {
   text <- grid::textGrob(

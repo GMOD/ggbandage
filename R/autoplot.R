@@ -35,13 +35,12 @@ autoplot.bandage_layout <- function(object, ...) {
   drawn <- function(lifted) {
     c(
       split_layer(geom_bandage_edges, enc$links, enc$lanes, over_nodes = FALSE, lifted = lifted),
-      if (lifted) genes[1],
       split_layer(geom_bandage_nodes, enc$nodes, enc$lanes, lifted = lifted),
       split_layer(geom_bandage_edges, enc$links, enc$lanes, over_nodes = TRUE, lifted = lifted),
       list(geom_bandage_arrows(lifted = lifted), geom_bandage_tips(lifted = lifted))
     )
   }
-  p <- ggplot2::ggplot(object) + drawn(FALSE) + drawn(TRUE) + genes[2:3] +
+  p <- ggplot2::ggplot(object) + drawn(FALSE) + drawn(TRUE) + genes[1:3] +
     geom_bandage_labels() + enc$scales
   if (faceted) {
     p <- p + geom_bandage_keys(text = FALSE) + facet_key_guide(object)
