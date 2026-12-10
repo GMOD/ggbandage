@@ -2,6 +2,10 @@
 
 ## ggbandage (development version)
 
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  no longer adds a `depth` legend to a graph whose nodes are all one
+  width, such as a segment index, which has no walks to count
+
 - `labels = list(loops = list(field = "sample"))`, or `"walk"` or
   `"haplotype"`, names each loop off the reference by the walks that
   step on exactly its nodes, before its length: up to `max` names (3 by
