@@ -116,22 +116,33 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   what the figure gains and how to restyle it
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how to read
   the walk-row bars
+
 - [Reference](https://gmod.org/ggbandage/reference/): every function and its
   arguments
 
 ## See also
 
+Other web tools
+
 - [panbandage](https://github.com/GMOD/panbandage): the same graphs in a web
   browser
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   the same graphs in JBrowse 2
+
+Other R packages
+
 - [ggtubemap](https://github.com/GMOD/ggtubemap): tube maps of a region exported
   with `bandage_gfa()`
 - [ggjbrowse](https://github.com/GMOD/ggjbrowse): gene tracks to stack above
   these figures
+
+JBrowse tutorials
+
 - [Pangenome tutorials on jbrowse.org](https://jbrowse.org/jb2/docs/tutorials/#pangenomes)
-- [How ggbandage works](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works):
-  the JavaScript libraries it runs
+
+How it works
+
+- [Libraries we use, etc.](https://github.com/GMOD/ggbandage/blob/main/docs/developing.md#how-ggbandage-works)
 
 ## License
 
