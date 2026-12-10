@@ -13,7 +13,3 @@ minimumReleaseAgeExclude:
   - '@oxlint/*'
   - tsrs@0.23.0-ts7.1.0-beta
   - '@tsrs/*'
-# graph-fmmm-layout 1.1.0 moves nodes of linear layouts with inverted links by
-# up to ~336 px; held at bandage-core main's 1.0.2 until its layouts are reviewed
-overrides:
-  '@jbrowse/graph-fmmm-layout': 1.0.2
