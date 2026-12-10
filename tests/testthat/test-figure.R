@@ -1589,6 +1589,11 @@ test_that("autoplot gives a channel's scale a guide named by its field only wher
   expect_equal(guide_of(ggplot2::autoplot(by_depth), "linewidth")$guide, "none")
   by_length <- bandage_layout(pggb, nodes = list(encoding = list(strokeWidth = list(field = "length"))))
   expect_equal(guide_of(ggplot2::autoplot(by_length), "linewidth"), list(guide = "legend", name = "length"))
+  one_depth <- bandage_layout(pggb)
+  one_depth$nodes$depth <- 1
+  one_depth$edges$depth <- 1
+  one_depth$graph_key <- one_depth$graph_key[one_depth$graph_key$section != "node-width", ]
+  expect_equal(guide_of(ggplot2::autoplot(one_depth), "linewidth")$guide, "none")
 })
 
 test_that("a key the grammar lacks, such as a retired flat field, is refused", {

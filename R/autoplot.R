@@ -164,6 +164,13 @@ encoded_channels <- function(object) {
   ))
   link_aes <- if (link_shared) list(linewidth = rlang::sym(link_width$field))
   lane <- if (lift && identical(spec$resolve$scale$color, "shared")) shared_lane_channel(spec$walks)
+  widths <- if (mapped(width)) {
+    c(
+      object$nodes[[width$field]][object$nodes$mark == "node"],
+      if (link_shared) object$edges[[width$field]]
+    )
+  }
+  width_explained <- "node-width" %in% sections || length(unique(stats::na.omit(widths))) < 2
   list(
     nodes = if (length(node_aes)) do.call(ggplot2::aes, node_aes),
     links = if (length(link_aes)) do.call(ggplot2::aes, link_aes),
@@ -171,7 +178,7 @@ encoded_channels <- function(object) {
     scales = Filter(Negate(is.null), list(
       if (mapped(colour)) channel_scale("colour", colour, any(NODE_COLOUR_SECTIONS %in% sections)),
       if (mapped(lane)) channel_scale("colour", lane, TRUE),
-      if (mapped(width)) channel_scale("linewidth", width, "node-width" %in% sections)
+      if (mapped(width)) channel_scale("linewidth", width, width_explained)
     ))
   )
 }
