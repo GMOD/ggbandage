@@ -166,7 +166,7 @@ encoded_channels <- function(object) {
   widths <- if (mapped(width)) {
     c(
       object$nodes[[width$field]][object$nodes$mark == "node"],
-      if (link_shared) object$edges[[width$field]]
+      if (link_shared) object$edges[[width$field]][object$edges$mark == "link"]
     )
   }
   width_explained <- "node-width" %in% sections || length(unique(stats::na.omit(widths))) < 2
