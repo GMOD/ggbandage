@@ -2,6 +2,22 @@
 
 ## ggbandage (development version)
 
+- `labels = list(loops = list(field = "sample"))`, or `"walk"` or
+  `"haplotype"`, names each loop off the reference by the walks that
+  step on exactly its nodes, before its length: up to `max` names (3 by
+  default), then `+N`, then a count. A folded thread, or a walk whose
+  run of nodes is drawn merged into a longer loop, is counted as similar
+  and never named. Where no spot along the loop is free, the names stand
+  beside it on a leader. They are written in the loop’s colour where a
+  node table column colours every node of it, or the walks do
+  (bandage-core 28.1.0)
+
+- [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
+  draws a layout whose nodes a node table column colours, such as
+  `nodes = list(encoding = list(color = list(field = "allele")))`; it
+  stopped with `object 'allele' not found`, as the column was not among
+  the nodes’ columns
+
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   warns of every key it is given that the drawing is made without,
   naming the key and why. Another layout mode’s key, such as
@@ -16,9 +32,11 @@
   column no node has; the rest drew without a word, and `frame = "view"`
   stopped with an error. What the graph decides for a key left unset is
   not said
+
 - The anchored layout is `layout = "anchored"`, where it was `"auto"`,
   and `"auto"` is an error that says to write `"anchored"` (bandage-core
   28.0.0)
+
 - A node’s and a link’s `frequency` is the share of the graph’s
   haplotypes that pass it, never above 1, where it was passes per
   haplotype and reached 1.91 on a node of C4’s repeat. The node and link
@@ -28,6 +46,7 @@
   `AF` tag and a `frequencies` table stand as given, so a table from
   [`vcf_frequencies()`](https://gmod.org/ggbandage/reference/vcf_frequencies.md),
   which counts passes and can pass 1, draws as it did
+
 - A channel that states only a `scale` keeps its default’s field:
   `nodes = list(encoding = list(strokeWidth = list(scale = list(range = c(1, 10)))))`
   is by depth over 1 to 10 px, where it drew every node 10 px wide.
@@ -36,6 +55,7 @@
   under a lift, and `sites = list(encoding = list(lightness = NA))`;
   [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   writes it back as `NA`
+
 - A node or link colour on a `threshold` or `ordinal` scale is keyed as
   a chip for each class the drawing holds, where one gradient bar stood
   for them all. A `log` scale’s domain starts above zero, where a log
@@ -44,15 +64,18 @@
   first width; and a `domain` of names under a `linear`, `log`, `sqrt`
   or `threshold` scale is refused, as is a `log` scale’s stated `domain`
   that starts at 0 or less
+
 - A spec may name its JSON Schema as `$schema`, which was refused as an
   unknown key, and `labels = list(nodes = list(field = "lifted"))` is
   refused. A `merge` step stops a chain where a walk starts or ends, so
   every walk keeps its length, and a walk an `unstrand` step turns round
   keeps its coordinates, so its progress, passes and genes lie where
   they do without the step
+
 - Four key rows say less: a short deletion’s row, the off-reference
   chip, a haplotype in pieces, and a compressed layout’s
   `lengths not to scale` (bandage-core 27.2.2)
+
 - Node names from `labels = list(nodes = list(field = ))` no longer
   cover each other: a name with no free spot along its node stands
   beside it on a leader, and no length covers a name.
@@ -60,6 +83,7 @@
   stops at its exon outline near the pin, the thickness key writes no “0
   walks” row, and a walk facet’s panels follow the order `walks` names
   them (bandage-core 27.2.1)
+
 - [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
   draws walks that share blocks in many orders, such as a mitochondrial
   genome’s circles, each as a row of block arrows on its own bp,
@@ -74,16 +98,20 @@
   has the Toxoplasma circles.
   [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   has each step’s `strand`
+
 - A lifted walk that is a circle, one whole record whose last step a
   link joins back to its first, draws that closing step, so a circular
   molecule such as a mitochondrial genome is drawn closed
+
 - A gene on a walk that passes a node twice lands on every pass, where
   it landed on the first alone: coxIII on the Toxoplasma circle
   `circle9` is drawn whole, `covered` 1 where it was 0.69
+
 - `layout = list(mode = "force", along = "R")` moves nodes only: layouts
   along one walk share one map whatever their `data$reference` or
   `genes`, so a panel per walk, each pinning its genes on its own
   reference, draws one map. Genes never move a node
+
 - Nodes can be named from a table: `data = list(nodes = list(url = ))`
   names a TSV whose header starts `node`, a row per node by its segment
   name, or `data = list(nodes = <data frame>)` gives one, and
@@ -93,6 +121,7 @@
   Each column is a node field, so
   `nodes = list(encoding = list(color = list(field = )))` colours by one
   too, and a column no node has is a warning
+
 - A figure writes a length only on the node, loop or skip it names, the
   biggest event first, where it stood lengths off their marks on
   leaders, a dozen or more around one loop. A deletion drawn as an arch
@@ -100,17 +129,20 @@
   drawing has no room for on its mark is left out, and a placeholder’s
   is counted under the key’s length only row, as
   `3 unlabelled, 700 bp or less each`
+
 - A gene’s leader keeps clear of other names’ chips unless both names
   are pinned on one point, so a leader no longer runs past a neighbour’s
   chip to a node that then reads as the neighbour’s. A gene whose pin
   lies past the drawing is no longer counted among the genes left
   unnamed
+
 - A crowded figure names its genes beside their pins only, thinned
   evenly, where it named every gene somewhere, many far off on long
   leaders: names rank by the exon bp drawn, then gene length, nearness
   to the region’s middle and name. Genes pinned on one point are named
   once with a count, as `CFH +4`, and the key says under the gene
   outline how many are named, as `8 of 20 genes named`
+
 - The key’s marks read apart at a glance: a deletion’s row draws its
   arch, solid or dashed as the drawing paints it, over three reference
   nodes in the position colours, `deletion from K12 chr`, where a bare
@@ -120,6 +152,7 @@
   swatches come from bandage-core’s own geometry, the object’s new
   `graph_key_marks`, a row a point, and `graph_key` has `motifWidth`
   where it had `dashed` and `arch`
+
 - A walk row’s hollow mark keeps its words in a shorter figure: where
   `106 kb · length only` does not fit the mark at full size it is
   written smaller, down to 5.5 pt, then as the length alone, `106 kb`,
@@ -127,12 +160,14 @@
   in tall figure lost every label, since the text was a hair taller than
   the marks. The object’s `abridged$marks` has the length alone as
   `short`
+
 - The warning for a gene file that names the reference’s contigs
   otherwise pairs each contig with the file’s name for the same
   chromosome, such as `c("chr6" = "NC_000006.12")`, where it paired it
   with the first name in the file. Where the file has no one name for
   the chromosome, the pair has `<name>` for the reader to fill in from
   the names listed
+
 - [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
   takes `genes`, a gene file of the reference as
   [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
@@ -141,15 +176,18 @@
   draws a box round each gene on the reference’s row with its name
   above, and keys it `gene on GRCh38`. The object has the boxes as
   `genes`
+
 - A new vignette, Genes, covers the gene file, contig names, which genes
   are drawn and named, restyling with
   [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md),
   genes on walk rows and the limitations, with a worked example at C4.
   The README has a Genes section
+
 - `genes` reads a file named `.gtf` or `.gtf.gz` as format `gtf`, which
   bandage-core 24.0.0 takes, where it was read as `gff3`, and
   `genes = list(data = list(url = , format = list(type = "gtf")))`
   states it for a file named otherwise
+
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md),
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md),
   [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
@@ -168,18 +206,21 @@
   is a name. The strings `"true"` and `"false"` are refused with a
   pointer to `TRUE` and `FALSE`. A cut used to read every one, which
   `TRUE` still does, and a dense region could take very long
+
 - The spec’s `data.unabridged`, in a layout’s `spec` and in what
   [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   writes, holds the grammar’s values and never a logical: `"all"`,
   `"none"`, a list of names or `list(only = )` a list of names, with
   `"auto"` left unsaid. `data = list(unabridged = )` takes those and
   what the argument takes
+
 - Under `"auto"` or a vector of names, a message lists the haplotypes a
   cut drew as length only, up to five by name with the length of each,
   such as `4 of 8 haplotypes are drawn as length only over c:1-30`, and
   adds a line for each whose sequence could not be read. Nothing is
   printed when every one was read, or with `FALSE` or `list(only = )`,
   which ask for that
+
 - A haplotype read for certain that is too large to read in full, that
   was left length only to make room for the others read in full, or
   whose sequence could not be read, is an error in the reader’s words, a
@@ -190,6 +231,7 @@
   `unabridged` that matches no haplotype of the cut, such as a misspelt
   sample:
   `No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("P"), haplotype ("P#1") or sequence ("P#1#c")`
+
 - A hollow mark is pale grey under a solid grey rim, in a graph and in
   walk rows, where a walk row’s mark had the hairline of the white boxes
   for sequence a bar does not draw. A walk row’s mark with room carries
@@ -197,9 +239,11 @@
   `length only: sequence not read` over the haplotypes that have one,
   such as `3 of 90 haplotypes`. The shared blocks past the three filled
   ones are a darker grey, so they do not read as hollow marks
+
 - A walk row’s key reads `sequence not on GRCh38#0's path` for its
   charcoal stretches, as the graph’s key does, where it read
   `off the GRCh38 path`
+
 - Breaking: in
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)’s
   `runs`, a stretch with its length only has the `kind` `abridged`,
@@ -207,21 +251,26 @@
   `abridged$label`, with `abridged$count` and `abridged$marks` for the
   count under them and the words inside each mark; the object’s
   `not_loaded` is `abridged`
+
 - The bundle is built from `@gmod/gfa-tabix` 13.2.2 and
   `@jbrowse/bandage-core` 26.1.0
+
 - The graph’s key names a node colour by `depth`, `length`, `rank`,
   `order` or `frequency` as a bar of its colours, such as
   `nodes by depth` over `1 to 5`, and one by `node` as
   `a random hue per node`, with bandage-core 22.1.0. Only `position` had
   a key entry, so a node colour by any other field had no key
+
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   gives a node width scale a guide, titled by its field, where the
   graph’s key does not name it
+
 - Adding any scale with `+`, a `scale_*_bandage_*()` one included,
   removes its channel’s entry from the graph’s key, and the new scale’s
   guide names the channel in its place. A bandage scale used to leave
   the entry in place, even where its limits or scheme differed from the
   entry’s
+
 - [`geom_bandage_nodes()`](https://gmod.org/ggbandage/reference/geom_bandage_nodes.md)
   and
   [`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
