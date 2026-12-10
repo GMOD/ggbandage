@@ -15,8 +15,8 @@ importers:
         specifier: 3.13.1
         version: 3.13.1
       '@jbrowse/bandage-core':
-        specifier: ^29.1.0
-        version: 29.1.0
+        specifier: ^29.1.1
+        version: 29.1.1
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@29.1.0':
-    resolution: {integrity: sha512-c6k7pGKv8rYPi2UZrhYDzB9/g4zSjMMpy+qZg/d5/rmacUVkYsZZtgFvcOo/m+JopX4kyPce4HygVSWUxJl8Mw==}
+  '@jbrowse/bandage-core@29.1.1':
+    resolution: {integrity: sha512-02k7Ydrmh0cHby2rwkMQrchWgdAnxyIPZ4NfQNrmyMvE+6O5+9hL9kLWOBdRaYOEuhiEx44orohT4skVE2hg0w==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -691,7 +691,7 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.2
 
-  '@jbrowse/bandage-core@29.1.0':
+  '@jbrowse/bandage-core@29.1.1':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.1.0
