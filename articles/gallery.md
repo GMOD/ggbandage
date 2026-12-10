@@ -398,16 +398,16 @@ it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%,
 orange. A pale green band under the nodes marks GRCh38’s path, from
 GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the
 genes’ exons along it, and GSTM4 and GSTM5, which run past the window,
-are labelled part shown. GSTM4, GSTM2 and GSTM5 run as thick charcoal
-strands, flecked pale grey where the links of small variants cross them.
-GSTM1’s loop, labelled 16%, and the non-reference loop beside it,
-labelled 19%, are blue shell, and a small orange loop hangs off the
-second. A solid light grey edge off the green band, a little narrower
-than the charcoal strands, skips GSTM1’s loop, lands where the second
-loop hangs, and is labelled 84%. The caption says the percentages are
-shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s
-path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47%
-shell, 37 kb, and 9% cloud, 7 kb](gallery/gstm1_core.png)
+are labelled partly in view. GSTM4, GSTM2 and GSTM5 run as thick
+charcoal strands, flecked pale grey where the links of small variants
+cross them. GSTM1’s loop, labelled 16%, and the non-reference loop
+beside it, labelled 19%, are blue shell, and a small orange loop hangs
+off the second. A solid light grey edge off the green band, a little
+narrower than the charcoal strands, skips GSTM1’s loop, lands where the
+second loop hangs, and is labelled 84%. The caption says the percentages
+are shares of HPRC haplotypes and that the grey edge skips part of
+GRCh38’s path, and a bar below splits the graph’s bp into 43% core, 34
+kb, 47% shell, 37 kb, and 9% cloud, 7 kb](gallery/gstm1_core.png)
 
 The GSTM1 locus cut from the walk file with all HPRC haplotypes,
 force-directed, each node coloured by the share of haplotypes through
@@ -415,16 +415,16 @@ it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%,
 orange. A pale green band under the nodes marks GRCh38’s path, from
 GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the
 genes’ exons along it, and GSTM4 and GSTM5, which run past the window,
-are labelled part shown. GSTM4, GSTM2 and GSTM5 run as thick charcoal
-strands, flecked pale grey where the links of small variants cross them.
-GSTM1’s loop, labelled 16%, and the non-reference loop beside it,
-labelled 19%, are blue shell, and a small orange loop hangs off the
-second. A solid light grey edge off the green band, a little narrower
-than the charcoal strands, skips GSTM1’s loop, lands where the second
-loop hangs, and is labelled 84%. The caption says the percentages are
-shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s
-path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47%
-shell, 37 kb, and 9% cloud, 7 kb
+are labelled partly in view. GSTM4, GSTM2 and GSTM5 run as thick
+charcoal strands, flecked pale grey where the links of small variants
+cross them. GSTM1’s loop, labelled 16%, and the non-reference loop
+beside it, labelled 19%, are blue shell, and a small orange loop hangs
+off the second. A solid light grey edge off the green band, a little
+narrower than the charcoal strands, skips GSTM1’s loop, lands where the
+second loop hangs, and is labelled 84%. The caption says the percentages
+are shares of HPRC haplotypes and that the grey edge skips part of
+GRCh38’s path, and a bar below splits the graph’s bp into 43% core, 34
+kb, 47% shell, 37 kb, and 9% cloud, 7 kb
 
 ``` r
 

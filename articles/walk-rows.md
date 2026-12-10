@@ -45,7 +45,7 @@ and C
 | Mark | Key | Meaning |
 |----|----|----|
 | Gradient colour | The position scale | Sequence on the reference’s path, coloured by the reference position it covers. A duplicated stretch repeats the colours, and an inverted stretch shows them in reverse order |
-| Charcoal | sequence not on GRCh38#0’s path, by the reference’s name | Sequence on non-reference nodes. This sequence can still resemble the reference, as an extra repeat copy does |
+| Charcoal | off GRCh38 chr6’s path, by the reference’s name | Sequence on non-reference nodes. This sequence can still resemble the reference, as an extra repeat copy does |
 | Letter | The block letters | A block of non-reference nodes that two or more drawn rows walk. A is the block with the most bp. [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) fills the three largest blocks |
 | Pale grey, solid grey rim | length only: sequence not read, over a count such as 3 of 90 haplotypes | A stretch of a haplotype that the cut did not read in full, so only its length is known. A mark with room carries its length inside, such as `106 kb · length only`. It takes the inks of the hollow mark in a graph drawing, and its `kind` in `rows$runs` is `abridged`. The row gets no ribbons or letters, and its line ends `not compared`. `unabridged = "HG002#1"` reads that haplotype in full. Walk files only |
 | White, dashed outline | away from the window | The walk’s sequence away from the window, either elsewhere on the reference or left out of the graph. Walk files only |
@@ -55,7 +55,7 @@ and C
 | White, dotted dark outline | not drawn or left out of graph | Some sequence of each of the two kinds above. Walk files only |
 | White, dashed outline | not drawn | Graph sequence beyond the drawn part, or sequence the walk went on to after it left the view |
 | Black box on the reference’s row, named above | gene on GRCh38 | A gene of the file given as `genes`, over its whole span. The file annotates the reference, so the other rows have none. See [Genes](https://gmod.org/ggbandage/articles/genes.html#genes-on-walk-rows) |
-| White chevrons pointing left | walked against GRCh38#0’s direction | A stretch the walk steps against the reference’s strand |
+| White chevrons pointing left | walked against GRCh38 chr6’s direction | A stretch the walk steps against the reference’s strand |
 | Slash across a white stretch | none | A stretch away from the window drawn shorter than its bp. The `// N kb` in the line is the total bp the row has away from the window |
 | Pale blue ribbon | ribbon: next row walks the same nodes | Neighbouring rows walk the same graph nodes |
 | Violet ribbon | ribbon: next row walks them backwards | Neighbouring rows walk the same graph nodes backwards |

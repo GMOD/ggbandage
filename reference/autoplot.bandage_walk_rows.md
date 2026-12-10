@@ -5,11 +5,11 @@ longest bar, the walk's label on y and its line past the bar's end.
 Sequence on the reference's path takes the colour of the reference
 position it covers, so a duplicated stretch of the reference shows the
 same colours wherever it recurs and an inverted one shows them reversed.
-Charcoal is sequence on non-reference nodes, keyed `sequence not on` the
-reference's `path`, which may still resemble the reference, as an extra
-repeat copy does. A letter marks a block of non-reference nodes that two
-or more drawn rows walk, the same letter wherever the block recurs, and
-the three largest blocks are filled and the rest grey, except under
+Charcoal is sequence on non-reference nodes, keyed `off` the reference's
+`path`, which may still resemble the reference, as an extra repeat copy
+does. A letter marks a block of non-reference nodes that two or more
+drawn rows walk, the same letter wherever the block recurs, and the
+three largest blocks are filled and the rest grey, except under
 `hues = "walk"`, which outlines every block. A hollow mark, pale grey
 under a solid grey rim, is a stretch of a haplotype the cut did not read
 in full, which has its length alone: it is drawn in the inks of the
