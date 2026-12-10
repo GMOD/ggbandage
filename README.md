@@ -59,7 +59,7 @@ g <- bandage_layout(
 autoplot(g)
 ```
 
-![The complement C4 region as a force-directed graph, GRCh38 coloured by position with its exons outlined in gold and its genes named from C2 to TNXB: a dashed edge runs from C4A to C4B past the sequence between them](https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png)
+![The complement C4 region as a force-directed graph, GRCh38 coloured by position with the exons of C4A and C4B outlined in gold and its genes named from C2 to TNXB: a dashed edge runs from C4A to C4B past the sequence between them](https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png)
 
 `bandage_walk_rows()` takes the same file and draws a box round each gene on the
 reference's row. [Genes](https://gmod.org/ggbandage/articles/genes.html) covers
