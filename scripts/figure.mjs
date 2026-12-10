@@ -3,7 +3,6 @@ import {
   abridgedKeyText,
   bpReadout,
   hollowMarkText,
-  offReferenceKeyText,
 } from '@jbrowse/bandage-core/abridgedKey'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
@@ -11,7 +10,10 @@ import { shownGenes } from '@jbrowse/bandage-core/figureScene'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
 import { genesFromText } from '@jbrowse/bandage-core/genes/geneFiles'
 import { nameable } from '@jbrowse/bandage-core/genes/geneNames'
-import { GAP_CAUSE_TEXT } from '@jbrowse/bandage-core/gfa/departures'
+import {
+  GAP_CAUSE_TEXT,
+  offPathText,
+} from '@jbrowse/bandage-core/gfa/departures'
 import { nodeTableFromText } from '@jbrowse/bandage-core/nodeTable'
 import {
   GRAPH_DEFAULTS,
@@ -29,6 +31,7 @@ import {
   barEnd,
   gapStyle,
   genesOnRow,
+  onPathStripText,
   placeRowGenes,
   reversedText,
   walkRowLine,
@@ -51,6 +54,7 @@ import {
   NOT_LOADED_FILL_COLOR,
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
+import { keyReferenceName } from '@jbrowse/bandage-core/reference'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
@@ -186,6 +190,7 @@ export async function walkRows(source, name, given, join, genes) {
   const { graph: read, region, abridged, message } = await held(source, spec)
   const graph = loadGraph(read, name, { referencePath: spec.data?.reference })
   const cut = cutRows(graph, region, undefined, { visits: true })
+  const reference = keyReferenceName(graph, region)
   if (!cut) {
     throw new Error(
       'walk rows need a reference walk and at least one other walk (P or W lines)',
@@ -263,8 +268,9 @@ export async function walkRows(source, name, given, join, genes) {
       outside: gapStyle(undefined).label,
     },
     marks: {
-      reversed: reversedText(cut.reference.label),
-      offReference: offReferenceKeyText(cut.reference.label),
+      reversed: reversedText(reference),
+      offReference: offPathText(reference),
+      onPathStrip: onPathStripText(reference),
     },
     message,
     abridgedKey: {

@@ -47,7 +47,7 @@ and its line past the bar's end. Sequence on the reference's path takes
 the colour of the reference position it covers, so a duplicated stretch of
 the reference shows the same colours wherever it recurs and an inverted
 one shows them reversed. Charcoal is sequence on non-reference nodes,
-keyed \verb{sequence not on} the reference's \code{path},
+keyed \code{off} the reference's \code{path},
 which may still resemble the reference, as an extra repeat copy does. A
 letter marks a block of non-reference nodes that two or more drawn rows
 walk, the same letter wherever the block recurs, and the three largest

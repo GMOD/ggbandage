@@ -539,7 +539,9 @@ exons_of <- function(model, line) {
 #' Outlines each exon with a ring round the stretch of node that carries it,
 #' clear of the node's ink and of the lifted lanes on it, as bandage-core
 #' outlines it, on the nodes the drawing strokes, and names each gene where the
-#' Bandage view places its name, with a leader to its pin. Needs a layout made
+#' Bandage view places its name, with a leader to its pin, on a pale backing
+#' with no frame, so gold marks exons alone. A gene the drawing holds only part
+#' of is named `LPA (partly in view)`. Needs a layout made
 #' with `genes`; add it after [geom_bandage_nodes()], since the ring is drawn
 #' over what lies under it. Each ring clears the widths bandage-core draws, so
 #' a node a mapped `linewidth` draws wider can reach past it. A gene whose row
@@ -567,9 +569,11 @@ geom_bandage_genes <- function(data = NULL, outline = NULL, colour = NULL,
     )),
     placed_labels(
       data, "gene", GENE_INK,
-      list(text.colour = GENE_INK, fill = ggplot2::alpha("white", 0.85), fontface = "italic"),
-      ggplot2::aes(colour = I(ink)),
-      function(m, labels) ink(m, labels[labels$item %in% m$genes$gene, ])
+      list(
+        text.colour = GENE_INK, fill = ggplot2::alpha("white", 0.85), border.colour = NA,
+        fontface = "italic"
+      ),
+      pick = function(m, labels) labels[labels$item %in% m$genes$gene, ]
     ),
     if (!is.null(key)) {
       list(ggplot2::guides(bandage_genes = exon_key(if (is.null(colour)) core_exon() else colour, key)))
@@ -909,10 +913,9 @@ heightDetails.bandage_key_guide <- function(x) {
 #'
 #' A bar of the walk's colour, or of the scale a shaded walk runs over, with
 #' its name and what it leaves out, at the top left of the panel; unfaceted,
-#' the rest of the graph's key follows. A deletion's row draws its arch, solid
-#' or dashed as the drawing paints it, from one reference node over a second
-#' to a third, `deletion from K12 chr`, the nodes in the position colours where
-#' the key has them, and a line end's row its tip leaving a node,
+#' the rest of the graph's key follows. A skip's row draws its arch alone,
+#' solid or dashed as the drawing paints it, `skips part of K12 chr`, and a
+#' line end's row its tip leaving a node,
 #' `continues outside the region`, each as bandage-core draws it, from the
 #' layout's `graph_key_marks`.
 #' @inheritParams geom_bandage_nodes

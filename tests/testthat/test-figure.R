@@ -49,23 +49,23 @@ test_that("the key is bandage-core's graph key: each lifted walk, what the lift 
   k <- drawn_keys(ggplot2::autoplot(g), 8)
   expect_equal(k$labels, key_words(g))
   expect_equal(utils::head(k$labels, 3), c("K12", "IAI39", "other haplotypes"))
-  expect_true(all(c("Thickness", "deletion from K12 chr") %in% k$labels))
+  expect_true(all(c("Thickness", "skips part of K12 chr") %in% k$labels))
 })
 
-test_that("a skip's swatch is core's motif: three nodes and its arch over them, as wide as core draws it", {
+test_that("a skip's swatch is core's motif: its arch alone, as wide as core draws it", {
   g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
-  skip <- key_rows(g)[key_rows(g)$text == "deletion from K12 chr", ]
+  skip <- key_rows(g)[key_rows(g)$text == "skips part of K12 chr", ]
   marks <- g$graph_key_marks[g$graph_key_marks$key == "deletion", ]
   expect_equal(skip$motif_px, g$graph_key$motifWidth[g$graph_key$key == "deletion"])
   expect_equal(swatch_px(skip$swatch, skip$motif_px), skip$motif_px)
-  expect_equal(sort(unique(marks$shape)), c("curve", "fill"))
+  expect_equal(unique(marks$shape), "curve")
   expect_equal(skip$motif[[1]], marks)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   drawn <- swatch_grob(skip, 6, grid::unit(0.5, "npc"))$children
   expect_equal(
     unname(vapply(drawn, function(grob) class(grob)[1], "")),
-    c("polygon", "polygon", "polygon", "beziergrob")
+    "beziergrob"
   )
 })
 
@@ -859,7 +859,7 @@ test_that("walk rows draw a stretch the cut did not load hollow, key it as the g
 test_that("a stretch with its length only has a solid rim heavier than a gap's hairline, over a pale fill where a gap is white", {
   key <- rows_key("R", c(away = "a", outside = "o", missing = "m", departure = "d", own = "w", mixed = "x", unread = "u"),
     list(label = "length only: sequence not read", count = "2 of 4 haplotypes", fill = "#f4f4f4", rim = "#808080"),
-    walk_hued = FALSE, off_text = "sequence not on R's path"
+    walk_hued = FALSE, off_text = "off R's path"
   )
   gaps <- c("a", "o", "m", "d", "w", "x", "u")
   expect_equal(key$dash[["abridged"]], "solid")
@@ -867,7 +867,7 @@ test_that("a stretch with its length only has a solid rim heavier than a gap's h
   expect_setequal(key$fill[gaps], "white")
   expect_false(key$fill[["abridged"]] == "white")
   expect_equal(key$text[["abridged"]], "length only: sequence not read\n2 of 4 haplotypes")
-  expect_equal(key$text[[key$off]], "sequence not on R's path")
+  expect_equal(key$text[[key$off]], "off R's path")
 })
 
 test_that("the words inside a box are whole where they fit, shrunk to fit down to 5.5 pt, then the short form, then nothing", {
@@ -1024,7 +1024,7 @@ test_that("a gene lands on the backbone nodes under it", {
   expect_no_error(ggplot2::ggplot_build(autoplot(g)))
 })
 
-test_that("the exon outline and the gene's name take bandage-core's exon gold, the name its place and leader", {
+test_that("the exon outline takes bandage-core's exon gold, and the gene's name its place and leader on a backing with no frame", {
   g <- bandage_layout(rgfa, genes = test_path("testdata", "ecoli_genes.bed"))
   guides <- function(p) names(p$guides$guides)
   expect_true("bandage_genes" %in% guides(ggplot2::ggplot(g) + geom_bandage_genes()))
@@ -1039,7 +1039,7 @@ test_that("the exon outline and the gene's name take bandage-core's exon gold, t
   expect_equal(name$label, gene$text)
   expect_equal(c(name$x, name$y), c(gene$x, gene$y))
   expect_equal(nrow(leader), sum(!is.na(gene$x1)))
-  expect_equal(unique(name$colour), g$meta$inks$exon)
+  expect_true(is.na(p$layers[[3]]$geom_params$border.colour))
   # a BED line with no blocks is one exon, the whole gene
   expect_equal(g$graph_key$text[g$graph_key$section == "exon"], "gene")
   expect_equal(g$graph_key$color[g$graph_key$section == "exon"], g$meta$inks$exon)
@@ -2348,7 +2348,7 @@ test_that("walk rows title their axis by what it is, sum each row's breaks in it
   expect_equal(readouts[[1]]$data$label, w$rows$line)
   expect_equal(
     as.vector(built$plot$scales$get_scales("linetype")$get_breaks()),
-    "walked against GRCh38#0's direction"
+    "walked against GRCh38 chr1's direction"
   )
   expect_equal(as.character(unique(held$kind)), "away from the window")
   # the chevron layers map their key to a linetype; the breaks' segments keep the default

@@ -383,7 +383,7 @@ bar_tiles <- function(runs, tile) {
 #' the colour of the reference position it covers, so a duplicated stretch of
 #' the reference shows the same colours wherever it recurs and an inverted
 #' one shows them reversed. Charcoal is sequence on non-reference nodes,
-#' keyed `sequence not on` the reference's `path`,
+#' keyed `off` the reference's `path`,
 #' which may still resemble the reference, as an extra repeat copy does. A
 #' letter marks a block of non-reference nodes that two or more drawn rows
 #' walk, the same letter wherever the block recurs, and the three largest
@@ -459,7 +459,9 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
   all$y <- y[all$row + 1]
   all$ink <- inks$colour
   on <- all$kind == ON_PATH
-  marks <- rows_key(reference, object$causes, object$abridged, walk_hued, object$marks$offReference)
+  marks <- rows_key(
+    reference, object$causes, object$abridged, walk_hued, object$marks$offReference, object$marks$onPathStrip
+  )
 
   tiles <- all[on | (walk_hued & all$kind == OFF_PATH), ]
   tiles$fill <- ifelse(is.na(tiles$ink), "#9A9A9A", tiles$ink)
@@ -663,9 +665,9 @@ tile_stretches <- function(tiles, at) {
 
 # The rows' key in the order it is drawn, as each entry's `text`, `fill`,
 # `outline`, `dash` and `linewidth` by its label, or for an abridged stretch by its kind. `off` names sequence off the reference's path, or
-# under walk hues the grey strip over sequence on it, and `more` the shared
-# blocks past the filled ones
-rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL) {
+# under walk hues the grey strip over sequence on it, in core's words `off_text` and `strip_text` where given, and `more` the
+# shared blocks past the filled ones
+rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL, strip_text = NULL) {
   off <- paste(if (walk_hued) "grey above: on the" else "off the", reference, "path")
   more <- if (walk_hued) "outlined: a block several rows walk" else "more shared blocks"
   entry <- function(label, fill, outline, dash = "solid", text = label, linewidth = 0.25) {
@@ -674,7 +676,7 @@ rows_key <- function(reference, causes, abridged, walk_hued, off_text = NULL) {
   entries <- rbind(
     entry(
       off, if (walk_hued) STRIP_FILL else CHARCOAL, if (walk_hued) NA else CHARCOAL,
-      text = if (walk_hued || is.null(off_text)) off else off_text
+      text = if (is.null(given <- if (walk_hued) strip_text else off_text)) off else given
     ),
     entry(causes[["away"]], "white", "#9a9a9a", "22"),
     entry(causes[["outside"]], "white", "#bdbdbd", "22"),

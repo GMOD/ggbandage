@@ -24,7 +24,9 @@ legend entry
 Outlines each exon with a ring round the stretch of node that carries it,
 clear of the node's ink and of the lifted lanes on it, as bandage-core
 outlines it, on the nodes the drawing strokes, and names each gene where the
-Bandage view places its name, with a leader to its pin. Needs a layout made
+Bandage view places its name, with a leader to its pin, on a pale backing
+with no frame, so gold marks exons alone. A gene the drawing holds only part
+of is named \verb{LPA (partly in view)}. Needs a layout made
 with \code{genes}; add it after \code{\link[=geom_bandage_nodes]{geom_bandage_nodes()}}, since the ring is drawn
 over what lies under it. Each ring clears the widths bandage-core draws, so
 a node a mapped \code{linewidth} draws wider can reach past it. A gene whose row
