@@ -1,8 +1,14 @@
-# ggbandage (development version)
+# ggbandage 0.2.0
 
-- A gene the drawing holds only part of is labelled `TNXB (part shown)`, where
-  it read `TNXB · 13.5 of 68.2 kb`, and the label is never cut to `TNXB …`; the
-  deletion key reads `(short ones solid)` (bandage-core 28.4.0)
+- A gene the drawing holds only part of is labelled `TNXB (partly in view)`,
+  where it read `TNXB · 13.5 of 68.2 kb`, and the label is never cut to
+  `TNXB …`. Gene names stand on a pale backing with no gold frame, so gold marks
+  exons alone. The keys say `skips part of GRCh38 chr6` for a skip and
+  `off GRCh38 chr6's path` for sequence off the reference, in the graph's key
+  and the walk rows' key alike (bandage-core 29.0.0)
+- A skip that no walk takes is drawn as a thin dashed link at its link's width,
+  set apart from the dark chains of short nodes off the reference, with the
+  key's swatch to match (bandage-core 29.1.1)
 - `autoplot()` no longer adds a `depth` legend to a graph whose nodes are all
   one width, such as a segment index, which has no walks to count
 - Exon outlines are gold rings drawn over the nodes, as bandage-core's figure
