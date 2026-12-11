@@ -1,5 +1,8 @@
 # ggbandage (development version)
 
+- The bundle is built from `@gmod/gfa-tabix` 14.0.0 and `@jbrowse/bandage-core`
+  29.1.3
+
 # ggbandage 0.2.0
 
 - A gene the drawing holds only part of is labelled `TNXB (partly in view)`,
