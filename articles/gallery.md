@@ -801,20 +801,21 @@ autoplot(g)
 `chr6:31,978,000-32,040,000`
 
 ![Force-directed layout of the complement C4 genes in the MHC from the
-hosted index, GRCh38 coloured by position and its genes named from C2 at
-the left to TNXB at the upper right: GRCh38 runs right to C4A, down
-through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge
-from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA,
-and non-reference sequence hangs in two charcoal loops, one below C4A
-and one below C4B](gallery/c4_genes.png)
+hosted index, GRCh38 coloured by position, the exons of C4A and C4B
+outlined in gold and the genes named from C2 at the left to TNXB at the
+upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA
+and up through C4B to CYP21A2, a dashed edge from inside C4A to inside
+C4B skips one module of C4, CYP21A1P and TNXA, and non-reference
+sequence hangs in two charcoal loops, one below C4A and one below
+C4B](gallery/c4_genes.png)
 
 Force-directed layout of the complement C4 genes in the MHC from the
-hosted index, GRCh38 coloured by position and its genes named from C2 at
-the left to TNXB at the upper right: GRCh38 runs right to C4A, down
-through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge
-from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA,
-and non-reference sequence hangs in two charcoal loops, one below C4A
-and one below C4B
+hosted index, GRCh38 coloured by position, the exons of C4A and C4B
+outlined in gold and the genes named from C2 at the left to TNXB at the
+upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA
+and up through C4B to CYP21A2, a dashed edge from inside C4A to inside
+C4B skips one module of C4, CYP21A1P and TNXA, and non-reference
+sequence hangs in two charcoal loops, one below C4A and one below C4B
 
 ``` r
 
@@ -827,6 +828,7 @@ g <- bandage_layout(
   index,
   region = "chr6:31,978,000-32,040,000", genes = genes, width = 840, height = 400
 )
+g$exons <- g$exons[g$exons$gene %in% c("C4A", "C4B"), ]
 autoplot(g)
 ```
 

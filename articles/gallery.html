@@ -762,13 +762,14 @@ across to the blue ones and a shorter one on to the purple ones</div>
 </h3>
 <p><code>chr6:31,978,000-32,040,000</code></p>
 <div class="float">
-<img src="gallery/c4_genes.png" alt="Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position and its genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below C4A and one below C4B"><div class="figcaption">Force-directed layout of the complement C4 genes
-in the MHC from the hosted index, GRCh38 coloured by position and its
-genes named from C2 at the left to TNXB at the upper right: GRCh38 runs
-right to C4A, down through CYP21A1P and TNXA and up through C4B to
-CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of
-C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal
-loops, one below C4A and one below C4B</div>
+<img src="gallery/c4_genes.png" alt="Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below C4A and one below C4B"><div class="figcaption">Force-directed layout of the complement C4 genes
+in the MHC from the hosted index, GRCh38 coloured by position, the exons
+of C4A and C4B outlined in gold and the genes named from C2 at the left
+to TNXB at the upper right: GRCh38 runs right to C4A, down through
+CYP21A1P and TNXA and up through C4B to CYP21A2, a dashed edge from
+inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and
+non-reference sequence hangs in two charcoal loops, one below C4A and
+one below C4B</div>
 </div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -780,6 +781,7 @@ loops, one below C4A and one below C4B</div>
 <span>  <span class="va">index</span>,</span>
 <span>  region <span class="op">=</span> <span class="st">"chr6:31,978,000-32,040,000"</span>, genes <span class="op">=</span> <span class="va">genes</span>, width <span class="op">=</span> <span class="fl">840</span>, height <span class="op">=</span> <span class="fl">400</span></span>
 <span><span class="op">)</span></span>
+<span><span class="va">g</span><span class="op">$</span><span class="va">exons</span> <span class="op">&lt;-</span> <span class="va">g</span><span class="op">$</span><span class="va">exons</span><span class="op">[</span><span class="va">g</span><span class="op">$</span><span class="va">exons</span><span class="op">$</span><span class="va">gene</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"C4A"</span>, <span class="st">"C4B"</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
