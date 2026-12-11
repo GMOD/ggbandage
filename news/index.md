@@ -292,8 +292,8 @@
   count under them and the words inside each mark; the object’s
   `not_loaded` is `abridged`
 
-- The bundle is built from `@gmod/gfa-tabix` 13.2.2 and
-  `@jbrowse/bandage-core` 26.1.0
+- The bundle is built from `@gmod/gfa-tabix` 13.4.1 and
+  `@jbrowse/bandage-core` 29.1.1
 
 - The graph’s key names a node colour by `depth`, `length`, `rank`,
   `order` or `frequency` as a bar of its colours, such as
