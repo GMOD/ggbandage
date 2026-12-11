@@ -277,7 +277,9 @@ scripts/update-deps.sh
 - The `update-deps` workflow runs `scripts/update-deps.sh` daily. The script
   moves every bundled package to its latest release and the packages they depend
   on to the newest their ranges allow, rebuilds, and commits to main once R CMD
-  check passes
+  check passes. It keeps one bullet in NEWS.md's development section naming the
+  bundled gfa-tabix and bandage-core; what a new core changes for readers is
+  written by hand before a release
 - `@jbrowse` releases go in the day they come out. Others wait three days, the
   `minimumReleaseAge` in `pnpm-workspace.yaml`
 - `BANDAGE_CORE=<bandage-core checkout> pnpm build` bundles that checkout's
