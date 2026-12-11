@@ -1,3 +1,5 @@
+# ggbandage (development version)
+
 # ggbandage 0.2.0
 
 - A gene the drawing holds only part of is labelled `TNXB (partly in view)`,

@@ -1,6 +1,6 @@
 Package: ggbandage
 Title: Pangenome Graph Figures with 'ggplot2'
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R: person("Colin", "Diesh", email = "colindiesh@berkeley.edu", role = c("aut", "cre"))
 Description: Lays out a GFA pangenome graph, or a region of a
     'gfa-to-tabix' walk file read by range requests, with the Bandage engine
