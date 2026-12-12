@@ -39,7 +39,8 @@ test_that("frequencies widen the nodes they name, and the node table carries the
   g <- bandage_layout(
     pggb,
     nodes = list(encoding = list(strokeWidth = list(field = "frequency"))),
-    frequencies = data.frame(name = name, frequency = 0.25)
+    frequencies = data.frame(name = name, frequency = 0.25),
+    sites = list(small = list(show = TRUE))
   )
   expect_equal(unique(g$nodes$frequency[g$nodes$name == name]), 0.25)
   expect_equal(unique(g$nodes$width[g$nodes$name == name]), 6 * 0.25)

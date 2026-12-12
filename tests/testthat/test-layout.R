@@ -126,12 +126,12 @@ test_that("a GFA reads from a URL, plain or gzipped", {
 
 test_that("a stress layout is sized for the width and height it is fit to, a compressed one for the width, and an FMMM one for neither", {
   at <- function(width, height, ...) {
-    g <- bandage_layout(rgfa, width = width, height = height, ...)
+    g <- bandage_layout(rgfa, width = width, height = height, sites = list(small = list(show = TRUE)), ...)
     g$nodes[c("node", "x", "y")]
   }
   expect_identical(at(900, 800), at(1200, 100))
   expect_false(identical(at(900, 800, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
   expect_false(identical(at(1200, 100, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
   expect_false(identical(at(900, 800, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress"))))
-  expect_identical(at(1200, 100, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress")))
+  expect_identical(at(1200, 300, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress")))
 })

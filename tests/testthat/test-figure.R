@@ -3,11 +3,11 @@ rgfa <- test_path("testdata", "ecoli_rgfa_slice.gfa.gz")
 walk_file <- test_path("testdata", "ecoli_pggb.K12.walks.gz")
 lifted <- c("K12#1#chr:1004500-1004961", "IAI39#1#chr:2249412-2249872")
 
-# bandage-core leaves out a site whose bp comes to under 3 px at the
-# reference's px a bp. At the default 1000 by 800 px that is the 1 bp node 38+
-# and the skip 37 over the 1 bp node 29+; a thumbnail a fifth that size also
-# leaves out the other fifteen 1 bp alleles and the two-node site 13+,15+, 18
-# nodes and 1 skip
+# bandage-core folds a site that would draw under 2π node thicknesses, 37.7 px
+# at the default 6 px, and leaves out its nodes. At the default 1000 by 800 px
+# that is 18 nodes and 1 skip under 22 bp, the 1 bp alleles, the two-node site
+# 13+,15+ and the skip 37; a thumbnail a fifth that size leaves out the same
+# under 164 bp
 thumbnail <- function(...) bandage_layout(pggb, ..., width = 200, height = 160)
 
 drawn_keys <- function(plot, width, side = "top") {
@@ -83,7 +83,7 @@ test_that("under compress the key says lengths are not to scale", {
 
 test_that("no key line says what the drawing leaves out as too small, bare or faceted; the layout's meta says it", {
   bare <- thumbnail(walks = lifted)
-  expect_equal(bare$meta$notDrawn, "18 nodes and 1 skip under 14 bp not drawn")
+  expect_equal(bare$meta$notDrawn, "18 nodes and 1 skip under 164 bp not drawn")
   expect_false(any(grepl("not drawn", bare$graph_key$text)))
   expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(bare), 8)$labels)))
   faceted <- thumbnail(walks = lifted, facet = "walk")
@@ -91,8 +91,8 @@ test_that("no key line says what the drawing leaves out as too small, bare or fa
   drawn <- thumbnail(walks = lifted, sites = list(small = list(show = TRUE)))
   expect_equal(drawn$meta$notDrawn, "1 skip under 2 bp not drawn")
   full <- bandage_layout(pggb, walks = lifted)
-  expect_equal(full$meta$notDrawn, "1 node and 1 skip under 2 bp not drawn")
-  expect_equal(nrow(full$sites), 2)
+  expect_equal(full$meta$notDrawn, "18 nodes and 1 skip under 22 bp not drawn")
+  expect_equal(nrow(full$sites), 18)
 })
 
 test_that("small sites are left out by default and listed in the sites table, and sites.small.show draws every node", {
@@ -167,7 +167,7 @@ test_that("printed, a layout counts the nodes and links it draws and says what i
     utils::capture.output(print(hidden)),
     c(
       sprintf("<bandage_layout> 36 nodes and 35 links drawn, 1 panel(s), %s", hidden$meta$generator),
-      '18 nodes and 1 skip under 14 bp not drawn; sites = list(small = list(show = TRUE)) draws the nodes'
+      '18 nodes and 1 skip under 164 bp not drawn; sites = list(small = list(show = TRUE)) draws the nodes'
     )
   )
   drawn <- thumbnail(sites = list(small = list(show = TRUE)))
@@ -580,9 +580,9 @@ test_that("a plain link figure data marks along is painted over the nodes, and f
 # alpha: over the background, each faded row opaque in its colour mixed with
 # the background, drawn before every row the lift keeps
 test_that("what a lift fades is drawn first, one layer under the rest, opaque in its colour mixed with the background", {
-  g <- bandage_layout(pggb, walks = lifted)
-  expect_equal(sum(!g$nodes$lifted), 174)
-  expect_equal(sum(!g$edges$lifted), 13)
+  g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
+  expect_equal(sum(!g$nodes$lifted), 178)
+  expect_equal(sum(!g$edges$lifted), 16)
   expect_equal(unique(g$nodes$fade[!g$nodes$lifted]), 0.3)
   p <- ggplot2::autoplot(g)
   tagged <- vapply(p$layers, function(l) if (is.null(l$bandage_rows$lifted)) NA else l$bandage_rows$lifted, TRUE)
@@ -590,7 +590,7 @@ test_that("what a lift fades is drawn first, one layer under the rest, opaque in
   layer_rows <- function(i) nrow(ggplot2::layer_data(p, i))
   nodes <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandageNodes"), TRUE))
   faded_nodes <- intersect(nodes, which(tagged %in% FALSE))
-  expect_equal(sum(vapply(faded_nodes, layer_rows, 1)), 174)
+  expect_equal(sum(vapply(faded_nodes, layer_rows, 1)), 178)
   n <- do.call(rbind, lapply(faded_nodes, function(i) {
     d <- ggplot2::layer_data(p, i)
     if (nrow(d)) d[c("colour", "alpha", "fade")]
@@ -604,10 +604,10 @@ test_that("what a lift fades is drawn first, one layer under the rest, opaque in
 })
 
 test_that("a colour mapped with aes() fades after the scale maps it, as core fades its own", {
-  g <- bandage_layout(pggb, walks = lifted)
+  g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
   p <- ggplot2::ggplot(g) + geom_bandage_nodes(ggplot2::aes(colour = depth), lifted = FALSE) + scale_colour_bandage_depth()
   d <- ggplot2::layer_data(p)
-  expect_equal(nrow(d), 174)
+  expect_equal(nrow(d), 178)
   depth <- geom_bandage_nodes(data = g, lifted = FALSE)$data$depth
   limits <- range(g$nodes$depth[!g$nodes$lifted])
   scaled <- core_colours(list(scheme = "depth", domainMin = limits[1], domainMax = limits[2]), depth)
@@ -1379,7 +1379,7 @@ test_that("a layout coloured by position keys its ramp by the reference's name a
 })
 
 test_that("the key's skip rows are bandage-core's, a graph with walks keying its skips by an arch and no dashes", {
-  g <- bandage_layout(pggb, width = 4000)
+  g <- bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE)))
   skips <- g$graph_key[g$graph_key$section == "skips", ]
   expect_gt(nrow(skips), 0)
   marks <- g$graph_key_marks[g$graph_key_marks$key %in% skips$key, ]
@@ -1396,7 +1396,7 @@ test_that("the key's skip rows are bandage-core's, a graph with walks keying its
 })
 
 test_that("autoplot draws plain links, then nodes, then the links that skip reference sequence, then arrowheads", {
-  p <- ggplot2::autoplot(bandage_layout(pggb, width = 4000))
+  p <- ggplot2::autoplot(bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE))))
   drawn <- function(layer) {
     t <- layer$layer_data(p$data)
     if ("curve" %in% names(t)) {
@@ -1822,7 +1822,7 @@ test_that("every function that cuts a walk file takes unabridged", {
   expect_gt(placeholders(bandage_gfa(abridged_file, abridged_region, unabridged = FALSE, context = 0)), 0)
   steps <- function(...) nrow(bandage_walk_steps(abridged_file, abridged_region, ..., context = 0))
   expect_lt(steps(unabridged = FALSE), steps())
-  key <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)$graph_key
+  key <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., sites = list(small = list(show = TRUE)), context = 0)$graph_key
   expect_false(LENGTH_ONLY %in% key()$text)
   expect_no_message(none <- key(unabridged = FALSE))
   expect_match(none$under[none$text == LENGTH_ONLY], "^2 of 4 haplotypes")
@@ -2078,7 +2078,7 @@ test_that("the message for haplotypes drawn as length only is the reader's: a co
 })
 
 test_that("a layout's unabridged and its data's are one option, stated in the spec in the grammar's values, and refused where they differ", {
-  layout <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., context = 0)
+  layout <- function(...) bandage_layout(abridged_file, region = abridged_region, ..., sites = list(small = list(show = TRUE)), context = 0)
   expect_null(layout()$spec$data$unabridged)
   expect_null(layout(unabridged = "AUTO")$spec$data$unabridged)
   expect_identical(layout(unabridged = FALSE)$spec$data$unabridged, "none")
