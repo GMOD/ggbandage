@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.1.0 and `@jbrowse/bandage-core`
-  30.2.0
+  30.3.0
 
 # ggbandage 0.2.0
 
