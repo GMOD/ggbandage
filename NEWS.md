@@ -3,11 +3,11 @@
 - The bundle is built from `@gmod/gfa-tabix` 14.1.0 and `@jbrowse/bandage-core`
   30.3.0
 - A force layout folds sites too small to draw, under 2π node thicknesses, and
-  says so in one key line, `351 sites under 1 kb folded, 10 carried by most
-  haplotypes`, for a graph folded to threads too. An allele too small to draw
-  in place of reference that is not draws as one dashed skip labelled with the
-  reference it skips, and a long skip is laid out as long as the reference it
-  replaces
+  says so in one key line,
+  `351 sites under 1 kb folded, 10 carried by most haplotypes`, for a graph
+  folded to threads too. An allele too small to draw in place of reference that
+  is not draws as one dashed skip labelled with the reference it skips, and a
+  long skip is laid out as long as the reference it replaces
 - A graph whose reference lies on more than one contig is laid out by force,
   where the layouts along the reference drew one contig over another
 - Sample rows and the anchored layout draw a walk-file departure over the
