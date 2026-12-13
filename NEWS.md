@@ -1,3 +1,11 @@
+# ggbandage 0.4.0
+
+- The bundle is built from `@jbrowse/bandage-core` 31.0.1
+- The key gives a thickness scale as one wedge, thin end to thick, beside its
+  range, `1 to 4 walks` or `AF 10% to 100%`, where it drew a bar each for the
+  most, the half and the least. `graph_key` gains a `fromPx` column, a wedge's
+  thin end, beside `px`, its thick end
+
 # ggbandage 0.3.0
 
 - The bundle is built from `@gmod/gfa-tabix` 14.1.0 and `@jbrowse/bandage-core`
