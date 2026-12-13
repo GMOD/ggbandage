@@ -45,8 +45,9 @@ test_that("frequencies widen the nodes they name, and the node table carries the
   expect_equal(unique(g$nodes$frequency[g$nodes$name == name]), 0.25)
   expect_equal(unique(g$nodes$width[g$nodes$name == name]), 6 * 0.25)
   widths <- g$graph_key[g$graph_key$section == "node-width", ]
-  expect_equal(widths$text, c("AF 100%", "AF 50%", "AF 10%"))
-  expect_equal(widths$px[1:2], 6 * c(1, 0.5))
+  expect_equal(widths$text, "AF 10% to 100%")
+  expect_equal(widths$swatch, "wedge")
+  expect_equal(c(widths$fromPx, widths$px), 6 * c(0.1, 1))
   expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g)))
 })
 

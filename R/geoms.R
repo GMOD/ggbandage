@@ -672,7 +672,7 @@ key_rows <- function(model, dropped = character()) {
   rows <- data.frame(
     strong = k$strong, text = k$text, under = k$under, swatch = k$swatch,
     colour = k$color, alpha = k$alpha, stops = k$stops,
-    px = as.numeric(k$px), motif = motifs_of(model$graph_key_marks, k$key),
+    px = as.numeric(k$px), from_px = as.numeric(k$fromPx), motif = motifs_of(model$graph_key_marks, k$key),
     motif_px = as.numeric(k$motifWidth), rim = k$rim, rim_px = as.numeric(k$rimPx),
     stringsAsFactors = FALSE
   )
@@ -686,7 +686,8 @@ key_rows <- function(model, dropped = character()) {
 key_entry <- function(strong = "", text = "", swatch = "", stops = "") {
   data.frame(
     strong = strong, text = text, under = "", swatch = swatch, colour = "", alpha = 1,
-    stops = stops, px = NA_real_, motif = I(rep(list(NULL), max(lengths(list(strong, text, swatch, stops))))),
+    stops = stops, px = NA_real_, from_px = NA_real_,
+    motif = I(rep(list(NULL), max(lengths(list(strong, text, swatch, stops))))),
     motif_px = NA_real_,
     rim = "", rim_px = NA_real_
   )
@@ -695,7 +696,7 @@ key_entry <- function(strong = "", text = "", swatch = "", stops = "") {
 empty_key <- function() {
   data.frame(
     strong = character(), text = character(), under = character(), swatch = character(),
-    colour = character(), alpha = numeric(), stops = character(), px = numeric(),
+    colour = character(), alpha = numeric(), stops = character(), px = numeric(), from_px = numeric(),
     motif = I(list()), motif_px = numeric(), rim = character(), rim_px = numeric()
   )
 }
@@ -710,7 +711,8 @@ walk_bars <- function(model) {
   data.frame(
     strong = k$walk, text = k$note, under = k$scale, swatch = ifelse(shades, "scale", "swatch"),
     colour = ifelse(shades, "", k$stops), alpha = 1, stops = ifelse(shades, k$stops, ""),
-    px = NA_real_, motif = I(rep(list(NULL), nrow(k))), motif_px = NA_real_, rim = "", rim_px = NA_real_,
+    px = NA_real_, from_px = NA_real_, motif = I(rep(list(NULL), nrow(k))), motif_px = NA_real_,
+    rim = "", rim_px = NA_real_,
     panel = factor(k$panel, levels = model$panels$panel)
   )
 }
@@ -722,7 +724,7 @@ keys_of <- function(model) {
 GeomBandageKey <- ggplot2::ggproto("GeomBandageKey", ggplot2::Geom,
   required_aes = c("swatch", "text"),
   default_aes = ggplot2::aes(
-    strong = "", under = "", ink = "", alpha = 1, stops = "", px = NA,
+    strong = "", under = "", ink = "", alpha = 1, stops = "", px = NA, from_px = NA,
     motif = list(NULL), motif_px = NA, rim = "", rim_px = NA
   ),
   extra_params = c("na.rm", "text"),
@@ -748,11 +750,11 @@ makeContent.bandage_keys <- function(x) {
 key_font <- grid::gpar(fontsize = 8.25, col = "grey15")
 key_bold <- grid::gpar(fontsize = 8.25, col = "grey15", fontface = "bold")
 
-# px a swatch takes along the line: a scale's or a thickness's bar, a motif
+# px a swatch takes along the line: a scale's or a thickness's bar or wedge, a motif
 # as wide as core draws it, a mark's square, or nothing for a note
 swatch_px <- function(swatch, motif_px = NA_real_) {
   ifelse(
-    swatch %in% c("scale", "width"), 48,
+    swatch %in% c("scale", "width", "wedge"), 48,
     ifelse(!is.na(motif_px), pmax(18, motif_px), ifelse(nzchar(swatch), 18, 0))
   )
 }
@@ -805,6 +807,14 @@ swatch_grob <- function(k, at, mid) {
     swatch = grid::rectGrob(x(0), mid, px(18), px(8), just = "left", gp = grid::gpar(col = NA, fill = ink())),
     chip = grid::rectGrob(x(4), mid, px(10), px(10), just = "left", gp = grid::gpar(col = NA, fill = ink())),
     width = grid::rectGrob(x(0), mid, px(48), px(k$px), just = "left", gp = grid::gpar(col = NA, fill = ink())),
+    wedge = {
+      base <- mid - px(max(k$px, k$from_px) / 2)
+      grid::polygonGrob(
+        grid::unit.c(x(0), x(48), x(48), x(0)),
+        grid::unit.c(base, base, base + px(k$px), base + px(k$from_px)),
+        gp = grid::gpar(col = NA, fill = ink())
+      )
+    },
     hollow = grid::roundrectGrob(
       x(1), mid, px(16), px(8), just = "left", r = grid::unit(0.5, "snpc"),
       gp = grid::gpar(col = k$rim, fill = ink(), lwd = lwd(k$rim_px))
@@ -930,7 +940,7 @@ geom_bandage_keys <- function(data = NULL, text = TRUE) {
     data = table_from(data, keys_of),
     mapping = ggplot2::aes(
       swatch = swatch, text = text, strong = strong, under = under, ink = colour,
-      alpha = I(alpha), stops = stops, px = px, motif = motif, motif_px = motif_px, rim = rim, rim_px = rim_px
+      alpha = I(alpha), stops = stops, px = px, from_px = from_px, motif = motif, motif_px = motif_px, rim = rim, rim_px = rim_px
     ),
     inherit.aes = FALSE, show.legend = FALSE,
     params = list(text = text)
