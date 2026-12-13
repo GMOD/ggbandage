@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggbandage</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,8 +43,11 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.1.0 and <code>@jbrowse/bandage-core</code> 30.2.0</li>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="ggbandage-030">ggbandage 0.3.0<a class="anchor" aria-label="anchor" href="#ggbandage-030"></a></h2>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.1.0 and <code>@jbrowse/bandage-core</code> 30.3.0</li>
+<li>A force layout folds sites too small to draw, under 2π node thicknesses, and says so in one key line, <code>351 sites under 1 kb folded, 10 carried by most haplotypes</code>, for a graph folded to threads too. An allele too small to draw in place of reference that is not draws as one dashed skip labelled with the reference it skips, and a long skip is laid out as long as the reference it replaces</li>
+<li>A graph whose reference lies on more than one contig is laid out by force, where the layouts along the reference drew one contig over another</li>
+<li>Sample rows and the anchored layout draw a walk-file departure over the reference it skips, where a deletion spanning the window left its row empty</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="ggbandage-020">ggbandage 0.2.0<a class="anchor" aria-label="anchor" href="#ggbandage-020"></a></h2>
