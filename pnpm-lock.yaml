@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^14.1.0
-        version: 14.1.0
+        specifier: ^14.2.0
+        version: 14.2.0
       '@gmod/tabix':
         specifier: 3.13.2
         version: 3.13.2
@@ -198,8 +198,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@14.1.0':
-    resolution: {integrity: sha512-oY8BT9WfEp+YucPJ05J3mzidg8b47gTN+/s4hmDDM8CtYRQXrJawyNrEEN+BFu041VS9pMWPQ1f5/IlBEDEylA==}
+  '@gmod/gfa-tabix@14.2.0':
+    resolution: {integrity: sha512-8E5dNG0QMSpatltSu2aNPmaDCejwiRxHfd2tZ3FfohXOscwlbZlW1NFw2TMY1qM19UMba5rvujDBZdrvA3FMGA==}
     engines: {node: '>=20'}
 
   '@gmod/gfa@1.1.0':
@@ -220,8 +220,8 @@ packages:
     resolution: {integrity: sha512-6bIM+wOPckyoqn5XBhc9BaZms/C7nhGtg5C4aBCCu5atHsFH8fazL2e+z/BU2Eecm4U6QxKIe0uT2RcLWdDThg==}
     engines: {node: '>=20'}
 
-  '@jbrowse/graph-fold@4.1.0':
-    resolution: {integrity: sha512-nlQr/f6iHP+vlTW2gZcD1w9wOzdC9ixxRYGt0Im7+GKR6FIgtxdl2Whajr+4A/Wz1eUfyi9EUHlbGsXD/Nf0FQ==}
+  '@jbrowse/graph-fold@4.1.1':
+    resolution: {integrity: sha512-Wc16n+nLqMum9L3oAfdLi4AXqyV3bauaVaCX+dws3sxxbsG3NTwszmIn4iB5ORNmo3kZv3UENd3PpTtXounwgA==}
 
   '@jbrowse/graph-stress-layout@1.1.0':
     resolution: {integrity: sha512-qP/VqpFViuCs1XUaXZdvbmfisCdl7Ti4MRn+7G2TqEgRLtQ0ZWkcMnkXqo049+qbiYE2ggFdYTLkwTYlAxYnIQ==}
@@ -674,7 +674,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.7.3
 
-  '@gmod/gfa-tabix@14.1.0':
+  '@gmod/gfa-tabix@14.2.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
@@ -695,16 +695,16 @@ snapshots:
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.1.0
-      '@gmod/gfa-tabix': 14.1.0
+      '@gmod/gfa-tabix': 14.2.0
       '@gmod/tabix': 3.13.2
       '@jbrowse/graph-fmmm-layout': 1.2.1
-      '@jbrowse/graph-fold': 4.1.0
+      '@jbrowse/graph-fold': 4.1.1
       '@jbrowse/graph-stress-layout': 1.1.0
       '@jbrowse/tubemap-core': 6.3.0
 
   '@jbrowse/graph-fmmm-layout@1.2.1': {}
 
-  '@jbrowse/graph-fold@4.1.0': {}
+  '@jbrowse/graph-fold@4.1.1': {}
 
   '@jbrowse/graph-stress-layout@1.1.0': {}
 
