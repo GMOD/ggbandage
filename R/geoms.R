@@ -765,12 +765,6 @@ motifs_of <- function(marks, keys) {
   I(lapply(keys, function(key) if (key %in% marks$key) marks[marks$key == key, ]))
 }
 
-# A dash in px as an lty, in multiples of the line's width
-dash_lty <- function(dash, lwd) {
-  steps <- as.numeric(strsplit(dash, " ", fixed = TRUE)[[1]]) / lwd
-  paste(sprintf("%X", pmin(15, pmax(1, round(steps)))), collapse = "")
-}
-
 # A motif's parts at `at` px along the line whose middle is `mid`: a node's
 # corners filled, a stroke's points joined by lines or as one Bezier curve
 motif_grob <- function(motif, at, mid) {
@@ -784,7 +778,7 @@ motif_grob <- function(motif, at, mid) {
       lwd <- p$lineWidth[1]
       round <- isTRUE(p$round[1])
       gp <- grid::gpar(
-        col = ink, lwd = lwd, lty = if (nzchar(p$dash[1])) dash_lty(p$dash[1], lwd) else "solid",
+        col = ink, lwd = lwd, lty = "solid",
         lineend = if (round) "round" else "butt", linejoin = if (round) "round" else "mitre"
       )
       if (p$shape[1] == "curve") grid::bezierGrob(x, y, gp = gp) else grid::linesGrob(x, y, gp = gp)
@@ -924,7 +918,7 @@ heightDetails.bandage_key_guide <- function(x) {
 #' A bar of the walk's colour, or of the scale a shaded walk runs over, with
 #' its name and what it leaves out, at the top left of the panel; unfaceted,
 #' the rest of the graph's key follows. A skip's row draws its arch alone,
-#' solid or dashed as the drawing paints it, `skips part of K12 chr`, and a
+#' as the drawing paints it, `skips part of K12 chr`, and a
 #' line end's row its tip leaving a node,
 #' `continues outside the region`, each as bandage-core draws it, from the
 #' layout's `graph_key_marks`.

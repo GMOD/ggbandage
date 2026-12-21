@@ -292,14 +292,15 @@ test_that("the key draws no swatch for marks on the pane's edges", {
   expect_null(swatch_grob(key_entry(swatch = "overrun"), 0, grid::unit(0.5, "npc")))
 })
 
-# bandage-core marks 21 of the 23 heads of the repeat lifted by pass halo,
-# each wider than its lane
+# bandage-core draws 21 heads for the repeat lifted by pass, each marked halo as
+# wider than its lane: since 32.0.0 a link draws no head of its own while a walk
+# is lifted, so the two grey link heads are gone
 test_that("a head the layout marks halo stands on a white halo drawn under every head, and figure data must say which", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
   writeLines(repeat_gfa, gfa)
   g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
-  expect_equal(nrow(g$arrows), 23)
+  expect_equal(nrow(g$arrows), 21)
   expect_equal(sum(g$arrows$halo), 21)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
@@ -314,7 +315,7 @@ test_that("a head the layout marks halo stands on a white halo drawn under every
   expect_equal(haloed[[1]]$gp$col, "white")
   expect_equal(haloed[[1]]$gp$lwd, 3)
   expect_equal(length(unique(haloed[[1]]$id)), 21)
-  expect_equal(length(unique(haloed[[2]]$id)), 23)
+  expect_equal(length(unique(haloed[[2]]$id)), 21)
   g$arrows$halo <- logical(nrow(g$arrows))
   bare <- drawn(g)
   expect_length(bare, 1)
@@ -1384,7 +1385,7 @@ test_that("the key's skip rows are bandage-core's, a graph with walks keying its
   expect_gt(nrow(skips), 0)
   marks <- g$graph_key_marks[g$graph_key_marks$key %in% skips$key, ]
   expect_true(any(marks$shape == "curve"))
-  expect_false(any(nzchar(marks$dash)))
+  expect_null(marks$dash)
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   grobs <- key_grobs(key_rows(g), TRUE, 2000)$grobs
