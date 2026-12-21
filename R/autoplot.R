@@ -17,7 +17,8 @@
 #' room bandage-core left for the text at one scale, as a browser's canvas
 #' does. A row layout (`"anchored"`, `"samplerows"` or `"ordered"`) keeps its
 #' rows the px apart core lays them, in the middle of the pane, so give it
-#' the `height` its rows need. Plain links lie under the nodes, and over them links that skip
+#' the `height` its rows need. A bubble's halo, under
+#' `bubbles = list(show = TRUE)`, lies under everything. Plain links lie under the nodes, and over them links that skip
 #' reference sequence or turn strand against it, and plain links the nodes
 #' would hide, their ends laid apart along them, so none is hidden under the
 #' nodes it meets. Under a lift, what it fades is drawn first, as one layer
@@ -42,7 +43,7 @@ autoplot.bandage_layout <- function(object, ...) {
       list(geom_bandage_arrows(lifted = lifted), geom_bandage_tips(lifted = lifted))
     )
   }
-  p <- ggplot2::ggplot(object) + drawn(FALSE) + drawn(TRUE) + genes[1:3] +
+  p <- ggplot2::ggplot(object) + geom_bandage_halos() + drawn(FALSE) + drawn(TRUE) + genes[1:3] +
     geom_bandage_labels() + enc$scales
   if (faceted) {
     p <- p + geom_bandage_keys(text = FALSE) + facet_key_guide(object)

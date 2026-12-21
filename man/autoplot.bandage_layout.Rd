@@ -29,7 +29,8 @@ drawn at the spec's \code{width} by \code{height} draws the graph, its text and 
 room bandage-core left for the text at one scale, as a browser's canvas
 does. A row layout (\code{"anchored"}, \code{"samplerows"} or \code{"ordered"}) keeps its
 rows the px apart core lays them, in the middle of the pane, so give it
-the \code{height} its rows need. Plain links lie under the nodes, and over them links that skip
+the \code{height} its rows need. A bubble's halo, under
+\code{bubbles = list(show = TRUE)}, lies under everything. Plain links lie under the nodes, and over them links that skip
 reference sequence or turn strand against it, and plain links the nodes
 would hide, their ends laid apart along them, so none is hidden under the
 nodes it meets. Under a lift, what it fades is drawn first, as one layer

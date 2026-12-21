@@ -11,7 +11,7 @@ utils::globalVariables(c(
   "strong", "text", "under", "swatch", "px", "from_px", "motif", "motif_px", "rim", "rim_px",
   "size", "x1", "y1", "x2", "y2", "fill", "start", "end", "halo",
   "deletion", "turn", "along", "xend", "yend", "fade", "back", "side", "short",
-  "at", "class"
+  "at", "class", "stroke", "y0"
 ))
 
 #' @export

@@ -412,15 +412,19 @@ placed_labels <- function(data, kinds, ink, params, mapping = ggplot2::aes(),
 #' it one. A walk lifted by pass has each
 #' pass named in
 #' the pass's colour beside one of its threads, with a leader in that colour
-#' to a dot on the thread.
+#' to a dot on the thread. Under `bubbles = list(show = TRUE)` each bubble's
+#' name stands over its nodes on a white chip ringed in the halos' colour, and
+#' a bubble under 50 bp, which has no halo, has a tick over it.
 #' [autoplot()][autoplot.bandage_layout] adds it.
 #' @inheritParams geom_bandage_nodes
-#' @return the node names' leaders and the names, the leaders and the labels
-#'   of the lengths, the leaders and the names beside loops, then the leaders,
-#'   the dots and the names of the passes, nine layers
+#' @return the bubbles' ticks and names, the node names' leaders and the
+#'   names, the leaders and the labels of the lengths, the leaders and the
+#'   names beside loops, then the leaders, the dots and the names of the
+#'   passes, eleven layers
 #' @export
 geom_bandage_labels <- function(data = NULL) {
   c(
+    bubble_labels(data),
     node_names(data),
     placed_labels(
       data, c("placeholder", "length"), SIZE_INK,
@@ -430,6 +434,68 @@ geom_bandage_labels <- function(data = NULL) {
     ),
     loop_labels(data),
     pass_labels(data)
+  )
+}
+
+#' Bubble halos, where the Bandage view draws them
+#'
+#' Under `bubbles = list(show = TRUE)`, a wide pale stroke along every node
+#' inside each bubble, the nodes between the two the bubble hangs from, which
+#' [geom_bandage_labels()] names. bandage-core lays its halos over the graph
+#' at an opacity of 0.22, which tints the nodes under them; this draws them in
+#' that colour mixed with `background`, so add it before the nodes and links,
+#' as [autoplot()][autoplot.bandage_layout] does, and they keep their own
+#' colours. A bubble under 50 bp has a tick in place of a halo, and a bubble
+#' that is the whole drawing has neither.
+#' @inheritParams geom_bandage_nodes
+#' @export
+geom_bandage_halos <- function(data = NULL, background = "white") {
+  ggplot2::layer(
+    geom = ggplot2::GeomPath, stat = "identity", position = "identity",
+    data = table_from(data, function(m) {
+      h <- m$halos
+      style <- m$meta$halo
+      h$ink <- rep(if (nrow(h)) ink(style$color, style$alpha, background) else "", nrow(h))
+      h$px <- rep(if (nrow(h)) style$width else 0, nrow(h))
+      h
+    }),
+    mapping = ggplot2::aes(x = x, y = y, group = stroke, colour = I(ink), linewidth = I(px_linewidth(px))),
+    inherit.aes = FALSE, show.legend = FALSE,
+    params = list(lineend = "round", linejoin = "round")
+  )
+}
+
+# A small bubble's tick, a round-ended bar standing on its foot, and each
+# bubble's name in the halos' colour on a white chip ringed in it
+bubble_labels <- function(data) {
+  list(
+    ggplot2::layer(
+      geom = ggplot2::GeomSegment, stat = "identity", position = "identity",
+      data = table_from(data, function(m) {
+        t <- m$halo_ticks
+        style <- m$meta$halo
+        n <- nrow(t)
+        half <- if (n) style$tickWidth / 2 / m$meta$scaleY else 0
+        t$y0 <- t$y + half
+        t$y1 <- t$y + rep(if (n) style$tickHeight / m$meta$scaleY else 0, n) - half
+        t$ink <- rep(if (n) style$color else "", n)
+        t$px <- rep(if (n) style$tickWidth else 0, n)
+        t
+      }),
+      mapping = ggplot2::aes(x = x, y = y0, xend = x, yend = y1, colour = I(ink), linewidth = I(px_linewidth(px))),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(lineend = "round")
+    ),
+    ggplot2::layer(
+      geom = ggplot2::GeomLabel, stat = "identity", position = "identity",
+      data = table_from(data, function(m) m$labels[m$labels$kind == "bubble", ]),
+      mapping = ggplot2::aes(x = x, y = y, label = text, size = I(px_size(size)), colour = I(color)),
+      inherit.aes = FALSE, show.legend = FALSE,
+      params = list(
+        label.padding = grid::unit(1.5, "pt"), label.r = grid::unit(2, "pt"),
+        fill = ggplot2::alpha("white", 0.85)
+      )
+    )
   )
 }
 
@@ -704,7 +770,7 @@ path_entries <- function(paths) {
   if (!NROW(paths)) {
     return(empty_key())
   }
-  entries <- key_entry(text = paths$text, swatch = "swatch")
+  entries <- key_entry(text = paths$path, swatch = "swatch")
   entries$colour <- paths$color
   entries
 }

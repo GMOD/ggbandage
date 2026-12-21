@@ -116,7 +116,6 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   what the figure gains and how to restyle it
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how to read
   the walk-row bars
-
 - [Reference](https://gmod.org/ggbandage/reference/): every function and its
   arguments
 

@@ -150,24 +150,79 @@ test_that("a row layout's rows are the px apart core lays them, in a pane as tal
   expect_true(all(g$rows$y > g$pane$y[1] & g$rows$y < g$pane$y[2]))
   expect_equal(diff(bandage_layout(pggb, layout = "samplerows", height = 300)$pane$y), 300)
   expect_equal(diff(bandage_layout(pggb, layout = "anchored", walks = c("Sakai", "IAI39"), facet = "walk")$pane$y), 800)
-  expect_equal(bandage_layout(pggb)$meta$spec$height, 800)
+})
+
+test_that("with no height a layout's pane is as tall as its drawing needs at the width, from 160 px to 800", {
+  flat <- bandage_layout(pggb)
+  expect_equal(flat$meta$spec$height, 160)
+  expect_equal(diff(flat$pane$y) * flat$meta$scaleY, 160)
+  # 2 * 28 px of padding round the drawing at the scale the width fits it to
+  rgfa <- test_path("testdata", "ecoli_rgfa_slice.gfa.gz")
+  g <- bandage_layout(rgfa)
+  drawn <- diff(range(g$nodes$y)) * g$meta$scaleY
+  expect_gt(g$meta$spec$height, drawn)
+  expect_lt(g$meta$spec$height, drawn + 2 * 28 + 30)
+  expect_null(bandage_spec(ggplot2::autoplot(g))$height)
+  expect_equal(bandage_layout(pggb, height = 800)$meta$spec$height, 800)
+  expect_equal(bandage_layout(pggb, walks = c("Sakai", "IAI39"), facet = "walk")$meta$spec$height, 800)
 })
 
 test_that("paths.show stripes each path and the key names its colour", {
   g <- bandage_layout(pggb, layout = "anchored", paths = list(show = TRUE))
   stripes <- g$nodes[g$nodes$mark == "stripe", ]
-  expect_equal(g$path_key$text, c("K12", "Sakai", "CFT073", "NCTC86", "IAI39"))
+  expect_equal(g$path_key$path, c("K12", "Sakai", "CFT073", "NCTC86", "IAI39"))
+  expect_true(all(startsWith(g$path_key$name, paste0(g$path_key$path, "#"))))
   expect_setequal(g$path_key$color, stripes$color)
+  expect_equal(stripes$color, g$path_key$color[match(stripes$path, g$path_key$path)])
+  expect_true(all(is.na(g$nodes$path[g$nodes$mark != "stripe"])))
+  striped_links <- g$edges[g$edges$mark == "stripe", ]
+  expect_equal(striped_links$color, g$path_key$color[match(striped_links$path, g$path_key$path)])
   key <- key_rows(g)
-  named <- key[key$text %in% g$path_key$text, ]
+  named <- key[key$text %in% g$path_key$path, ]
   expect_equal(named$colour, g$path_key$color)
   expect_true(all(named$swatch == "swatch"))
   expect_equal(nrow(bandage_layout(pggb)$path_key), 0)
 })
 
-test_that("bubbles.show, which the tables have no halos for, is a warning", {
-  expect_warning(bandage_layout(pggb, bubbles = list(show = TRUE)), "bubbles.show is not drawn")
-  expect_no_warning(bandage_layout(pggb, bubbles = list(show = FALSE)))
+test_that("bubbles.show draws a halo along each bubble's nodes, under the graph, a tick over a small one, and names and keys them", {
+  rgfa <- test_path("testdata", "ecoli_rgfa_slice.gfa.gz")
+  expect_no_warning(g <- bandage_layout(rgfa, bubbles = list(show = TRUE)))
+  expect_gt(nrow(g$halos), 0)
+  expect_true(all(table(g$halos$stroke) >= 2))
+  # a halo lies along its nodes: off the reference, which the position ramp
+  # draws in pieces, every point of it is a point of a drawn node
+  at <- function(d) paste(round(d$x, 6), round(d$y, 6))
+  expect_gt(mean(at(g$halos) %in% at(g$nodes)), 0.5)
+  expect_true(all(g$halos$x >= g$pane$x[1] & g$halos$x <= g$pane$x[2]))
+  expect_true(all(g$halos$y >= g$pane$y[1] & g$halos$y <= g$pane$y[2]))
+  names <- g$labels[g$labels$kind == "bubble", ]
+  expect_gt(nrow(names), 0)
+  expect_true(all(names$item %in% g$halos$bubble))
+  expect_true(all(names$color == g$meta$halo$color))
+  expect_true("halo" %in% g$graph_key$swatch)
+
+  p <- ggplot2::autoplot(g)
+  geoms <- vapply(p$layers, function(l) class(l$geom)[1], "")
+  expect_equal(unname(geoms[1]), "GeomPath")
+  built <- ggplot2::ggplot_build(p)
+  halo <- built$data[[1]]
+  expect_equal(nrow(halo), nrow(g$halos))
+  expect_equal(unique(halo$colour), ink(g$meta$halo$color, g$meta$halo$alpha, "white"))
+  expect_equal(unique(halo$linewidth), px_linewidth(g$meta$halo$width))
+  texts <- unlist(lapply(built$data, function(d) if (!is.null(d$label)) d$label))
+  expect_true(all(names$text %in% texts))
+
+  small <- bandage_layout(pggb, bubbles = list(show = TRUE))
+  expect_gt(nrow(small$halo_ticks), 0)
+  expect_equal(nrow(small$halos), 0)
+  ticks <- Filter(function(d) !is.null(d$xend) && nrow(d) == nrow(small$halo_ticks), ggplot2::ggplot_build(ggplot2::autoplot(small))$data)
+  expect_gte(length(ticks), 1)
+  expect_equal(range((ticks[[1]]$yend - ticks[[1]]$y) * small$meta$scaleY), c(6, 6))
+
+  plain <- bandage_layout(rgfa)
+  expect_equal(nrow(plain$halos), 0)
+  expect_equal(nrow(plain$halo_ticks), 0)
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(plain)))
 })
 
 test_that("a plot makes its node and edge tables once, whatever its layers", {

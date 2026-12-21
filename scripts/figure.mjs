@@ -14,10 +14,7 @@ import {
   GAP_CAUSE_TEXT,
   offPathText,
 } from '@jbrowse/bandage-core/gfa/departures'
-import { FIT_PADDING } from '@jbrowse/bandage-core/layout/fitAssumptions'
 import { nodeTableFromText } from '@jbrowse/bandage-core/nodeTable'
-import { pathLegend } from '@jbrowse/bandage-core/pathColors'
-import { countLanes } from '@jbrowse/bandage-core/nodeWidths'
 import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
@@ -58,7 +55,6 @@ import {
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
 import { keyReferenceName } from '@jbrowse/bandage-core/reference'
-import { pathPaletteOf } from '@jbrowse/bandage-core/renderer/GeometryBuilder'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
@@ -128,40 +124,17 @@ function paneOf(layout, spec) {
   return viewportOf(fit, axisScaleOf(fit.scale, pixelRows), width, height)
 }
 
-// A row layout keeps y in px, so with no height stated its pane is as tall as
-// its rows need, as bandage-figure sizes it: the rows, the padding and what a
-// band of lifted lanes reaches past it, no less than 160 px and no more than
-// the grammar's default height. A faceted drawing keeps the default
-const LEAST_HEIGHT = 160
-function rowsHeight(layout, spec, scene) {
-  if (!layout.pixelRows || spec.height !== undefined || spec.facet) {
-    return undefined
-  }
-  const { bounds, lift } = scene()
-  const reach = Math.max(
-    0,
-    (countLanes(lift?.walks ?? [])?.band ?? 0) - FIT_PADDING,
-  )
-  return Math.max(
-    LEAST_HEIGHT,
-    Math.min(
-      GRAPH_DEFAULTS.height,
-      Math.ceil(bounds.h + 2 * (FIT_PADDING + reach)),
-    ),
-  )
-}
-
-// The key's entry for each path `paths.show` stripes, its name as the key
-// writes it and the stripe's colour, as bandage-figure's key lists them
-function pathKey(graph, spec, scene) {
-  if (spec.paths?.show !== true || !scene().drawPaths) {
-    return []
-  }
-  const { pathColorByIndex, pathIndexByName } = pathPaletteOf(graph)
-  return pathLegend(graph.paths ?? []).map(({ name, label }, i) => ({
-    text: label,
-    color: abgrHex(pathColorByIndex[pathIndexByName.get(name) ?? i] ?? 0),
-  }))
+// With no height stated the pane is as tall as the drawing needs at the
+// width it is fit to, as bandage-figure sizes it: a row layout's rows, a force
+// layout's own shape, no less than 160 px and no more than the grammar's
+// default height. A faceted drawing keeps the default
+function fittedHeight(spec, scene) {
+  return spec.height !== undefined || spec.facet
+    ? undefined
+    : scene().fittedHeight(
+        spec.width ?? GRAPH_DEFAULTS.width,
+        GRAPH_DEFAULTS.height,
+      )
 }
 
 // R sends NULL as {}
@@ -184,12 +157,11 @@ export async function figure(source, name, given, genes, nodes) {
   let made
   const scene = () =>
     (made ??= figureScene(graph, layout, { spec: placed, ...drawn }))
-  const height = rowsHeight(layout, placed, scene)
+  const height = fittedHeight(placed, scene)
   const spec = height === undefined ? placed : { ...placed, height }
   const d = figureData(graph, layout, { spec, ...drawn })
   return {
     ...d,
-    pathKey: columns(pathKey(graph, placed, scene), ['text', 'color']),
     message,
     fadedAlpha: graphPaint(d.meta.spec, graph).fadedAlpha,
     pane: paneOf(layout, spec),
