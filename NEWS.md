@@ -35,6 +35,9 @@
 - The key draws every symbol bandage-core gives it. An `inversion` row, and
   bandage-core 33.6.0's row for sequence off the reference's path, had words and
   no symbol
+- The key writes the stretch the colours cover to a few digits,
+  `42.125-42.135 Mb (10 kb)`, where it wrote `42,125,001-42,135,000 (10 kb)`.
+  Under 1 kb it still writes every base
 - ggbandage needs ggplot2 4.0.0, whose `geom_label()` takes the `border.colour`
   and `text.colour` the labels are drawn with
 
