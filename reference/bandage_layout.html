@@ -101,7 +101,7 @@ default filled and each domain measured, as <code>meta$spec</code>, which
 <span>  facet <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ncol <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="fl">1000</span>,</span>
-<span>  height <span class="op">=</span> <span class="fl">800</span>,</span>
+<span>  height <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  region <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  genes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  haplotypes <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -168,7 +168,11 @@ the panel is drawn at: a node's length and a gene's name are written in
 room for them, and <code>width</code> decides whether strand arrows show. Under
 <code>layout = list(engine = "stress")</code> the layout keeps what lies beside the
 reference clear of it at <code>width</code> by <code>height</code>, and a compressing <code>spread</code>
-sizes its shortest nodes for <code>width</code></p></dd>
+sizes its shortest nodes for <code>width</code>. With no <code>height</code>, the pane is as
+tall as the drawing needs at <code>width</code>, from 160 px to 800, as
+<code>bandage-figure</code> sizes it: a row layout's rows (<code>"anchored"</code>,
+<code>"samplerows"</code> or <code>"ordered"</code>), which core lays a fixed px apart, or
+another layout's own shape. A faceted layout's panes are 800 px tall</p></dd>
 
 
 <dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>
@@ -265,7 +269,14 @@ of the walks stepping on the node where they all have one, though under
 a lift <code>walk</code> is a lane's walk; links: <code>from</code>, <code>to</code>, <code>depth</code>, <code>haplotypes</code>,
 <code>skipped</code>, <code>lifted</code>; lanes: <code>walk</code>, <code>lane</code>, <code>pass</code>, <code>slot</code>, <code>progress</code>,
 <code>position</code>) beside the resolved <code>color</code>, <code>alpha</code> and <code>width</code>, and a <code>mark</code>
-naming what paints the row</p>
+naming what paints the row. Under <code>paths = list(show = TRUE)</code> a stripe's
+row has its <code>path</code>, the path's name as the key writes it, and <code>path_key</code>
+has each striped path's <code>name</code>, that <code>path</code> and its <code>color</code>, which
+<a href="autoplot.bandage_layout.html">autoplot()</a>'s key lists. Under
+<code>bubbles = list(show = TRUE)</code>, <code>halos</code> has a row per point of each node
+inside a bubble, a <code>stroke</code> per node, and <code>halo_ticks</code> the foot of the
+tick over each bubble under 50 bp, which <code><a href="geom_bandage_halos.html">geom_bandage_halos()</a></code> and
+<code><a href="geom_bandage_labels.html">geom_bandage_labels()</a></code> draw</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

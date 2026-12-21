@@ -31,7 +31,7 @@ bandage_layout(
   facet = NULL,
   ncol = NULL,
   width = 1000,
-  height = 800,
+  height = NULL,
   region = NULL,
   genes = NULL,
   haplotypes = NULL,
@@ -100,7 +100,11 @@ bandage_layout(
   decides whether strand arrows show. Under
   `layout = list(engine = "stress")` the layout keeps what lies beside
   the reference clear of it at `width` by `height`, and a compressing
-  `spread` sizes its shortest nodes for `width`
+  `spread` sizes its shortest nodes for `width`. With no `height`, the
+  pane is as tall as the drawing needs at `width`, from 160 px to 800,
+  as `bandage-figure` sizes it: a row layout's rows (`"anchored"`,
+  `"samplerows"` or `"ordered"`), which core lays a fixed px apart, or
+  another layout's own shape. A faceted layout's panes are 800 px tall
 
 - region:
 
@@ -207,4 +211,15 @@ those of the walks stepping on the node where they all have one, though
 under a lift `walk` is a lane's walk; links: `from`, `to`, `depth`,
 `haplotypes`, `skipped`, `lifted`; lanes: `walk`, `lane`, `pass`,
 `slot`, `progress`, `position`) beside the resolved `color`, `alpha` and
-`width`, and a `mark` naming what paints the row
+`width`, and a `mark` naming what paints the row. Under
+`paths = list(show = TRUE)` a stripe's row has its `path`, the path's
+name as the key writes it, and `path_key` has each striped path's
+`name`, that `path` and its `color`, which
+[autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)'s
+key lists. Under `bubbles = list(show = TRUE)`, `halos` has a row per
+point of each node inside a bubble, a `stroke` per node, and
+`halo_ticks` the foot of the tick over each bubble under 50 bp, which
+[`geom_bandage_halos()`](https://gmod.org/ggbandage/reference/geom_bandage_halos.md)
+and
+[`geom_bandage_labels()`](https://gmod.org/ggbandage/reference/geom_bandage_labels.md)
+draw

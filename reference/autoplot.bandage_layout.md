@@ -19,14 +19,18 @@ every colour and the rest fades in grey, so the node colour is not
 mapped. The layout's pane is the panel, so a plot whose panel is drawn
 at the spec's `width` by `height` draws the graph, its text and the room
 bandage-core left for the text at one scale, as a browser's canvas does.
-Plain links lie under the nodes, and over them links that skip reference
-sequence or turn strand against it, and plain links the nodes would
-hide, their ends laid apart along them, so none is hidden under the
-nodes it meets. Under a lift, what it fades is drawn first, as one layer
-under the rest, mixed with the background after scales. Faceted by the
-spec's `facet`, its `columns` across. The graph's key, as bandage-core
-writes it, is at the top; an entry a scale stands for leaves it once `+`
-replaces that scale, and the new scale's guide names it.
+A row layout (`"anchored"`, `"samplerows"` or `"ordered"`) keeps its
+rows the px apart core lays them, in the middle of the pane, so give it
+the `height` its rows need. A bubble's halo, under
+`bubbles = list(show = TRUE)`, lies under everything. Plain links lie
+under the nodes, and over them links that skip reference sequence or
+turn strand against it, and plain links the nodes would hide, their ends
+laid apart along them, so none is hidden under the nodes it meets. Under
+a lift, what it fades is drawn first, as one layer under the rest, mixed
+with the background after scales. Faceted by the spec's `facet`, its
+`columns` across. The graph's key, as bandage-core writes it, is at the
+top; an entry a scale stands for leaves it once `+` replaces that scale,
+and the new scale's guide names it.
 
 ## Usage
 

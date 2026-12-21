@@ -33,6 +33,8 @@
   : Graph edges as their Bezier curves
 - [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)
   : Genes pinned on the backbone
+- [`geom_bandage_halos()`](https://gmod.org/ggbandage/reference/geom_bandage_halos.md)
+  : Bubble halos, where the Bandage view draws them
 - [`geom_bandage_keys()`](https://gmod.org/ggbandage/reference/geom_bandage_keys.md)
   : Each lifted walk's colour bar, as the Bandage view's key draws it
 - [`geom_bandage_labels()`](https://gmod.org/ggbandage/reference/geom_bandage_labels.md)

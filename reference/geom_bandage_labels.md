@@ -14,7 +14,9 @@ the walks taking it before its length, along it or beside it on a
 leader, in the colour the loop is drawn in where a node table column or
 the walks give it one. A walk lifted by pass has each pass named in the
 pass's colour beside one of its threads, with a leader in that colour to
-a dot on the thread.
+a dot on the thread. Under `bubbles = list(show = TRUE)` each bubble's
+name stands over its nodes on a white chip ringed in the halos' colour,
+and a bubble under 50 bp, which has no halo, has a tick over it.
 [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
 adds it.
 
@@ -32,6 +34,7 @@ geom_bandage_labels(data = NULL)
 
 ## Value
 
-the node names' leaders and the names, the leaders and the labels of the
-lengths, the leaders and the names beside loops, then the leaders, the
-dots and the names of the passes, nine layers
+the bubbles' ticks and names, the node names' leaders and the names, the
+leaders and the labels of the lengths, the leaders and the names beside
+loops, then the leaders, the dots and the names of the passes, eleven
+layers

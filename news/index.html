@@ -44,7 +44,15 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.0 and <code>@jbrowse/bandage-core</code> 33.0.0</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.0 and <code>@jbrowse/bandage-core</code> 33.1.0</li>
+<li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
+<li>
+<code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
+<li>Under <code>paths = list(show = TRUE)</code> the key names each path beside its colour, from the layout’s new <code>path_key</code>, and a stripe’s row has its <code>path</code>, for <code><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes()</a></code> to map</li>
+<li>
+<code>bubbles = list(show = TRUE)</code> is drawn, where the figure came out the same as without it and gave no warning. The new <code><a href="../reference/geom_bandage_halos.html">geom_bandage_halos()</a></code> draws a halo along the nodes inside each bubble, from the layout’s new <code>halos</code>. <code><a href="../reference/geom_bandage_labels.html">geom_bandage_labels()</a></code> writes each bubble’s name and stands a tick over a bubble under 50 bp, from <code>halo_ticks</code>, and the key has the bubbles’ entry</li>
+<li>A plot makes its node and edge tables once, where each of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>’s path layers made its own</li>
+<li>ggbandage needs ggplot2 4.0.0, whose <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label()</a></code> takes the <code>border.colour</code> and <code>text.colour</code> the labels are drawn with</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="ggbandage-040">ggbandage 0.4.0<a class="anchor" aria-label="anchor" href="#ggbandage-040"></a></h2>
