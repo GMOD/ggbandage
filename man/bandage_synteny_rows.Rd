@@ -50,7 +50,7 @@ where two molecules were joined: a data frame of \code{walk}, \code{at}, bp from
 the walk's first base, and \code{label}}
 
 \item{overlap}{the bp a block and a feature share for the block to take
-the feature's class}
+the feature's class, or all of whichever is shorter than that}
 }
 \value{
 a \code{bandage_synteny_rows}: \code{rows}, a row per walk, top first, with

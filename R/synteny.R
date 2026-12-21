@@ -32,7 +32,7 @@
 #'   where two molecules were joined: a data frame of `walk`, `at`, bp from
 #'   the walk's first base, and `label`
 #' @param overlap the bp a block and a feature share for the block to take
-#'   the feature's class
+#'   the feature's class, or all of whichever is shorter than that
 #' @return a `bandage_synteny_rows`: `rows`, a row per walk, top first, with
 #'   its `row` number, `label`, the walk's name, which [autoplot()] writes
 #'   beside the row and may be changed, and `bp`; `blocks`, a row per block
@@ -129,12 +129,14 @@ synteny_blocks <- function(blocks, steps) {
 }
 
 # Each block's gene: the whole gene it shares `overlap` bp or more with, else
-# the gene a piece of which it holds
+# the gene a piece of which it holds. A block or a feature shorter than
+# `overlap` counts where it lies whole in the other
 block_classes <- function(blocks, features, overlap) {
   found <- lapply(seq_len(nrow(blocks)), function(i) {
     f <- features[features$walk == blocks$walk[i], ]
     shared <- pmin(f$end, blocks$end[i]) - pmax(f$start, blocks$start[i])
-    f <- f[shared >= overlap, ]
+    needed <- pmin(overlap, blocks$end[i] - blocks$start[i], f$end - f$start)
+    f <- f[shared > 0 & shared >= needed, ]
     if (any(f$whole)) {
       list(gene = f$family[f$whole][1], whole = TRUE)
     } else if (nrow(f)) {
@@ -154,6 +156,9 @@ block_classes <- function(blocks, features, overlap) {
 }
 
 NO_GENE <- "no gene"
+
+# the classes a line of the legend holds, which fits a figure 8 in wide
+LEGEND_CLASSES <- 6
 
 # A ribbon for each step of a row and the first step of the row below on the
 # same node not joined yet, twisted where they read the node opposite ways
@@ -193,7 +198,7 @@ stated_ribbons <- function(ribbons) {
 # piece, and no gene light grey
 synteny_fills <- function(classes) {
   families <- sub(" whole$", "", classes[endsWith(classes, " whole")])
-  hues <- rep_len(SYNTENY_HUES, length(families))
+  hues <- synteny_hues(length(families))
   pale <- grDevices::rgb(t(grDevices::col2rgb(hues) * 0.4 + 255 * 0.6), maxColorValue = 255)
   stats::setNames(
     c(hues, pale, "#dcdcdc"),
@@ -201,7 +206,21 @@ synteny_fills <- function(classes) {
   )[classes]
 }
 
-SYNTENY_HUES <- c("#D55E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#56B4E9")
+# Okabe and Ito's, then Tol's, as bandage-core deals a walk's passes
+SYNTENY_HUES <- c(
+  "#D55E00", "#0072B2", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#882255",
+  "#332288", "#999933", "#44AA99", "#661100", "#AA4499", "#117733", "#DDCC77"
+)
+
+# A hue a gene, none dealt twice: past the listed ones, hues spread round the
+# wheel at a lightness no listed one repeats
+synteny_hues <- function(n) {
+  more <- max(0, n - length(SYNTENY_HUES))
+  c(
+    utils::head(SYNTENY_HUES, n),
+    grDevices::hcl(h = 360 * (seq_len(more) - 1) / max(1, more), c = 60, l = rep_len(c(40, 58), more))
+  )
+}
 
 #' Draw synteny rows
 #'
@@ -288,7 +307,9 @@ autoplot.bandage_synteny_rows <- function(object, ..., ribbons = TRUE, names = T
   }
   p +
     ggplot2::scale_fill_manual(NULL, values = fills, breaks = shown) +
-    ggplot2::guides(fill = ggplot2::guide_legend(nrow = 1)) +
+    ggplot2::guides(fill = ggplot2::guide_legend(
+      nrow = ceiling(length(shown) / LEGEND_CLASSES), byrow = TRUE
+    )) +
     ggplot2::scale_y_continuous(
       NULL, breaks = y, labels = rows$label, expand = ggplot2::expansion(add = c(0.5, 0.7))
     ) +

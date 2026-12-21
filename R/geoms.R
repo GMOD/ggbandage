@@ -991,12 +991,24 @@ key_guide <- function(model, position = "top", keys = key_rows(model)) {
 # the panels names the shading, then the graph's key: what the panels fade
 # and the skips
 facet_key_guide <- function(model, dropped = character()) {
-  shades <- unique(model$keys$stops[grepl(",", model$keys$stops, fixed = TRUE)])
-  keys <- rbind(
-    if (length(shades) == 1) key_entry(text = "each walk, start to end", swatch = "scale", stops = shades),
-    key_rows(model, dropped)
-  )
+  keys <- rbind(shade_entries(model), key_rows(model, dropped))
   if (nrow(keys)) key_guide(model, "bottom", keys)
+}
+
+# What the panels' ramps run over, an entry a field: with the ramp where every
+# panel shaded by the field has the one, and in words alone where they differ
+shade_entries <- function(model) {
+  shaded <- model$keys[grepl(",", model$keys$stops, fixed = TRUE), ]
+  reference <- if (is.null(model$meta$referenceName)) "the reference" else model$meta$referenceName
+  do.call(rbind, lapply(unique(shaded$field), function(field) {
+    ramps <- unique(shaded$stops[shaded$field == field])
+    one <- length(ramps) == 1
+    over <- if (field == "position") paste("position on", reference) else "each walk, start to end"
+    key_entry(
+      text = if (one) over else paste0("each panel's bar: ", over),
+      swatch = if (one) "scale" else "", stops = if (one) ramps else ""
+    )
+  }))
 }
 
 key_room <- function() {

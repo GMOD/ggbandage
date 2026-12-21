@@ -37,6 +37,17 @@
   no symbol
 - ggbandage needs ggplot2 4.0.0, whose `geom_label()` takes the `border.colour`
   and `text.colour` the labels are drawn with
+- A faceted figure's key says what the panels' ramps run over: a walk shaded by
+  reference position read `each walk, start to end`. Ramps that differ between
+  panels are named in words, where the key said nothing of them
+- `bandage_synteny_rows()` deals no two genes one colour, where a seventh gene
+  took the first one's, and its legend wraps where it ran off the plot. A block
+  shorter than `overlap` that lies whole in a gene takes that gene's class,
+  where it was keyed `no gene`
+- A node table's missing value is no value, where it was written on the node as
+  `NA` and coloured as a class of its own. Node names given as numbers match the
+  graph's from 100000 up, in a node table and in `frequencies`, where R wrote
+  `1e+05`, and a frequency of `NA` is as one not given
 
 # ggbandage 0.4.0
 

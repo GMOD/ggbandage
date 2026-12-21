@@ -54,3 +54,32 @@ test_that("synteny rows draw, rows in the order asked, whole genes bracketed", {
   expect_silent(ggplot2::ggplot_build(p))
   expect_error(bandage_synteny_rows(circles3, walks = "four"), "no walk named four")
 })
+
+test_that("a block shorter than `overlap` that lies whole in a gene is that gene's, and one that only meets it is not", {
+  features <- data.frame(
+    walk = "w", start = c(0, 100), end = c(100, 200), name = c("a", "b"),
+    family = c("a", "b"), whole = TRUE
+  )
+  blocks <- data.frame(walk = "w", start = c(10, 95, 200, 50), end = c(30, 115, 210, 50), name = "x")
+  expect_equal(
+    as.character(block_classes(blocks, features, 30)$class),
+    c("a whole", "no gene", "no gene", "no gene")
+  )
+})
+
+test_that("no two genes of synteny rows share a colour, however many there are, and their legend wraps", {
+  for (n in c(6, 14, 40)) {
+    classes <- c(paste0("g", seq_len(n), " whole"), "no gene")
+    expect_equal(anyDuplicated(synteny_fills(classes)), 0)
+  }
+  names <- paste0("s", 1:14)
+  gfa <- tempfile(fileext = ".gfa")
+  writeLines(c(
+    paste0("S\t", names, "\t*\tLN:i:1200"),
+    paste0("P\tw\t", paste0(names, "+", collapse = ","), "\t*")
+  ), gfa)
+  bed <- tempfile(fileext = ".bed")
+  writeLines(sprintf("w\t%d\t%d\tgene%d", 0:13 * 1200, 0:13 * 1200 + 1100, 1:14), bed)
+  p <- autoplot(bandage_synteny_rows(gfa, genes = bed))
+  expect_equal(p$guides$guides$fill$params$nrow, 3)
+})

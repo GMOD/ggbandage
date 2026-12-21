@@ -122,8 +122,8 @@ among several names \code{"auto"}, \code{"all"} and \code{"none"} are names. The
 \code{frequency} such as \code{\link[=vcf_frequencies]{vcf_frequencies()}} returns, or a numeric vector
 named by node. Each stands as given, above 1 too, in place of the node's
 \code{AF} tag and of the share of the graph's haplotypes that pass it, which
-the walks give. The spec's \code{data.frequencies}, which the \code{frequency}
-field reads}
+the walks give; a node given \code{NA} is as one not named. The spec's
+\code{data.frequencies}, which the \code{frequency} field reads}
 
 \item{...}{other parts of the spec, such as \code{nodes}, \code{links}, \code{deletions},
 \code{sites}, \code{ends}, \code{labels} and \code{legend}, and \code{data}, whose keys join the

@@ -819,6 +819,24 @@ test_that("faceted, one key below the panels names the shading, then the graph's
   expect_false(any(nzchar(g$graph_key$strong)))
 })
 
+test_that("faceted, the key says what the panels' ramps run over, and names ramps that differ in words", {
+  shaded <- function(...) {
+    g <- bandage_layout(pggb, facet = "walk", walks = lapply(list(...), function(color) {
+      list(name = color$walk, encoding = list(color = color[names(color) != "walk"]))
+    }))
+    shade_entries(g)[c("text", "swatch")]
+  }
+  by_position <- shaded(list(walk = lifted[1], field = "position"), list(walk = lifted[2], field = "position"))
+  expect_equal(by_position$text, "position on K12 chr")
+  expect_equal(by_position$swatch, "scale")
+  apart <- shaded(
+    list(walk = lifted[1], field = "progress", scale = list(scheme = "blue")),
+    list(walk = lifted[2], field = "progress", scale = list(scheme = "red"))
+  )
+  expect_equal(apart$text, "each panel's bar: each walk, start to end")
+  expect_equal(apart$swatch, "")
+})
+
 # R walks three reference nodes; A leaves it for a 75 kb loop the cut did not
 # load, a placeholder, and comes back
 unloaded_gfa <- paste(
@@ -2469,4 +2487,30 @@ test_that("an exon outline is drawn as a gold ring, a ring for a stretch with no
   across <- diff(range(grid::convertX(ring$x, "inches", valueOnly = TRUE))) * 96
   expect_equal(across, 20, tolerance = 0.05)
   expect_equal(length(unique(ring$id)), 2)
+})
+
+test_that("a node table column of numbers is a number in the node table, coloured over its range, with NA as no value", {
+  gfa <- tempfile(fileext = ".gfa")
+  writeLines(c(
+    "S\t100000\t*\tLN:i:500", "S\t2\t*\tLN:i:500", "S\t3\t*\tLN:i:500",
+    "L\t100000\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M"
+  ), gfa)
+  g <- bandage_layout(
+    gfa,
+    data = list(nodes = data.frame(node = c(100000, 2, 3), score = c(2, 10, NA), label = c("x", NA, "z"))),
+    nodes = list(encoding = list(color = list(field = "score"))),
+    labels = list(nodes = list(field = "label"))
+  )
+  score <- unique(g$nodes[c("name", "score")])
+  expect_equal(score$score[match(c("100000", "2", "3"), score$name)], c(2, 10, NA))
+  expect_equal(unlist(g$meta$spec$nodes$encoding$color$scale[c("domainMin", "domainMax")], use.names = FALSE), c(2, 10))
+  expect_setequal(g$labels$text[g$labels$kind == "name"], c("x", "z"))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g)))
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(g) + ggplot2::scale_colour_viridis_c()))
+  classed <- bandage_layout(
+    gfa,
+    data = list(nodes = data.frame(node = c("100000", "2", "3"), score = c(2, 10, 9))),
+    nodes = list(encoding = list(color = list(field = "score", scale = list(type = "ordinal"))))
+  )
+  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(classed)))
 })

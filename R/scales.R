@@ -63,6 +63,8 @@ ScaleBandageContinuous <- ggplot2::ggproto("ScaleBandageContinuous", ggplot2::Sc
 ScaleBandageDiscrete <- ggplot2::ggproto("ScaleBandageDiscrete", ggplot2::ScaleDiscrete,
   core = list(),
   core_scale = function(self, limits = self$get_limits()) self$core,
+  # a column of numbers a spec classes takes each as a name
+  transform = function(self, x) if (is.numeric(x)) plain_names(x) else x,
   map = function(self, x, limits = self$get_limits()) {
     core_colours(self$core, as.character(x))
   }

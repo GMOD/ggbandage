@@ -258,8 +258,8 @@ walk_origin <- function(walk) {
 #'   `frequency` such as [vcf_frequencies()] returns, or a numeric vector
 #'   named by node. Each stands as given, above 1 too, in place of the node's
 #'   `AF` tag and of the share of the graph's haplotypes that pass it, which
-#'   the walks give. The spec's `data.frequencies`, which the `frequency`
-#'   field reads
+#'   the walks give; a node given `NA` is as one not named. The spec's
+#'   `data.frequencies`, which the `frequency` field reads
 #' @param ... other parts of the spec, such as `nodes`, `links`, `deletions`,
 #'   `sites`, `ends`, `labels` and `legend`, and `data`, whose keys join the
 #'   ones the arguments state: `data = list(links = "between")` draws, on a
@@ -462,15 +462,27 @@ node_table <- function(nodes) {
       stop("a node table's first column is node, not ", names(nodes)[1], call. = FALSE)
     }
     file <- tempfile(fileext = ".tsv")
-    utils::write.table(nodes, file, sep = "\t", quote = FALSE, row.names = FALSE)
+    nodes[[1]] <- plain_names(nodes[[1]])
+    utils::write.table(nodes, file, sep = "\t", quote = FALSE, row.names = FALSE, na = "")
     file
   }
   list(url = url, text = read_text(url))
 }
 
 frequency_map <- function(x) {
-  if (is.data.frame(x)) x <- stats::setNames(x$frequency, x$name)
-  as.list(x)
+  if (is.data.frame(x)) x <- stats::setNames(x$frequency, plain_names(x$name))
+  as.list(x[!is.na(x)])
+}
+
+# Segment names as the GFA writes them: a number in full, where R writes
+# 100000 as 1e+05
+plain_names <- function(x) {
+  if (is.numeric(x)) {
+    named <- vapply(x, format, "", scientific = FALSE, trim = TRUE, digits = 15)
+    replace(named, is.na(x), NA)
+  } else {
+    as.character(x)
+  }
 }
 
 # What the engine reads the genes from: a bgzipped file by range request
