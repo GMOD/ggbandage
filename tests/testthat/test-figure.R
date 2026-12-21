@@ -1379,6 +1379,18 @@ test_that("a layout coloured by position keys its ramp by the reference's name a
   expect_false("ramp" %in% lifted$graph_key$section)
 })
 
+test_that("a key entry draws the motif core gives it, whatever its kind, and a kind with no mark is an error", {
+  g <- bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE)))
+  key <- key_rows(g)
+  draw <- function(k) swatch_grob(k, 0, grid::unit(0.5, "npc"))
+  marked <- key[nzchar(key$swatch), ]
+  for (i in seq_len(nrow(marked))) expect_s3_class(draw(marked[i, ]), "grob")
+  skip <- key[key$swatch == "skip", ][1, ]
+  skip$swatch <- "a kind core adds"
+  expect_s3_class(draw(skip), "gTree")
+  expect_error(draw(key_entry(swatch = "a kind core adds")), "no mark for a `a kind core adds` entry")
+})
+
 test_that("the key's skip rows are bandage-core's, a graph with walks keying its skips by an arch and no dashes", {
   g <- bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE)))
   skips <- g$graph_key[g$graph_key$section == "skips", ]

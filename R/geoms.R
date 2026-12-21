@@ -621,8 +621,7 @@ exons_of <- function(model, line) {
 #' clear of the node's ink and of the lifted lanes on it, as bandage-core
 #' outlines it, on the nodes the drawing strokes, and names each gene where the
 #' Bandage view places its name, with a leader to its pin, on a pale backing
-#' with no frame, so gold marks exons alone. A gene the drawing holds only part
-#' of is named `LPA (partly in view)`. Needs a layout made
+#' with no frame, so gold marks exons alone. Needs a layout made
 #' with `genes`; add it after [geom_bandage_nodes()], since the ring is drawn
 #' over what lies under it. Each ring clears the widths bandage-core draws, so
 #' a node a mapped `linewidth` draws wider can reach past it. A gene whose row
@@ -879,8 +878,13 @@ motif_grob <- function(motif, at, mid) {
   })))
 }
 
-# One entry's swatch at `at` px along the line whose middle is `mid`
+# One entry's swatch at `at` px along the line whose middle is `mid`: its motif
+# where core gives one, whatever its kind, else the mark drawn here for its
+# kind. A kind with neither is an error, since the entry would name a blank
 swatch_grob <- function(k, at, mid) {
+  if (!is.null(k$motif[[1]])) {
+    return(motif_grob(k$motif[[1]], at, mid))
+  }
   ink <- function(colour = k$colour, alpha = k$alpha) ggplot2::alpha(colour, alpha)
   lwd <- function(px) px_linewidth(px) * ggplot2::.pt
   x <- function(px) px(at + px)
@@ -907,8 +911,6 @@ swatch_grob <- function(k, at, mid) {
       gp = grid::gpar(col = k$rim, fill = ink(), lwd = lwd(k$rim_px))
     ),
     line = grid::segmentsGrob(x(5), mid, x(13), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")),
-    skip = ,
-    lineEnd = motif_grob(k$motif[[1]], at, mid),
     outline = grid::roundrectGrob(
       x(1), mid, px(16), px(10), just = "left", r = grid::unit(0.4, "snpc"),
       gp = grid::gpar(col = ink(), fill = NA, lwd = lwd(2))
@@ -922,7 +924,10 @@ swatch_grob <- function(k, at, mid) {
       x(0), mid, x(c(9, 18)), mid,
       arrow = grid::arrow(angle = 25, length = px(5), type = "closed"),
       gp = grid::gpar(col = ink(), fill = ink(), lwd = lwd(1.5), lineend = "butt", linejoin = "mitre")
-    )
+    ),
+    # marks on the pane's edges have words alone
+    overrun = NULL,
+    stop("the key has no mark for a `", k$swatch, "` entry", call. = FALSE)
   )
 }
 
