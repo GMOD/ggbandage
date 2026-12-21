@@ -127,21 +127,16 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
 
 - [Gallery](https://gmod.org/ggbandage/articles/gallery.html): every
   figure with its code
-
 - [Your own
   data](https://gmod.org/ggbandage/articles/region-pangenomes.html):
   building, hosting and exporting a region of a graph
-
 - [Layout
   options](https://gmod.org/ggbandage/articles/layout-options.html):
   walks, facets, layouts, scales and the spec
-
 - [Genes](https://gmod.org/ggbandage/articles/genes.html): adding a gene
   file, what the figure gains and how to restyle it
-
 - [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how
   to read the walk-row bars
-
 - [Reference](https://gmod.org/ggbandage/reference/): every function and
   its arguments
 
