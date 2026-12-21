@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.0 and `@jbrowse/bandage-core`
-  33.1.0
+  33.4.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
