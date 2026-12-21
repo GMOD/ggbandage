@@ -135,3 +135,47 @@ test_that("a stress layout is sized for the width and height it is fit to, a com
   expect_false(identical(at(900, 800, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress"))))
   expect_identical(at(1200, 300, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress")))
 })
+
+test_that("a row layout's rows are the px apart core lays them, in a pane as tall as they need", {
+  g <- bandage_layout(pggb, layout = "samplerows")
+  expect_true(g$meta$pixelRows)
+  expect_equal(g$meta$scaleY, 1)
+  expect_equal(diff(g$pane$y), 160)
+  expect_equal(g$meta$spec$height, 160)
+  expect_null(bandage_spec(ggplot2::autoplot(g))$height)
+  coord <- ggplot2::autoplot(g)$coordinates
+  expect_equal(coord$limits$y, g$pane$y)
+  expect_equal(diff(g$pane$y) / diff(g$pane$x) * coord$ratio, 160 / 1000)
+  # a walk with no node off the reference still has its row inside the panel
+  expect_true(all(g$rows$y > g$pane$y[1] & g$rows$y < g$pane$y[2]))
+  expect_equal(diff(bandage_layout(pggb, layout = "samplerows", height = 300)$pane$y), 300)
+  expect_equal(diff(bandage_layout(pggb, layout = "anchored", walks = c("Sakai", "IAI39"), facet = "walk")$pane$y), 800)
+  expect_equal(bandage_layout(pggb)$meta$spec$height, 800)
+})
+
+test_that("paths.show stripes each path and the key names its colour", {
+  g <- bandage_layout(pggb, layout = "anchored", paths = list(show = TRUE))
+  stripes <- g$nodes[g$nodes$mark == "stripe", ]
+  expect_equal(g$path_key$text, c("K12", "Sakai", "CFT073", "NCTC86", "IAI39"))
+  expect_setequal(g$path_key$color, stripes$color)
+  key <- key_rows(g)
+  named <- key[key$text %in% g$path_key$text, ]
+  expect_equal(named$colour, g$path_key$color)
+  expect_true(all(named$swatch == "swatch"))
+  expect_equal(nrow(bandage_layout(pggb)$path_key), 0)
+})
+
+test_that("bubbles.show, which the tables have no halos for, is a warning", {
+  expect_warning(bandage_layout(pggb, bubbles = list(show = TRUE)), "bubbles.show is not drawn")
+  expect_no_warning(bandage_layout(pggb, bubbles = list(show = FALSE)))
+})
+
+test_that("a plot makes its node and edge tables once, whatever its layers", {
+  g <- bandage_layout(pggb)
+  p <- ggplot2::autoplot(g)
+  ggplot2::ggplot_build(p)
+  kept <- attr(p$data, "bandage")$drawn
+  expect_setequal(ls(kept), c("nodes", "edges"))
+  expect_equal(kept$edges, edges_of(g))
+  expect_equal(kept$nodes, nodes_of(g))
+})

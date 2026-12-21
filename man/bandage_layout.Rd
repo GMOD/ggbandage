@@ -11,7 +11,7 @@ bandage_layout(
   facet = NULL,
   ncol = NULL,
   width = 1000,
-  height = 800,
+  height = NULL,
   region = NULL,
   genes = NULL,
   haplotypes = NULL,
@@ -63,7 +63,11 @@ the panel is drawn at: a node's length and a gene's name are written in
 room for them, and \code{width} decides whether strand arrows show. Under
 \code{layout = list(engine = "stress")} the layout keeps what lies beside the
 reference clear of it at \code{width} by \code{height}, and a compressing \code{spread}
-sizes its shortest nodes for \code{width}}
+sizes its shortest nodes for \code{width}. With no \code{height}, the pane is 800
+px tall, or under a row layout (\code{"anchored"}, \code{"samplerows"} or
+\code{"ordered"}), whose rows core lays a fixed px apart, as tall as its rows
+need, from 160 px to 800, as \code{bandage-figure} sizes it; a faceted layout
+keeps 800}
 
 \item{region}{a 1-based locus, as a genome browser writes it, such as
 \code{"GRCh38#0#chr6:31,000,001-31,100,000"}, \code{"chr6:31000001..31100000"} or
@@ -148,7 +152,9 @@ of the walks stepping on the node where they all have one, though under
 a lift \code{walk} is a lane's walk; links: \code{from}, \code{to}, \code{depth}, \code{haplotypes},
 \code{skipped}, \code{lifted}; lanes: \code{walk}, \code{lane}, \code{pass}, \code{slot}, \code{progress},
 \code{position}) beside the resolved \code{color}, \code{alpha} and \code{width}, and a \code{mark}
-naming what paints the row
+naming what paints the row. Under \code{paths = list(show = TRUE)}, \code{path_key}
+has each striped path's \code{text}, its name as the key writes it, and
+\code{color}, which \link[=autoplot.bandage_layout]{autoplot()}'s key lists
 }
 \description{
 Builds a graph spec in bandage-core's grammar from the arguments, the spec

@@ -15,7 +15,9 @@
 #' colour is not mapped. The layout's pane is the panel, so a plot whose panel is
 #' drawn at the spec's `width` by `height` draws the graph, its text and the
 #' room bandage-core left for the text at one scale, as a browser's canvas
-#' does. Plain links lie under the nodes, and over them links that skip
+#' does. A row layout (`"anchored"`, `"samplerows"` or `"ordered"`) keeps its
+#' rows the px apart core lays them, in the middle of the pane, so give it
+#' the `height` its rows need. Plain links lie under the nodes, and over them links that skip
 #' reference sequence or turn strand against it, and plain links the nodes
 #' would hide, their ends laid apart along them, so none is hidden under the
 #' nodes it meets. Under a lift, what it fades is drawn first, as one layer
@@ -66,14 +68,10 @@ autoplot.bandage_layout <- function(object, ...) {
   if (keyed || faceted) {
     p <- p + ggplot2::theme(legend.location = "plot")
   }
-  p <- p + if (m$pixelRows) {
-    ggplot2::coord_cartesian(clip = "off")
-  } else {
-    ggplot2::coord_fixed(
-      ratio = m$scaleY / m$scaleX, xlim = object$pane$x, ylim = object$pane$y,
-      expand = FALSE, clip = "off"
-    )
-  }
+  p <- p + ggplot2::coord_fixed(
+    ratio = m$scaleY / m$scaleX, xlim = object$pane$x, ylim = object$pane$y,
+    expand = FALSE, clip = "off"
+  )
   if (faceted) {
     panels <- object$panels
     titles <- stats::setNames(

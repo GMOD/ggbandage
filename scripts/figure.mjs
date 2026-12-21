@@ -6,7 +6,7 @@ import {
 } from '@jbrowse/bandage-core/abridgedKey'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
-import { shownGenes } from '@jbrowse/bandage-core/figureScene'
+import { figureScene, shownGenes } from '@jbrowse/bandage-core/figureScene'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
 import { genesFromText } from '@jbrowse/bandage-core/genes/geneFiles'
 import { nameable } from '@jbrowse/bandage-core/genes/geneNames'
@@ -14,7 +14,10 @@ import {
   GAP_CAUSE_TEXT,
   offPathText,
 } from '@jbrowse/bandage-core/gfa/departures'
+import { FIT_PADDING } from '@jbrowse/bandage-core/layout/fitAssumptions'
 import { nodeTableFromText } from '@jbrowse/bandage-core/nodeTable'
+import { pathLegend } from '@jbrowse/bandage-core/pathColors'
+import { countLanes } from '@jbrowse/bandage-core/nodeWidths'
 import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
@@ -55,6 +58,7 @@ import {
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
 import { keyReferenceName } from '@jbrowse/bandage-core/reference'
+import { pathPaletteOf } from '@jbrowse/bandage-core/renderer/GeometryBuilder'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
@@ -124,6 +128,42 @@ function paneOf(layout, spec) {
   return viewportOf(fit, axisScaleOf(fit.scale, pixelRows), width, height)
 }
 
+// A row layout keeps y in px, so with no height stated its pane is as tall as
+// its rows need, as bandage-figure sizes it: the rows, the padding and what a
+// band of lifted lanes reaches past it, no less than 160 px and no more than
+// the grammar's default height. A faceted drawing keeps the default
+const LEAST_HEIGHT = 160
+function rowsHeight(layout, spec, scene) {
+  if (!layout.pixelRows || spec.height !== undefined || spec.facet) {
+    return undefined
+  }
+  const { bounds, lift } = scene()
+  const reach = Math.max(
+    0,
+    (countLanes(lift?.walks ?? [])?.band ?? 0) - FIT_PADDING,
+  )
+  return Math.max(
+    LEAST_HEIGHT,
+    Math.min(
+      GRAPH_DEFAULTS.height,
+      Math.ceil(bounds.h + 2 * (FIT_PADDING + reach)),
+    ),
+  )
+}
+
+// The key's entry for each path `paths.show` stripes, its name as the key
+// writes it and the stripe's colour, as bandage-figure's key lists them
+function pathKey(graph, spec, scene) {
+  if (spec.paths?.show !== true || !scene().drawPaths) {
+    return []
+  }
+  const { pathColorByIndex, pathIndexByName } = pathPaletteOf(graph)
+  return pathLegend(graph.paths ?? []).map(({ name, label }, i) => ({
+    text: label,
+    color: abgrHex(pathColorByIndex[pathIndexByName.get(name) ?? i] ?? 0),
+  }))
+}
+
 // R sends NULL as {}
 const tableOf = nodes =>
   typeof nodes === 'string' ? nodeTableFromText(nodes) : undefined
@@ -131,13 +171,25 @@ const tableOf = nodes =>
 export async function figure(source, name, given, genes, nodes) {
   const stated = graphSpecOf(given)
   const { graph: read, region, abridged, message } = await held(source, stated)
-  const spec = withRegion(stated, region)
-  const { graph, layout } = await laidOutGraph(read, name, spec, tableOf(nodes))
+  const placed = withRegion(stated, region)
+  const { graph, layout } = await laidOutGraph(
+    read,
+    name,
+    placed,
+    tableOf(nodes),
+  )
   const pins = geneSource(genes)
   const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
-  const d = figureData(graph, layout, { spec, genes: pinned.genes, abridged })
+  const drawn = { genes: pinned.genes, abridged }
+  let made
+  const scene = () =>
+    (made ??= figureScene(graph, layout, { spec: placed, ...drawn }))
+  const height = rowsHeight(layout, placed, scene)
+  const spec = height === undefined ? placed : { ...placed, height }
+  const d = figureData(graph, layout, { spec, ...drawn })
   return {
     ...d,
+    pathKey: columns(pathKey(graph, placed, scene), ['text', 'color']),
     message,
     fadedAlpha: graphPaint(d.meta.spec, graph).fadedAlpha,
     pane: paneOf(layout, spec),

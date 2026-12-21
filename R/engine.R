@@ -207,7 +207,11 @@ walk_origin <- function(walk) {
 #'   room for them, and `width` decides whether strand arrows show. Under
 #'   `layout = list(engine = "stress")` the layout keeps what lies beside the
 #'   reference clear of it at `width` by `height`, and a compressing `spread`
-#'   sizes its shortest nodes for `width`
+#'   sizes its shortest nodes for `width`. With no `height`, the pane is 800
+#'   px tall, or under a row layout (`"anchored"`, `"samplerows"` or
+#'   `"ordered"`), whose rows core lays a fixed px apart, as tall as its rows
+#'   need, from 160 px to 800, as `bandage-figure` sizes it; a faceted layout
+#'   keeps 800
 #' @param region a 1-based locus, as a genome browser writes it, such as
 #'   `"GRCh38#0#chr6:31,000,001-31,100,000"`, `"chr6:31000001..31100000"` or
 #'   one base, `"chr6:31,000,001"`. On an index or walk file, the
@@ -281,10 +285,12 @@ walk_origin <- function(walk) {
 #'   a lift `walk` is a lane's walk; links: `from`, `to`, `depth`, `haplotypes`,
 #'   `skipped`, `lifted`; lanes: `walk`, `lane`, `pass`, `slot`, `progress`,
 #'   `position`) beside the resolved `color`, `alpha` and `width`, and a `mark`
-#'   naming what paints the row
+#'   naming what paints the row. Under `paths = list(show = TRUE)`, `path_key`
+#'   has each striped path's `text`, its name as the key writes it, and
+#'   `color`, which [autoplot()][autoplot.bandage_layout]'s key lists
 #' @export
 bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
-                           ncol = NULL, width = 1000, height = 800,
+                           ncol = NULL, width = 1000, height = NULL,
                            region = NULL, genes = NULL, haplotypes = NULL,
                            unabridged = "auto", context = NULL,
                            frequencies = NULL, ...) {
@@ -309,6 +315,9 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
   warn_fallbacks(d)
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
+  }
+  if (isTRUE(spec$bubbles$show)) {
+    warning("bubbles.show is not drawn: the layout's tables have no bubble halos, which bandage-figure draws", call. = FALSE)
   }
   d$meta$spec <- jsonlite::fromJSON(d$resolved, simplifyVector = FALSE)
   as_bandage_layout(d, spec)
@@ -672,6 +681,7 @@ as_bandage_layout <- function(d, spec) {
   pass_bars <- frame(d$passBars)
   graph_key <- frame(d$meta$graphKey)
   graph_key_marks <- frame(d$meta$graphKeyMarks)
+  path_key <- frame(if (is.null(d$pathKey)) list(text = NULL, color = NULL) else d$pathKey)
   pane <- list(x = c(d$pane$minX, d$pane$maxX), y = -c(d$pane$maxY, d$pane$minY))
 
   structure(
@@ -680,6 +690,7 @@ as_bandage_layout <- function(d, spec) {
       panels = panels, keys = keys, genes = genes, exons = exons,
       labels = labels, passes = passes, pass_runs = pass_runs, pass_bars = pass_bars,
       sites = sites, graph_key = graph_key, graph_key_marks = graph_key_marks,
+      path_key = path_key,
       pane = pane, spec = spec, meta = d$meta
     ),
     class = "bandage_layout"

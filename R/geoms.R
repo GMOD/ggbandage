@@ -7,6 +7,7 @@ width_px <- function(u) grid::convertWidth(u, "inches", valueOnly = TRUE) * 96
 
 #' @exportS3Method ggplot2::fortify
 fortify.bandage_layout <- function(model, data, ...) {
+  model$drawn <- new.env(parent = emptyenv())
   structure(nodes_of(model), bandage = model)
 }
 
@@ -65,14 +66,28 @@ in_draw_order <- function(d, id) {
 }
 
 nodes_of <- function(model) {
-  in_draw_order(slid_back(model$nodes, model$meta, "x", "y"), "stroke")
+  once(model, "nodes", in_draw_order(slid_back(model$nodes, model$meta, "x", "y"), "stroke"))
 }
 
 edges_of <- function(model) {
-  e <- slid_back(model$edges, model$meta, c("x0", "cx0"), c("y0", "cy0"))
-  e <- slid_back(e, model$meta, c("cx1", "x1"), c("cy1", "y1"), end = "1")
-  e <- bezier_points(e, model$meta$scaleX)
-  in_draw_order(e, "curve")
+  once(model, "edges", {
+    e <- slid_back(model$edges, model$meta, c("x0", "cx0"), c("y0", "cy0"))
+    e <- slid_back(e, model$meta, c("cx1", "x1"), c("cy1", "y1"), end = "1")
+    e <- bezier_points(e, model$meta$scaleX)
+    in_draw_order(e, "curve")
+  })
+}
+
+# A plot's layers each ask for the nodes or the edges as drawn, a dozen times
+# over in autoplot(), so a plot's layout keeps each table once it is made, in
+# the `drawn` environment fortify() gives it
+once <- function(model, table, made) {
+  kept <- model$drawn
+  if (!is.environment(kept)) {
+    return(made)
+  }
+  if (is.null(kept[[table]])) kept[[table]] <- made
+  kept[[table]]
 }
 
 # The rows a layer draws: those a lift fades (`lifted = FALSE`) or the rest
@@ -666,8 +681,9 @@ CHARCOAL <- "#3c4148"
 key_rows <- function(model, dropped = character()) {
   k <- model$graph_key
   k <- k[(k$section != "exon" | nrow(model$exons) > 0) & !k$section %in% dropped, ]
+  paths <- path_entries(model$path_key)
   if (!nrow(k)) {
-    return(empty_key())
+    return(paths)
   }
   rows <- data.frame(
     strong = k$strong, text = k$text, under = k$under, swatch = k$swatch,
@@ -679,7 +695,18 @@ key_rows <- function(model, dropped = character()) {
   headed <- which(k$group %in% c("Thickness", "Node thickness", "Link thickness") & !duplicated(k$group))
   heads <- if (length(headed)) key_entry(strong = k$group[headed]) else empty_key()
   out <- rbind(rows, heads)
-  out[order(c(seq_len(nrow(rows)), headed - 0.5)), ]
+  rbind(out[order(c(seq_len(nrow(rows)), headed - 0.5)), ], paths)
+}
+
+# A swatch and a name for each path `paths.show` stripes, after the graph's
+# own entries, as bandage-figure's key lists them
+path_entries <- function(paths) {
+  if (!NROW(paths)) {
+    return(empty_key())
+  }
+  entries <- key_entry(text = paths$text, swatch = "swatch")
+  entries$colour <- paths$color
+  entries
 }
 
 # Entries of the key's columns, a swatch's colours where it has any

@@ -2,6 +2,22 @@
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.0 and `@jbrowse/bandage-core`
   33.0.0
+- A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
+  px apart bandage-core lays them, in the layout's pane, as the other layouts
+  are drawn. `autoplot()` stretched the rows over the panel's height, which
+  drew `paths = list(show = TRUE)`'s stripes far off their nodes and left out
+  the row of a haplotype with no node off the reference
+- `bandage_layout()`'s `height` is `NULL` by default: 800 px as before, or
+  under a row layout as tall as its rows need, from 160 px to 800, as
+  `bandage-figure` sizes it. State `height` to keep a pane of that size
+- Under `paths = list(show = TRUE)` the key names each path beside its colour,
+  from the layout's new `path_key`
+- `bubbles = list(show = TRUE)` is a warning: the layout's tables have no
+  bubble halos, and the figure was drawn without them and said nothing
+- A plot makes its node and edge tables once, where each of `autoplot()`'s
+  path layers made its own
+- ggbandage needs ggplot2 4.0.0, whose `geom_label()` takes the
+  `border.colour` and `text.colour` the labels are drawn with
 
 # ggbandage 0.4.0
 
