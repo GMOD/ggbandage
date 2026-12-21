@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.0 and <code>@jbrowse/bandage-core</code> 33.1.0</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.0 and <code>@jbrowse/bandage-core</code> 33.4.0</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
@@ -52,6 +52,12 @@
 <li>
 <code>bubbles = list(show = TRUE)</code> is drawn, where the figure came out the same as without it and gave no warning. The new <code><a href="../reference/geom_bandage_halos.html">geom_bandage_halos()</a></code> draws a halo along the nodes inside each bubble, from the layout’s new <code>halos</code>. <code><a href="../reference/geom_bandage_labels.html">geom_bandage_labels()</a></code> writes each bubble’s name and stands a tick over a bubble under 50 bp, from <code>halo_ticks</code>, and the key has the bubbles’ entry</li>
 <li>A plot makes its node and edge tables once, where each of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>’s path layers made its own</li>
+<li>Under <code>layout = "anchored"</code>, an inversion draws as a level line beside GRCh38’s row, as long as the stretch read backwards and named with the haplotypes that carry it, <code>inversion, 89 hap.</code>, and the key names it <code>inversion</code>
+</li>
+<li>A gene’s label is its name alone. <code>(partly in view)</code> and <code>(intron in view)</code> are gone</li>
+<li>While a walk is lifted, a link draws no arrowhead of its own, so every arrowhead points the way a walk runs</li>
+<li>A skip draws solid, and so does its arch in the key, where a graph without walks dashed both. <code>graph_key_marks</code> has no <code>dash</code> column</li>
+<li>The key draws every symbol bandage-core gives it. An <code>inversion</code> row, and bandage-core 33.6.0’s row for sequence off the reference’s path, had words and no symbol</li>
 <li>ggbandage needs ggplot2 4.0.0, whose <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label()</a></code> takes the <code>border.colour</code> and <code>text.colour</code> the labels are drawn with</li>
 </ul></div>
     <div class="section level2">

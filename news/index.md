@@ -3,7 +3,7 @@
 ## ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.0 and
-  `@jbrowse/bandage-core` 33.1.0
+  `@jbrowse/bandage-core` 33.4.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its
   rows the px apart bandage-core lays them, in the layout’s pane, as the
   other layouts are drawn.
@@ -32,6 +32,19 @@
 - A plot makes its node and edge tables once, where each of
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)’s
   path layers made its own
+- Under `layout = "anchored"`, an inversion draws as a level line beside
+  GRCh38’s row, as long as the stretch read backwards and named with the
+  haplotypes that carry it, `inversion, 89 hap.`, and the key names it
+  `inversion`
+- A gene’s label is its name alone. `(partly in view)` and
+  `(intron in view)` are gone
+- While a walk is lifted, a link draws no arrowhead of its own, so every
+  arrowhead points the way a walk runs
+- A skip draws solid, and so does its arch in the key, where a graph
+  without walks dashed both. `graph_key_marks` has no `dash` column
+- The key draws every symbol bandage-core gives it. An `inversion` row,
+  and bandage-core 33.6.0’s row for sequence off the reference’s path,
+  had words and no symbol
 - ggbandage needs ggplot2 4.0.0, whose
   [`geom_label()`](https://ggplot2.tidyverse.org/reference/geom_text.html)
   takes the `border.colour` and `text.colour` the labels are drawn with
