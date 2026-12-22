@@ -21,7 +21,7 @@ The HPRC graphs are the files behind the
 
 `chr1:196,640,001-196,900,000`
 
-![Force-directed CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. GRCh38 and HG00097 run the loop through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, its lane drawn along the edge as an arc round the outside of the loop. Walk rows below, each on its walk's ramp, give the lengths, GRCh38 and HG00097 260 kb and HG02055 175 kb, and the ribbons from HG00097 down to HG02055 break across the 85 kb HG02055 lacks](gallery/cfh_overlay.png)
+![Force-directed CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. GRCh38 and HG00097 run the loop through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, its lane narrowing to a thin arc along that edge, which the key gives as skipping part of GRCh38 chr1. Walk rows below, each on its walk's ramp, give the lengths, GRCh38 and HG00097 260 kb and HG02055 175 kb, and the ribbons from HG00097 down to HG02055 break across the 85 kb HG02055 lacks](gallery/cfh_overlay.png)
 
 ```r
 library(ggbandage)
