@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  34.3.1
+  35.1.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
@@ -116,6 +116,28 @@
   whose `AF` or `AC` has another number of alleles than `AT` takes the next
   source, the counts or the genotypes, where it stopped with
   `invalid 'times' argument`
+- The key has a row for a node or link thickness by any field, such as
+  `length 1 bp to 158 bp`, a bar per class on a threshold or ordinal scale, and
+  a bar for nodes with no value. ggplot2's guide stood in for some of these, and
+  a node with no frequency drew as thick as one at 100% with nothing in the key
+- A walk takes a colour stated as `rgb()`, `hsl()` or a hex with alpha, as
+  `viridisLite::viridis()` gives. It was drawn in the default blue with no
+  warning
+- A walk's key gives the stretch its shading covers. With a region stated and
+  `context` round it, the key gave the whole cut's: 90.8 kb for GRCh38 at KIV-2,
+  where the colours cover 30.8 kb
+- On walk rows from a GFA, a walk that ends on the reference partway through
+  reads `≥ 293 bp`, where it read `293 bp (−168 bp)` as if the rest were
+  deleted. The file does not say whether the contig goes on
+- A deletion that runs past the region keeps its label among the lengths of
+  other skips, and lit haplotypes that take it are drawn clear of those that do
+  not
+- An exon's outline follows its node round a bend, and reaches the outermost
+  strand where a walk passes a node several times
+- A layout with no `height` is tall enough for its arches, which ran off the
+  pane of a flat graph
+- A gene with one `gene_id` at two places in a GTF is a gene at each, where it
+  was one gene over all the sequence between them
 
 # ggbandage 0.4.0
 

@@ -884,8 +884,8 @@ draw_key_chevron <- function(data, params, size) {
 # a box alone is the mark of sequence the graph leaves out
 draw_key_gene <- function(data, params, size) {
   grid::grobTree(
-    grid::rectGrob(width = 1.3, height = 0.55, gp = grid::gpar(fill = "#9e9e9e", col = NA)),
-    grid::rectGrob(width = 0.8, gp = grid::gpar(fill = NA, col = GENE_INK, lwd = 1))
+    grid::rectGrob(height = 0.5, gp = grid::gpar(fill = "#9e9e9e", col = NA)),
+    grid::rectGrob(width = 0.6, gp = grid::gpar(fill = NA, col = GENE_INK, lwd = 1))
   )
 }
 
