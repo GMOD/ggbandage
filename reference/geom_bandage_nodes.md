@@ -19,8 +19,10 @@ over all of them, never above 1, or the node's `AF` tag or its entry in
 `frequencies` as given, and `NA` with none of the three. `position` is
 the reference bp at the node's middle, or at the middle of the piece of
 it a stroke draws where the position ramp paints it in pieces, and `NA`
-off the reference. A row a lift fades is mixed with `background` after
-scales map it, so a mapped colour fades too.
+off the reference. A row a lift fades, or whose `alpha` is under 1, is
+drawn opaque in its colour mixed with `background` after scales map it,
+so a mapped colour fades too and strokes that overlap do not darken. It
+hides what is under it.
 
 ## Usage
 
@@ -48,7 +50,7 @@ geom_bandage_nodes(
 
 - background:
 
-  what faded ink is mixed with, the plot's background
+  what faded and see-through ink is mixed with, the plot's background
 
 - lifted:
 

@@ -25,4 +25,4 @@ geom_bandage_halos(data = NULL, background = "white")
 
 - background:
 
-  what faded ink is mixed with, the plot's background
+  what faded and see-through ink is mixed with, the plot's background

@@ -13,8 +13,9 @@ them, never above 1, or the node's AF tag or its entry in frequencies
 as given, and NA with none of the three. position is the
 reference bp at the node's middle, or at the middle of the piece of it a
 stroke draws where the position ramp paints it in pieces, and NA off the
-reference. A row a lift fades is mixed with background after scales map
-it, so a mapped colour fades too."><meta property="og:description" content="By default each node takes the colour, opacity and width bandage-core gives
+reference. A row a lift fades, or whose alpha is under 1, is drawn opaque
+in its colour mixed with background after scales map it, so a mapped colour
+fades too and strokes that overlap do not darken. It hides what is under it."><meta property="og:description" content="By default each node takes the colour, opacity and width bandage-core gives
 it, through I(). Map colour, alpha or linewidth to a field of the
 node table, a column named as the graph spec names it (node, order,
 depth, haplotypes, length, rank, position, frequency), and give
@@ -28,8 +29,9 @@ them, never above 1, or the node's AF tag or its entry in frequencies
 as given, and NA with none of the three. position is the
 reference bp at the node's middle, or at the middle of the piece of it a
 stroke draws where the position ramp paints it in pieces, and NA off the
-reference. A row a lift fades is mixed with background after scales map
-it, so a mapped colour fades too."></head><body>
+reference. A row a lift fades, or whose alpha is under 1, is drawn opaque
+in its colour mixed with background after scales map it, so a mapped colour
+fades too and strokes that overlap do not darken. It hides what is under it."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -88,8 +90,9 @@ them, never above 1, or the node's <code>AF</code> tag or its entry in <code>fre
 as given, and <code>NA</code> with none of the three. <code>position</code> is the
 reference bp at the node's middle, or at the middle of the piece of it a
 stroke draws where the position ramp paints it in pieces, and <code>NA</code> off the
-reference. A row a lift fades is mixed with <code>background</code> after scales map
-it, so a mapped colour fades too.</p>
+reference. A row a lift fades, or whose <code>alpha</code> is under 1, is drawn opaque
+in its colour mixed with <code>background</code> after scales map it, so a mapped colour
+fades too and strokes that overlap do not darken. It hides what is under it.</p>
     </div>
 
     <div class="section level2">
@@ -118,7 +121,8 @@ it, so a mapped colour fades too.</p>
 
 
 <dt id="arg-background">background<a class="anchor" aria-label="anchor" href="#arg-background"></a></dt>
-<dd><p>what faded ink is mixed with, the plot's background</p></dd>
+<dd><p>what faded and see-through ink is mixed with, the plot's
+background</p></dd>
 
 
 <dt id="arg-lifted">lifted<a class="anchor" aria-label="anchor" href="#arg-lifted"></a></dt>

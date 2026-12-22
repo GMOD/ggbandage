@@ -29,7 +29,7 @@ geom_bandage_arrows(
 
 - background:
 
-  what faded ink is mixed with, the plot's background
+  what faded and see-through ink is mixed with, the plot's background
 
 - lifted:
 

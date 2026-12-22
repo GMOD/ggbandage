@@ -33,7 +33,7 @@ geom_bandage_tips(
 
 - background:
 
-  what faded ink is mixed with, the plot's background
+  what faded and see-through ink is mixed with, the plot's background
 
 - lifted:
 

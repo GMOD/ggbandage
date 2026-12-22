@@ -40,7 +40,7 @@ geom_bandage_edges(
 
 - background:
 
-  what faded ink is mixed with, the plot's background
+  what faded and see-through ink is mixed with, the plot's background
 
 - over_nodes:
 
