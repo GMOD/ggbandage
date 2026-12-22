@@ -4,7 +4,7 @@
 "_PACKAGE"
 
 utils::globalVariables(c(
-  "x", "y", "draw", "ink", "width", "angle", "halfWidth",
+  "x", "y", "draw", "ink", "width", "angle", "halfWidth", "chevronPx",
   "color", "alpha", "panel", "name", "stretch", "gene", "stops", "walk",
   "note", "xmin", "xmax", "kind", "label", "id", "position",
   "letter", "block", "key", "colour", "slide_x", "slide_y",

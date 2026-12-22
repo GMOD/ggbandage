@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  34.1.0
+  34.3.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
@@ -26,6 +26,16 @@
   GRCh38's row, as long as the stretch read backwards and named with the
   haplotypes that carry it, `inversion, 89 hap.`, and the key names it
   `inversion`
+- With no walk lifted, an inversion's line is near-black with small open
+  chevrons, one at the end it is read towards and one each 60 px back from it,
+  on a whole chromosome too. It is named `inversion` wherever there is room
+- A deletion that runs past the region is drawn, as a line that rises where its
+  haplotypes leave the reference and ends level with the end of the drawn
+  reference. Its label, `skips 11.8 kb`, counts the part outside the region too.
+  It was left out of the figure
+- The key has a line for haplotypes that break off inside the drawing with
+  nothing drawn past them: how many, near which position, and the bp the graph
+  lacks of each
 - A gene's label is its name alone. `(partly in view)` and `(intron in view)`
   are gone
 - While a walk is lifted, a link draws no arrowhead of its own, so every

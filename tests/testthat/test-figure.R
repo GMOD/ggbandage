@@ -2576,3 +2576,29 @@ test_that("walk rows drawn against another walk than `reference` names warn, on 
   expect_no_warning(r <- bandage_walk_rows(pggb, reference = "NCTC86"))
   expect_match(r$reference, "^NCTC86#1#chr")
 })
+
+test_that("an inversion's heads are open chevrons, six corners each, and a link's head is solid", {
+  gfa <- tempfile(fileext = ".gfa")
+  on.exit(unlink(gfa))
+  segment <- function(name, bp, at) sprintf("S\t%s\t*\tLN:i:%d\tSN:Z:chr1\tSO:i:%d\tSR:i:0", name, bp, at)
+  writeLines(c(
+    segment("s1", 300000L, 0L), segment("s2", 250000L, 300000L),
+    segment("s3", 250000L, 550000L), segment("s4", 300000L, 800000L),
+    "S\tins\t*\tLN:i:200000\tSN:Z:alt\tSO:i:0\tSR:i:1",
+    "L\ts1\t+\ts2\t+\t0M", "L\ts2\t+\ts3\t+\t0M", "L\ts3\t+\ts4\t+\t0M",
+    "L\ts1\t+\ts3\t-\t0M", "L\ts2\t-\ts4\t+\t0M",
+    "L\ts3\t+\tins\t+\t0M", "L\tins\t+\ts4\t+\t0M"
+  ), gfa)
+  g <- bandage_layout(gfa, layout = "ordered")
+  turned <- g$arrows$edge %in% g$edges$edge[g$edges$turn]
+  expect_gt(sum(turned), 1)
+  expect_gt(sum(!turned), 0)
+  expect_equal(is.na(g$arrows$chevronPx), !turned)
+  d <- ggplot2::layer_data(ggplot2::ggplot(g) + geom_bandage_arrows())
+  off <- head_outline(d)
+  corners <- vapply(seq_len(nrow(d)), function(i) nrow(unique(cbind(off$dx[, i], off$dy[, i]))), 1)
+  expect_equal(corners, ifelse(turned, 6, 4))
+  # the first corner is the tip, and the arms reach as far behind it as `length`
+  expect_equal(off$dx[1, ], rep(0, nrow(d)))
+  expect_equal(sqrt(off$dx[2, ]^2 + off$dy[2, ]^2), sqrt(d$length^2 + d$halfwidth^2))
+})

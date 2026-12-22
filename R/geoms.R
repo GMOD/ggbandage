@@ -268,7 +268,7 @@ path_layer <- function(geom, mapping, data, pick, background, rows, ...) {
 
 GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
   required_aes = c("x", "y", "angle", "length", "halfwidth"),
-  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE, fade = 1),
+  default_aes = ggplot2::aes(fill = "grey30", alpha = 1, halo = FALSE, fade = 1, chevron = NA),
   draw_key = ggplot2::draw_key_polygon,
   draw_panel = function(data, panel_params, coord, background = "white") {
     if (!nrow(data)) {
@@ -278,9 +278,9 @@ GeomBandageArrow <- ggplot2::ggproto("GeomBandageArrow", ggplot2::Geom,
     off <- head_outline(d)
     heads <- function(rows, gp) {
       grid::polygonGrob(
-        x = grid::unit(rep(d$x[rows], each = 4), "native") + px(as.vector(off$dx[, rows])),
-        y = grid::unit(rep(d$y[rows], each = 4), "native") + px(as.vector(off$dy[, rows])),
-        id = rep(seq_along(rows), each = 4),
+        x = grid::unit(rep(d$x[rows], each = 6), "native") + px(as.vector(off$dx[, rows])),
+        y = grid::unit(rep(d$y[rows], each = 6), "native") + px(as.vector(off$dy[, rows])),
+        id = rep(seq_along(rows), each = 6),
         gp = gp
       )
     }
@@ -353,15 +353,24 @@ geom_bandage_tips <- function(mapping = NULL, data = NULL,
   )
 }
 
-# Each head's tip, left barb, notch and right barb, a column each, in px off
-# the tip
+# Each head's outline from its tip round, a column each, in px off the tip. An
+# inversion's open chevron, its arms `chevron` px thick, has six corners. A
+# solid head has four: its tip, left barb, notch and right barb, the notch
+# given three times so every column is as long
 head_outline <- function(d) {
   ux <- cos(d$angle)
   uy <- sin(d$angle)
-  notch <- d$length * 0.75
+  open <- !is.na(d$chevron)
+  # how far behind the tip the inside of a chevron's angle lies
+  inside <- ifelse(open, d$chevron * sqrt(d$length^2 + d$halfwidth^2) / d$halfwidth, d$length * 0.75)
+  barb <- ifelse(open, d$length + inside, inside)
+  half <- ifelse(open, d$halfwidth, 0)
+  back <- rbind(0, d$length, barb, inside, barb, d$length)
+  side <- rbind(0, d$halfwidth, half, 0, -half, -d$halfwidth)
+  across <- function(u) rep(u, each = 6)
   list(
-    dx = rbind(0, -ux * d$length - uy * d$halfwidth, -ux * notch, -ux * d$length + uy * d$halfwidth),
-    dy = rbind(0, -uy * d$length + ux * d$halfwidth, -uy * notch, -uy * d$length - ux * d$halfwidth)
+    dx = -across(ux) * back - across(uy) * side,
+    dy = -across(uy) * back + across(ux) * side
   )
 }
 
@@ -1066,7 +1075,7 @@ geom_bandage_arrows <- function(mapping = NULL, data = NULL,
     geom = GeomBandageArrow, stat = "identity", position = "identity",
     data = table_from(data, function(m) rows_in(m$arrows, lifted, NULL)),
     mapping = with_defaults(mapping, ggplot2::aes(
-      x = x, y = y, angle = angle, length = length, halfwidth = halfWidth,
+      x = x, y = y, angle = angle, length = length, halfwidth = halfWidth, chevron = chevronPx,
       fill = I(color), alpha = I(alpha), halo = halo, fade = fade
     )),
     inherit.aes = FALSE, show.legend = FALSE,
