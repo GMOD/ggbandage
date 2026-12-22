@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.1.0</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.3.0</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
@@ -54,6 +54,9 @@
 <li>A plot makes its node and edge tables once, where each of <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code>’s path layers made its own</li>
 <li>Under <code>layout = "anchored"</code>, an inversion draws as a level line beside GRCh38’s row, as long as the stretch read backwards and named with the haplotypes that carry it, <code>inversion, 89 hap.</code>, and the key names it <code>inversion</code>
 </li>
+<li>With no walk lifted, an inversion’s line is near-black with small open chevrons, one at the end it is read towards and one each 60 px back from it, on a whole chromosome too. It is named <code>inversion</code> wherever there is room</li>
+<li>A deletion that runs past the region is drawn, as a line that rises where its haplotypes leave the reference and ends level with the end of the drawn reference. Its label, <code>skips 11.8 kb</code>, counts the part outside the region too. It was left out of the figure</li>
+<li>The key has a line for haplotypes that break off inside the drawing with nothing drawn past them: how many, near which position, and the bp the graph lacks of each</li>
 <li>A gene’s label is its name alone. <code>(partly in view)</code> and <code>(intron in view)</code> are gone</li>
 <li>While a walk is lifted, a link draws no arrowhead of its own, so every arrowhead points the way a walk runs</li>
 <li>A skip draws solid, and so does its arch in the key, where a graph without walks dashed both. <code>graph_key_marks</code> has no <code>dash</code> column</li>
