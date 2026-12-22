@@ -3,7 +3,7 @@
 ## ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 34.3.0
+  `@jbrowse/bandage-core` 34.3.1
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its
   rows the px apart bandage-core lays them, in the layout’s pane, as the
   other layouts are drawn.
@@ -47,6 +47,9 @@
 - The key has a line for haplotypes that break off inside the drawing
   with nothing drawn past them: how many, near which position, and the
   bp the graph lacks of each
+- Under a panel per walk, the key says `each walk, across the region`
+  where a region is stated, since the shading runs over that stretch and
+  is flat past it. It said `start to end`
 - A gene’s label is its name alone. `(partly in view)` and
   `(intron in view)` are gone
 - While a walk is lifted, a link draws no arrowhead of its own, so every
