@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
-- The bundle is built from `@gmod/gfa-tabix` 14.4.0 and `@jbrowse/bandage-core`
-  33.4.0
+- The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
+  34.0.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
@@ -48,6 +48,35 @@
   `NA` and coloured as a class of its own. Node names given as numbers match the
   graph's from 100000 up, in a node table and in `frequencies`, where R wrote
   `1e+05`, and a frequency of `NA` is as one not given
+- A deletion or a site on a node the reference walks twice is measured at the
+  visit its links join. It was measured at the first visit, so on a graph with a
+  collapsed repeat a skip's label could be a repeat copy too long or too short,
+  and a site small enough to hide could stay drawn
+- The key's line for hidden variants counts the reference a hidden deletion
+  spans, so `N variants < X hidden` holds for every one of them
+- A graph whose reference lies in several walk records over one stretch is drawn
+  without folding its small variants, with a warning. The fold kept the first
+  record alone and drew the rest of the reference as a variant
+- A haplotype named by a word, as `HG002#mat`, counts once over its contigs when
+  small variants are folded
+- The key and the panels name a lifted walk by the walk picked, or by its label,
+  where a folded graph could name another haplotype on the same path. The key's
+  swatch for a lifted walk is the colour the walk is drawn in when the scale
+  states its own colours
+- A node table's column of numbers has a continuous colour scale by default,
+  where each number was a class of its own. An ordinal scale or a scale whose
+  domain is given as text still colours it by class
+- Links have a thickness row of their own in the key where their width scale
+  differs from the nodes', beside `Node thickness`
+- The reference-position ramp runs over one contig, the region's or else the
+  longest, and the key names it. Nodes of two contigs at the same position had
+  the same colour
+- A ribbon between two walk rows turns over where a single node is inverted, as
+  it does over an inversion of several nodes
+- A graph drawn with no link, such as one node alone or a graph folded to its
+  reference, draws, where `autoplot()` stopped with `object 'x' not found`
+- A stretch in the key has the fewest decimals that place its ends, as
+  `chr15:15.43-15.44 Mb (10 kb)`
 
 # ggbandage 0.4.0
 

@@ -118,9 +118,6 @@ slid_back <- function(d, meta, x, y, end = "") {
 # A curve gets a point every few px of its control polygon at the fit scale,
 # so the many short links draw as two points and a long loop stays smooth
 bezier_points <- function(e, scale) {
-  if (!nrow(e)) {
-    return(e)
-  }
   reach <- abs(e$cx0 - e$x0) + abs(e$cy0 - e$y0) + abs(e$cx1 - e$cx0) +
     abs(e$cy1 - e$cy0) + abs(e$x1 - e$cx1) + abs(e$y1 - e$cy1)
   steps <- pmin(32, pmax(2, ceiling(reach * scale / 3)))

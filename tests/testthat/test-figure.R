@@ -2514,3 +2514,31 @@ test_that("a node table column of numbers is a number in the node table, coloure
   )
   expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(classed)))
 })
+
+test_that("a drawing with no link draws, one node alone or a graph folded to its reference", {
+  written <- function(...) {
+    f <- tempfile(fileext = ".gfa")
+    writeLines(c("H\tVN:Z:1.0", ...), f)
+    f
+  }
+  alone <- written("S\ts1\t*\tLN:i:1000")
+  on.exit(unlink(alone))
+  segment <- function(name, bp, sequence, start, rank) {
+    sprintf("S\t%s\t*\tLN:i:%d\tSN:Z:%s\tSO:i:%d\tSR:i:%d", name, bp, sequence, start, rank)
+  }
+  folded <- written(
+    segment("s1", 50000L, "chr1", 0L, 0L), segment("s2", 50000L, "chr1", 50000L, 0L),
+    segment("a", 300L, "HG1#1#c", 0L, 1L),
+    "L\ts1\t+\ts2\t+\t0M", "L\ts1\t+\ta\t+\t0M", "L\ta\t+\ts2\t+\t0M"
+  )
+  on.exit(unlink(folded), add = TRUE)
+  layouts <- list(
+    bandage_layout(alone),
+    bandage_layout(folded, transform = list(list(type = "fold", threshold = 10000)))
+  )
+  for (l in layouts) {
+    expect_equal(nrow(l$edges), 0)
+    expect_no_error(ggplot2::ggplotGrob(autoplot(l)))
+    expect_no_error(ggplot2::ggplotGrob(ggplot2::ggplot(l) + geom_bandage_edges() + geom_bandage_nodes()))
+  }
+})
