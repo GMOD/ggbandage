@@ -54,6 +54,7 @@ import {
   NOT_LOADED_FILL_COLOR,
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
+import { anchoredAlong } from '@jbrowse/bandage-core/pathAnchoring'
 import { keyReferenceName } from '@jbrowse/bandage-core/reference'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
@@ -220,6 +221,8 @@ export async function walkRows(source, name, given, join, genes) {
       'walk rows need a reference walk and at least one other walk (P or W lines)',
     )
   }
+  const asked = spec.data?.reference
+  const anchor = asked === undefined ? undefined : anchoredAlong(graph, asked)
   const kept = spec.rows?.kept
   const picked = kept
     ? cut.rows.filter(r => kept.some(h => namesWalk(h, r.name)))
@@ -281,6 +284,13 @@ export async function walkRows(source, name, given, join, genes) {
   return {
     origin: cut.origin,
     reference: cut.reference.name,
+    // why the rows are not measured against the reference asked for
+    referenceMissed:
+      !anchor || anchor.alongIsAsked
+        ? null
+        : anchor.askedIsAWalk
+          ? 'is not the reference the graph is stored along'
+          : 'names no walk in the graph',
     unmatched: (kept ?? []).filter(
       h => !cut.rows.some(r => namesWalk(h, r.name)),
     ),

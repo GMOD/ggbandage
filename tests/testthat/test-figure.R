@@ -2560,3 +2560,19 @@ test_that("a node or link with an alpha under 1 is stroked opaque in its colour 
   }
   expect_equal(drawn_ink(c("red", NA), c(1, 0.5), c(1, 1), "white"), c("#FF0000", NA))
 })
+
+test_that("walk rows drawn against another walk than `reference` names warn, on a GFA and on a walk file", {
+  walks <- test_path("testdata", "ecoli_pggb.K12.walks.gz")
+  region <- "K12#1#chr:1004500-1004961"
+  expect_warning(
+    r <- bandage_walk_rows(walks, region, reference = "NCTC86"),
+    "reference = \"NCTC86\" is not the reference the graph is stored along: the rows are drawn against K12#1#chr",
+    fixed = TRUE
+  )
+  expect_equal(r$reference, "K12#1#chr")
+  expect_warning(bandage_walk_rows(walks, region, reference = "nope"), "names no walk in the graph: the rows are drawn against K12", fixed = TRUE)
+  expect_warning(bandage_walk_rows(pggb, reference = "nope"), "names no walk in the graph: the rows are drawn against K12", fixed = TRUE)
+  expect_no_warning(bandage_walk_rows(walks, region, reference = "K12"))
+  expect_no_warning(r <- bandage_walk_rows(pggb, reference = "NCTC86"))
+  expect_match(r$reference, "^NCTC86#1#chr")
+})

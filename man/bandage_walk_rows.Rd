@@ -66,7 +66,9 @@ among several names \code{"auto"}, \code{"all"} and \code{"none"} are names. The
 \code{WALK_CONTEXT}. The spec's \code{data.context}}
 
 \item{reference}{the reference walk, when it is not the one rank-0
-segments name or the first: the spec's \code{data.reference}}
+segments name or the first: the spec's \code{data.reference}. A walk file and
+an rGFA are stored along one reference, so naming another, or a walk the
+graph lacks, warns and draws the rows against the graph's own}
 
 \item{sort}{\code{"length"} puts the longest first; \code{"shared"}, the spec's
 \code{rows.sort}, puts each row under the one it shares the most graph nodes

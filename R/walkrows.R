@@ -12,7 +12,9 @@
 #'   `sample#haplotype`, every one when `NULL`: the spec's `rows.kept`. On a
 #'   walk file, also the walks to cut, its `data.haplotypes`
 #' @param reference the reference walk, when it is not the one rank-0
-#'   segments name or the first: the spec's `data.reference`
+#'   segments name or the first: the spec's `data.reference`. A walk file and
+#'   an rGFA are stored along one reference, so naming another, or a walk the
+#'   graph lacks, warns and draws the rows against the graph's own
 #' @param sort `"length"` puts the longest first; `"shared"`, the spec's
 #'   `rows.sort`, puts each row under the one it shares the most graph nodes
 #'   with, a layout aid that says nothing about relatedness
@@ -92,6 +94,12 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
   d <- jsonlite::fromJSON(d)
   say_length_only(d$message)
   warn_unmatched(d)
+  if (length(d$referenceMissed)) {
+    warning(sprintf(
+      "reference = \"%s\" %s: the rows are drawn against %s",
+      reference, d$referenceMissed, d$reference
+    ), call. = FALSE)
+  }
   if (length(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
   }
