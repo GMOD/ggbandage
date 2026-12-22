@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.0.0</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.1.0</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
@@ -73,6 +73,8 @@
 <li>Links have a thickness row of their own in the key where their width scale differs from the nodes’, beside <code>Node thickness</code>
 </li>
 <li>The reference-position ramp runs over one contig, the region’s or else the longest, and the key names it. Nodes of two contigs at the same position had the same colour</li>
+<li>With no region given, that ramp runs from the start of the reference drawn to its end. It ran from the middle of the first node to the middle of the last, so nine 5 Mb nodes were keyed <code>3-43 Mb (40 Mb)</code>, and a reference of one 700 kb node was half red and half magenta</li>
+<li>Folding small variants keeps a large change made of several small alleles, as a 500 kb deletion through two 300 bp alleles. Each allele was sized alone, so the whole deletion was folded away</li>
 <li>A ribbon between two walk rows turns over where a single node is inverted, as it does over an inversion of several nodes</li>
 <li>A graph drawn with no link, such as one node alone or a graph folded to its reference, draws, where <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stopped with <code>object 'x' not found</code>
 </li>
