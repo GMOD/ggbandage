@@ -1221,12 +1221,49 @@ test_that("walk rows box the reference's genes on its row alone, name those the 
   at <- reference$xmin[1] + 1004520 - reference$referenceStart[1]
   expect_equal(w$genes$xmin[1], at)
   built <- ggplot2::ggplot_build(autoplot(w))
-  named <- Filter(function(d) "label" %in% names(d) && "fontface" %in% names(d) && all(d$fontface == "bold.italic"), built$data)
-  expect_equal(named[[1]]$label, "geneB")
+  written <- vapply(built$plot$layers, function(l) inherits(l$geom, "GeomBandageGeneNames"), NA)
+  expect_equal(built$data[[which(written)]]$label, "geneB")
   outline <- built$plot$scales$get_scales("colour")
   expect_equal(outline$get_labels()[as.vector(outline$get_breaks()) == "gene"], "gene on K12")
   plain <- ggplot2::ggplot_build(autoplot(bandage_walk_rows(pggb)))$plot$scales$get_scales("colour")
   expect_false("gene" %in% as.vector(plain$get_breaks()))
+})
+
+test_that("a gene's name with no room over its box takes a higher lane, or is counted", {
+  expect_equal(gene_name_lanes(c(50, 200), c(40, 40), 1), c(0, 0))
+  # 80 is under the first name, so no line could reach a name over it
+  expect_equal(gene_name_lanes(c(50, 80), c(80, 80), 3), c(0, NA))
+  expect_equal(gene_name_lanes(c(50, 100), c(80, 80), 3), c(0, 1))
+  expect_equal(gene_name_lanes(c(50, 100), c(80, 80), 1), c(0, NA))
+  # 100's line passes lane 0, so a name there may not cover it
+  expect_equal(gene_name_lanes(c(50, 100, 130), c(80, 80, 80), 2), c(0, 1, NA))
+  expect_equal(gene_name_lanes(c(50, 300), c(40, 40), 1, taken = c(290, Inf)), c(0, NA))
+})
+
+test_that("walk rows name each gene or say how many they leave unnamed", {
+  bed <- tempfile(fileext = ".bed")
+  on.exit(unlink(bed))
+  starts <- seq(1004500, 1004900, by = 10)
+  writeLines(sprintf("chr\t%d\t%d\tgene%02d\t0\t+", starts, starts + 8, seq_along(starts)), bed)
+  drawn <- function(w, ...) {
+    p <- autoplot(w)
+    at <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandageGeneNames"), NA))
+    grDevices::pdf(NULL, ...)
+    on.exit(grDevices::dev.off())
+    grid::pushViewport(grid::viewport())
+    tree <- grid::makeContent(ggplot2::layer_grob(p, at)[[1]])
+    unlist(lapply(tree$children, function(g) g$label))
+  }
+  w <- bandage_walk_rows(pggb, genes = bed)
+  written <- drawn(w, width = 6, height = 4)
+  names <- grep("^gene", written, value = TRUE)
+  left <- setdiff(written, names)
+  expect_gt(length(names), 5)
+  expect_equal(left, unnamed_genes(NROW(w$genes) - length(names)))
+  few <- bandage_walk_rows(pggb, genes = list(data = list(url = bed, names = c("gene01", "gene20"))))
+  expect_equal(gene_name_room(few$genes, max(few$rows$xmax)), 0.8)
+  expect_gt(gene_name_room(w$genes, max(w$rows$xmax)), 0.8)
+  expect_setequal(drawn(few, width = 6, height = 4), c("gene01", "gene20"))
 })
 
 test_that("walk rows take the genes' names, show and contigs as a layout does, and warn of a file that names the reference otherwise", {

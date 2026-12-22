@@ -105,6 +105,15 @@
   reference, draws, where `autoplot()` stopped with `object 'x' not found`
 - A stretch in the key has the fewest decimals that place its ends, as
   `chr15:15.43-15.44 Mb (10 kb)`
+- On walk rows, gene names that would meet take higher lines over the reference's
+  bar, each on a line to its box, and a note counts the genes there is no room to
+  name, `20 genes not named`. They were left out with nothing to say so
+- The walk rows' key shows a gene as a box round a grey bar, where its white box
+  looked like the one for sequence left out of the graph
+- `vcf_frequencies()` leaves out a site where no allele is called, `AN=0`, with a
+  warning that counts such sites. It gave the reference allele 100%. A site whose
+  `AF` or `AC` has another number of alleles than `AT` takes the next source, the
+  counts or the genotypes, where it stopped with `invalid 'times' argument`
 
 # ggbandage 0.4.0
 

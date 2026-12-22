@@ -197,6 +197,60 @@ GeomBandageBoxText <- ggplot2::ggproto("GeomBandageBoxText", ggplot2::Geom,
   }
 )
 
+GeomBandageGeneNames <- ggplot2::ggproto("GeomBandageGeneNames", ggplot2::Geom,
+  required_aes = c("xmin", "xmax", "y", "label"),
+  default_aes = ggplot2::aes(colour = GENE_INK, size = 2.6),
+  draw_key = ggplot2::draw_key_blank,
+  draw_panel = function(data, panel_params, coord) {
+    if (nrow(data)) {
+      grid::gTree(genes = coord$transform(data, panel_params), cl = "bandage_gene_names")
+    } else {
+      grid::nullGrob()
+    }
+  }
+)
+
+GENE_NAME_GAP <- 5
+GENE_NAME_LANES <- 3
+
+# The lane each name takes over the boxes, 0 the lowest, or NA where none of
+# `lanes` has room: names `wide` px across centred on `x`, the first first. A
+# name over lane 0 hangs on a line from its box, which no other name may
+# cover. `taken` is a stretch of lane 0 no name may enter
+gene_name_lanes <- function(x, wide, lanes, taken = NULL, gap = GENE_NAME_GAP) {
+  left <- x - wide / 2 - gap / 2
+  right <- x + wide / 2 + gap / 2
+  lane <- rep(NA_integer_, length(x))
+  for (i in seq_along(x)) {
+    free <- vapply(seq_len(lanes) - 1L, function(k) {
+      over <- function(j) left[j] < right[i] & right[j] > left[i]
+      same <- which(lane == k)
+      under <- which(lane < k)
+      above <- which(lane > k)
+      !any(over(same)) &&
+        !any(left[under] < x[i] & right[under] > x[i]) &&
+        !any(x[above] > left[i] & x[above] < right[i]) &&
+        !(k == 0L && !is.null(taken) && left[i] < taken[2] && right[i] > taken[1])
+    }, NA)
+    if (any(free)) lane[i] <- which(free)[1] - 1L
+  }
+  lane
+}
+
+# Room over the reference's row for its genes' names, in rows: a line of them,
+# and about half a row for each lane more they take at 0.8% of the longest bar
+# a character, which is their width in a figure 10 in wide
+gene_name_room <- function(genes, span) {
+  named <- genes[!is.na(genes$label), ]
+  lane <- gene_name_lanes(
+    (named$xmin + named$xmax) / 2 / span, nchar(named$label) * 0.008, GENE_NAME_LANES,
+    gap = 0.006
+  )
+  0.8 + 0.5 * max(0, ifelse(is.na(lane), GENE_NAME_LANES - 1, lane))
+}
+
+unnamed_genes <- function(n) paste(n, if (n == 1) "gene" else "genes", "not named")
+
 # The smallest text written inside a box, in pt
 BOX_TEXT_FLOOR <- 5.5
 
@@ -239,6 +293,51 @@ makeContent.bandage_box_text <- function(x) {
       gp = grid::gpar(col = d$colour[shown], fontsize = fit$size[shown])
     )
   }))
+}
+
+# Each gene's name over its box, the widest box named first. Names that would
+# meet take higher lanes, and a note at the right counts those with no room
+#' @exportS3Method grid::makeContent
+makeContent.bandage_gene_names <- function(x) {
+  panel <- width_px(grid::unit(1, "npc"))
+  d <- x$genes[order(-round((x$genes$xmax - x$genes$xmin) * panel), x$genes$xmin), ]
+  size <- d$size[1] * ggplot2::.pt
+  name_font <- grid::gpar(col = d$colour[1], fontsize = size, fontface = "bold.italic")
+  note_font <- grid::gpar(col = "grey40", fontsize = size)
+  measure <- function(text, font) width_px(grid::grobWidth(grid::textGrob(text, gp = font)))
+  high <- grid::convertHeight(grid::unit(1, "npc"), "inches", valueOnly = TRUE) * 96
+  line <- size * 96 / 72 * 1.15
+  lanes <- min(GENE_NAME_LANES, max(1, floor((1 - max(d$y)) * high / line)))
+  at <- (d$xmin + d$xmax) / 2 * panel
+  wide <- vapply(d$label, measure, 0, font = name_font)
+  lane <- gene_name_lanes(at, wide, lanes)
+  if (anyNA(lane)) {
+    note <- measure(unnamed_genes(nrow(d)), note_font)
+    lane <- gene_name_lanes(at, wide, lanes, taken = c(panel - note, Inf))
+  }
+  named <- !is.na(lane)
+  raised <- named & lane > 0
+  foot <- function(which, up) grid::unit(d$y[which], "npc") + px(up)
+  grid::setChildren(x, grid::gList(
+    if (any(raised)) {
+      grid::segmentsGrob(
+        px(at[raised]), foot(raised, 0), px(at[raised]), foot(raised, lane[raised] * line + 2),
+        gp = grid::gpar(col = "grey55", lwd = 0.5)
+      )
+    },
+    if (any(named)) {
+      grid::textGrob(
+        d$label[named], px(at[named]), foot(named, lane[named] * line + 3),
+        vjust = 0, gp = name_font
+      )
+    },
+    if (any(!named)) {
+      grid::textGrob(
+        unnamed_genes(sum(!named)), grid::unit(1, "npc"), foot(which.max(d$y), 3),
+        hjust = 1, vjust = 0, gp = note_font
+      )
+    }
+  ))
 }
 
 #' @exportS3Method grid::makeContent
@@ -591,13 +690,14 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
         data = boxed, bar_past(GENE_PAD), fill = NA, colour = "white", linewidth = 0.9
       ),
       ggplot2::geom_rect(
-        data = boxed, bar_past(GENE_PAD, colour = key), fill = NA, linewidth = 0.35
+        data = boxed, bar_past(GENE_PAD, colour = key), fill = NA, linewidth = 0.35,
+        key_glyph = draw_key_gene
       ),
-      ggplot2::geom_text(
+      ggplot2::layer(
+        geom = GeomBandageGeneNames, stat = "identity", position = "identity",
         data = boxed[!is.na(boxed$label), ],
-        ggplot2::aes(x = (xmin + xmax) / 2, y = y + half + GENE_PAD, label = label),
-        colour = GENE_INK, size = 2.6, fontface = "bold.italic", vjust = -0.5,
-        check_overlap = TRUE
+        mapping = ggplot2::aes(xmin = xmin, xmax = xmax, y = y + half + GENE_PAD, label = label),
+        inherit.aes = FALSE, show.legend = FALSE
       )
     )
   }
@@ -635,7 +735,7 @@ autoplot.bandage_walk_rows <- function(object, ..., readouts = TRUE, ribbons = T
     outline +
     ggplot2::scale_y_continuous(
       breaks = y, labels = rows$label,
-      expand = ggplot2::expansion(add = c(0.4, if (NROW(boxed)) 0.8 else 0.4))
+      expand = ggplot2::expansion(add = c(0.4, if (NROW(boxed)) gene_name_room(boxed, span) else 0.4))
     ) +
     ggplot2::scale_x_continuous(
       paste(unit$name, if (nrow(held)) "along the row, breaks shortened" else "along the row"),
@@ -777,6 +877,15 @@ draw_key_chevron <- function(data, params, size) {
   grid::grobTree(
     grid::rectGrob(gp = grid::gpar(fill = "#9e9e9e", col = NA)),
     grid::polylineGrob(c(0.65, 0.35, 0.65), c(0.8, 0.5, 0.2), gp = grid::gpar(col = "white", lwd = 1.6))
+  )
+}
+
+# The key's gene: a box standing past a grey bar, as it does on the row, where
+# a box alone is the mark of sequence the graph leaves out
+draw_key_gene <- function(data, params, size) {
+  grid::grobTree(
+    grid::rectGrob(width = 1.3, height = 0.55, gp = grid::gpar(fill = "#9e9e9e", col = NA)),
+    grid::rectGrob(width = 0.8, gp = grid::gpar(fill = NA, col = GENE_INK, lwd = 1))
   )
 }
 

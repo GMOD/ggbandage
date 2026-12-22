@@ -22,6 +22,24 @@ test_that("an AF given as `.` falls back to the called genotypes", {
   expect_equal(f[c("2", "3")], c("2" = 0.25, "3" = 0.75))
 })
 
+test_that("a site whose alleles' frequencies are unknown is left out, with a warning", {
+  site <- function(info, ...) c("chr1", "10", ".", "A", "G,T", ".", ".", paste0("AT=>1>2>5,>1>3>5,>1>4>5;", info), ...)
+  expect_null(site_frequencies(site("AC=0,0;AN=0")))
+  expect_null(site_frequencies(site("AF=0,0;AN=0", "GT", ".|.")))
+  expect_null(site_frequencies(site("AF=0.5")))
+  expect_null(site_frequencies(site("AF=.,0.3")))
+  expect_null(site_frequencies(site(".", "GT", "0|3")))
+  # AF of one allele where AT has two: the counts, then the genotypes
+  expect_equal(site_frequencies(site("AF=0.5;AC=1,2;AN=4"))[c("2", "3", "4")], c("2" = 0.25, "3" = 0.25, "4" = 0.5))
+  expect_equal(site_frequencies(site("AF=0.5", "GT", "0|1", "2|2"))[c("2", "3", "4")], c("2" = 0.25, "3" = 0.25, "4" = 0.5))
+
+  vcf <- tempfile(fileext = ".vcf")
+  on.exit(unlink(vcf))
+  writeLines(c(readLines(sites), paste(site("AC=0,0;AN=0", "GT", ".|.", ".|."), collapse = "\t")), vcf)
+  expect_warning(f <- vcf_frequencies(vcf), "1 of 4 sites give no frequency")
+  expect_equal(f, vcf_frequencies(sites))
+})
+
 test_that("a nested site's alleles count only through its parent's", {
   f <- frequency_of(vcf_frequencies(sites))
   expect_equal(f[["2"]], 0.5)

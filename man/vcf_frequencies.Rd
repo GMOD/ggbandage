@@ -34,7 +34,11 @@ walks is the share of the haplotypes that pass the node, each counted
 once, and never passes 1; \code{\link[=bandage_layout]{bandage_layout()}} draws a \code{frequencies} table
 as given, in place of that share
 \item An allele's frequency is \code{AF}, else \code{AC / AN}, else its share of the
-called genotypes. The reference allele takes the rest
+called genotypes. The reference allele takes the rest. \code{AF} and \code{AC} count
+where they give a number for each alternate allele in \code{AT} and \code{AN} is
+not 0
+\item A site with no allele called, or with none of the three, is left out with
+a warning, because its frequencies are unknown
 \item Where the VCF has \code{LV}, only top-level sites (\code{LV=0}) count, because a
 nested site's frequencies are within its parent's alleles and the
 parent's paths already pass its nodes
