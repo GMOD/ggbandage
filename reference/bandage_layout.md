@@ -178,8 +178,9 @@ bandage_layout(
   [`vcf_frequencies()`](https://gmod.org/ggbandage/reference/vcf_frequencies.md)
   returns, or a numeric vector named by node. Each stands as given,
   above 1 too, in place of the node's `AF` tag and of the share of the
-  graph's haplotypes that pass it, which the walks give. The spec's
-  `data.frequencies`, which the `frequency` field reads
+  graph's haplotypes that pass it, which the walks give; a node given
+  `NA` is as one not named. The spec's `data.frequencies`, which the
+  `frequency` field reads
 
 - ...:
 

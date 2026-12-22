@@ -76,7 +76,7 @@ bandage_synteny_rows(
 - overlap:
 
   the bp a block and a feature share for the block to take the feature's
-  class
+  class, or all of whichever is shorter than that
 
 ## Value
 

@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.0 and <code>@jbrowse/bandage-core</code> 33.4.0</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.0.0</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
@@ -59,6 +59,25 @@
 <li>A skip draws solid, and so does its arch in the key, where a graph without walks dashed both. <code>graph_key_marks</code> has no <code>dash</code> column</li>
 <li>The key draws every symbol bandage-core gives it. An <code>inversion</code> row, and bandage-core 33.6.0’s row for sequence off the reference’s path, had words and no symbol</li>
 <li>ggbandage needs ggplot2 4.0.0, whose <code><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label()</a></code> takes the <code>border.colour</code> and <code>text.colour</code> the labels are drawn with</li>
+<li>A faceted figure’s key says what the panels’ ramps run over: a walk shaded by reference position read <code>each walk, start to end</code>. Ramps that differ between panels are named in words, where the key said nothing of them</li>
+<li>
+<code><a href="../reference/bandage_synteny_rows.html">bandage_synteny_rows()</a></code> deals no two genes one colour, where a seventh gene took the first one’s, and its legend wraps where it ran off the plot. A block shorter than <code>overlap</code> that lies whole in a gene takes that gene’s class, where it was keyed <code>no gene</code>
+</li>
+<li>A node table’s missing value is no value, where it was written on the node as <code>NA</code> and coloured as a class of its own. Node names given as numbers match the graph’s from 100000 up, in a node table and in <code>frequencies</code>, where R wrote <code>1e+05</code>, and a frequency of <code>NA</code> is as one not given</li>
+<li>A deletion or a site on a node the reference walks twice is measured at the visit its links join. It was measured at the first visit, so on a graph with a collapsed repeat a skip’s label could be a repeat copy too long or too short, and a site small enough to hide could stay drawn</li>
+<li>The key’s line for hidden variants counts the reference a hidden deletion spans, so <code>N variants &lt; X hidden</code> holds for every one of them</li>
+<li>A graph whose reference lies in several walk records over one stretch is drawn without folding its small variants, with a warning. The fold kept the first record alone and drew the rest of the reference as a variant</li>
+<li>A haplotype named by a word, as <code>HG002#mat</code>, counts once over its contigs when small variants are folded</li>
+<li>The key and the panels name a lifted walk by the walk picked, or by its label, where a folded graph could name another haplotype on the same path. The key’s swatch for a lifted walk is the colour the walk is drawn in when the scale states its own colours</li>
+<li>A node table’s column of numbers has a continuous colour scale by default, where each number was a class of its own. An ordinal scale or a scale whose domain is given as text still colours it by class</li>
+<li>Links have a thickness row of their own in the key where their width scale differs from the nodes’, beside <code>Node thickness</code>
+</li>
+<li>The reference-position ramp runs over one contig, the region’s or else the longest, and the key names it. Nodes of two contigs at the same position had the same colour</li>
+<li>A ribbon between two walk rows turns over where a single node is inverted, as it does over an inversion of several nodes</li>
+<li>A graph drawn with no link, such as one node alone or a graph folded to its reference, draws, where <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stopped with <code>object 'x' not found</code>
+</li>
+<li>A stretch in the key has the fewest decimals that place its ends, as <code>chr15:15.43-15.44 Mb (10 kb)</code>
+</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="ggbandage-040">ggbandage 0.4.0<a class="anchor" aria-label="anchor" href="#ggbandage-040"></a></h2>
