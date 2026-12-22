@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 34.3.1</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 35.1.0</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code>’s <code>height</code> is <code>NULL</code> by default, for a pane as tall as the drawing needs at <code>width</code>, from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout’s rows, or another layout’s own shape, where a wide, flat graph lay in a mostly blank 800 px panel. A faceted layout keeps 800. State <code>height</code> to keep a pane of that size</li>
@@ -93,6 +93,14 @@
 <li>
 <code><a href="../reference/vcf_frequencies.html">vcf_frequencies()</a></code> leaves out a site where no allele is called, <code>AN=0</code>, with a warning that counts such sites. It gave the reference allele 100%. A site whose <code>AF</code> or <code>AC</code> has another number of alleles than <code>AT</code> takes the next source, the counts or the genotypes, where it stopped with <code>invalid 'times' argument</code>
 </li>
+<li>The key has a row for a node or link thickness by any field, such as <code>length 1 bp to 158 bp</code>, a bar per class on a threshold or ordinal scale, and a bar for nodes with no value. ggplot2’s guide stood in for some of these, and a node with no frequency drew as thick as one at 100% with nothing in the key</li>
+<li>A walk takes a colour stated as <code><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb()</a></code>, <code>hsl()</code> or a hex with alpha, as <code><a href="https://sjmgarnier.github.io/viridisLite/reference/viridis.html" class="external-link">viridisLite::viridis()</a></code> gives. It was drawn in the default blue with no warning</li>
+<li>A walk’s key gives the stretch its shading covers. With a region stated and <code>context</code> round it, the key gave the whole cut’s: 90.8 kb for GRCh38 at KIV-2, where the colours cover 30.8 kb</li>
+<li>On walk rows from a GFA, a walk that ends on the reference partway through reads <code>≥ 293 bp</code>, where it read <code>293 bp (−168 bp)</code> as if the rest were deleted. The file does not say whether the contig goes on</li>
+<li>A deletion that runs past the region keeps its label among the lengths of other skips, and lit haplotypes that take it are drawn clear of those that do not</li>
+<li>An exon’s outline follows its node round a bend, and reaches the outermost strand where a walk passes a node several times</li>
+<li>A layout with no <code>height</code> is tall enough for its arches, which ran off the pane of a flat graph</li>
+<li>A gene with one <code>gene_id</code> at two places in a GTF is a gene at each, where it was one gene over all the sequence between them</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="ggbandage-040">ggbandage 0.4.0<a class="anchor" aria-label="anchor" href="#ggbandage-040"></a></h2>

@@ -27,15 +27,15 @@ autoplot(g)
 ```
 
 ![The C4 region as a force-directed graph with no genes: GRCh38 runs
-from red at the left to magenta at the upper right, a dashed edge skips
+from red at the left to magenta at the upper right, a black edge skips
 part of it, and charcoal loops of non-reference sequence hang
 below](genes_c4_plain.png)
 
 The C4 region as a force-directed graph with no genes: GRCh38 runs from
-red at the left to magenta at the upper right, a dashed edge skips part
+red at the left to magenta at the upper right, a black edge skips part
 of it, and charcoal loops of non-reference sequence hang below
 
-The graph has a dashed edge that skips part of GRCh38, and a reader
+The graph has a black edge that skips part of GRCh38, and a reader
 cannot tell which genes lie in that part. Add `genes`, here the RefSeq
 GFF3 that jbrowse.org hosts for hg38:
 
@@ -49,11 +49,11 @@ autoplot(g)
 
 ![The same graph with genes: gold outlines along GRCh38 and fourteen
 gene labels from C2 at the left to TNXB at the upper right, with C4A
-before the dashed edge and C4B after it](genes_c4.png)
+before the black edge and C4B after it](genes_c4.png)
 
 The same graph with genes: gold outlines along GRCh38 and fourteen gene
 labels from C2 at the left to TNXB at the upper right, with C4A before
-the dashed edge and C4B after it
+the black edge and C4B after it
 
 The layout is the same, and the figure gains:
 
@@ -61,7 +61,7 @@ The layout is the same, and the figure gains:
   The charcoal loops have none, because the file annotates GRCh38 and
   those nodes are not on GRCh38
 - **A label for each gene**, in italics, with a line to the gene where
-  the label is set apart from it. The dashed edge now reads as a route
+  the label is set apart from it. The black edge now reads as a route
   from C4A to C4B that leaves out one copy of the repeat
 - **A key entry**, `exon`, beside a gold outline
 
@@ -190,12 +190,12 @@ ggplot(g) +
 ```
 
 ![The C4 graph drawn from layers, exons outlined in wide blue and twelve
-genes labelled in blue-edged labels; C2 and TNXB, which the region cuts,
-are outlined and have no label](genes_c4_styled.png)
+genes named; C2 and TNXB, which the region cuts, are outlined and have
+no label](genes_c4_styled.png)
 
 The C4 graph drawn from layers, exons outlined in wide blue and twelve
-genes labelled in blue-edged labels; C2 and TNXB, which the region cuts,
-are outlined and have no label
+genes named; C2 and TNXB, which the region cuts, are outlined and have
+no label
 
 Add
 [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)
