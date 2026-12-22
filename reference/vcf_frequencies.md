@@ -43,7 +43,12 @@ a data frame of `name`, the node id, and `frequency`
   draws a `frequencies` table as given, in place of that share
 
 - An allele's frequency is `AF`, else `AC / AN`, else its share of the
-  called genotypes. The reference allele takes the rest
+  called genotypes. The reference allele takes the rest. `AF` and `AC`
+  count where they give a number for each alternate allele in `AT` and
+  `AN` is not 0
+
+- A site with no allele called, or with none of the three, is left out
+  with a warning, because its frequencies are unknown
 
 - Where the VCF has `LV`, only top-level sites (`LV=0`) count, because a
   nested site's frequencies are within its parent's alleles and the

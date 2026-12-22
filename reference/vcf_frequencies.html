@@ -88,7 +88,11 @@ walks is the share of the haplotypes that pass the node, each counted
 once, and never passes 1; <code><a href="bandage_layout.html">bandage_layout()</a></code> draws a <code>frequencies</code> table
 as given, in place of that share</p></li>
 <li><p>An allele's frequency is <code>AF</code>, else <code>AC / AN</code>, else its share of the
-called genotypes. The reference allele takes the rest</p></li>
+called genotypes. The reference allele takes the rest. <code>AF</code> and <code>AC</code> count
+where they give a number for each alternate allele in <code>AT</code> and <code>AN</code> is
+not 0</p></li>
+<li><p>A site with no allele called, or with none of the three, is left out with
+a warning, because its frequencies are unknown</p></li>
 <li><p>Where the VCF has <code>LV</code>, only top-level sites (<code>LV=0</code>) count, because a
 nested site's frequencies are within its parent's alleles and the
 parent's paths already pass its nodes</p></li>
