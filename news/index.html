@@ -44,7 +44,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 35.2.1</li>
+<ul><li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 36.0.0</li>
 <li>A lifted haplotype is thinner along a deletion, where it skips part of the reference, than along sequence it has, and the key has a row for the thin line</li>
 <li>Plots side by side in a patchwork, or in the cells of a grid, each wrap their key in their own column. Each key was laid out for the whole page’s width, so it ran into the plot beside it, and one over another plot could be cut off at the page’s edge. In a patchwork, a plot with a key now fills its cell, and keeps its key where <code>guides = "collect"</code> gathers the others’; a plot under <code>guides(bandage_keys = "none")</code> lines its panel up with its neighbours’, as before</li>
 <li>A row layout, <code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>, draws its rows the px apart bandage-core lays them, in the layout’s pane, as the other layouts are drawn. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> stretched the rows over the panel’s height, which drew <code>paths = list(show = TRUE)</code>’s stripes far off their nodes and left out the row of a haplotype with no node off the reference</li>

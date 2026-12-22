@@ -3,7 +3,7 @@
 ## ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 35.2.1
+  `@jbrowse/bandage-core` 36.0.0
 - A lifted haplotype is thinner along a deletion, where it skips part of
   the reference, than along sequence it has, and the key has a row for
   the thin line
