@@ -30,7 +30,12 @@ a lift, what it fades is drawn first, as one layer under the rest, mixed
 with the background after scales. Faceted by the spec's `facet`, its
 `columns` across. The graph's key, as bandage-core writes it, is at the
 top; an entry a scale stands for leaves it once `+` replaces that scale,
-and the new scale's guide names it.
+and the new scale's guide names it. The key wraps in the width the plot
+is drawn in, so plots side by side in a patchwork or a grid keep their
+keys apart. In a patchwork, a plot with a key fills its cell and keeps
+its key where `guides = "collect"` gathers the others'; one without,
+under `guides(bandage_keys = "none")`, lines its panel up with its
+neighbours'.
 
 ## Usage
 

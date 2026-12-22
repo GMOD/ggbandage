@@ -302,8 +302,8 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
   the loop’s last stretch is the start of copy 2, which runs on along
   GRCh38’s line. In the syng graph, all three are passes round the ring,
   which GRCh38 runs twice
-- The snippet turns off each graph’s key, since side by side each key
-  would run into the other column
+- The snippet turns off each graph’s key, since the labels on the graphs
+  and the bar under them already name the copies
 
 ![Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in
 blue, under a bracket for each C4 copy, labelled with its length: copy 1
