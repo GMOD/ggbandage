@@ -2542,3 +2542,21 @@ test_that("a drawing with no link draws, one node alone or a graph folded to its
     expect_no_error(ggplot2::ggplotGrob(ggplot2::ggplot(l) + geom_bandage_edges() + geom_bandage_nodes()))
   }
 })
+
+# A node the ramp paints is a stroke per colour, whose round ends overlap: a
+# see-through ink darkened to a bead at each
+test_that("a node or link with an alpha under 1 is stroked opaque in its colour mixed with the background, so overlaps keep one tone", {
+  g <- bandage_layout(pggb)
+  opacity <- function(col) grDevices::col2rgb(col, alpha = TRUE)["alpha", ]
+  for (geom in list(geom_bandage_nodes, geom_bandage_edges)) {
+    p <- ggplot2::ggplot(g) + geom(alpha = 0.4, background = "#202020")
+    d <- ggplot2::layer_data(p)
+    col <- ggplot2::layer_grob(p)[[1]]$gp$col
+    expect_gt(length(col), 1)
+    expect_true(all(opacity(col) == 255))
+    first <- d[order(d$group), ]
+    first <- first[!duplicated(first$group), ]
+    expect_equal(col, ink(first$colour, 0.4, "#202020"))
+  }
+  expect_equal(drawn_ink(c("red", NA), c(1, 0.5), c(1, 1), "white"), c("#FF0000", NA))
+})

@@ -20,7 +20,8 @@ geom_bandage_edges(
 
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 
-\item{background}{what faded ink is mixed with, the plot's background}
+\item{background}{what faded and see-through ink is mixed with, the plot's
+background}
 
 \item{over_nodes}{\code{TRUE} for only the links the Bandage view paints over the
 nodes, those whose rows have \code{deletion}, \code{turn} or \code{along}, \code{FALSE} for

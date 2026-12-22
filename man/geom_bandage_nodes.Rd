@@ -19,7 +19,8 @@ geom_bandage_nodes(
 
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 
-\item{background}{what faded ink is mixed with, the plot's background}
+\item{background}{what faded and see-through ink is mixed with, the plot's
+background}
 
 \item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
 paints as one layer under everything else, \code{TRUE} for only the rest,
@@ -52,6 +53,7 @@ them, never above 1, or the node's \code{AF} tag or its entry in \code{frequenci
 as given, and \code{NA} with none of the three. \code{position} is the
 reference bp at the node's middle, or at the middle of the piece of it a
 stroke draws where the position ramp paints it in pieces, and \code{NA} off the
-reference. A row a lift fades is mixed with \code{background} after scales map
-it, so a mapped colour fades too.
+reference. A row a lift fades, or whose \code{alpha} is under 1, is drawn opaque
+in its colour mixed with \code{background} after scales map it, so a mapped colour
+fades too and strokes that overlap do not darken. It hides what is under it.
 }

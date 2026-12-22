@@ -45,14 +45,16 @@ ink <- function(color, alpha, background) {
   grDevices::rgb(t(mixed))
 }
 
-# The ink a geom strokes a row in once scales have mapped its colour: at its
-# alpha, or where a lift fades it, mixed with the background at its alpha
-# times its `fade`, so a colour or alpha mapped with aes() fades as core's own
+# The ink a geom strokes a row in once scales have mapped its colour, mixed
+# with the background at its alpha times its `fade`, so a colour or alpha
+# mapped with aes() fades as core's own. A node the ramp paints is a stroke per
+# colour, whose round ends overlap: a see-through ink drew a dark bead at each.
 drawn_ink <- function(colour, alpha, fade, background) {
   alpha[is.na(alpha)] <- 1
-  faded <- fade < 1
+  opacity <- alpha * fade
+  mixed <- opacity < 1 & !is.na(colour)
   out <- ggplot2::alpha(colour, alpha)
-  out[faded] <- ink(colour[faded], alpha[faded] * fade[faded], background)
+  out[mixed] <- ink(colour[mixed], opacity[mixed], background)
   out
 }
 
@@ -185,11 +187,13 @@ GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
 #' as given, and `NA` with none of the three. `position` is the
 #' reference bp at the node's middle, or at the middle of the piece of it a
 #' stroke draws where the position ramp paints it in pieces, and `NA` off the
-#' reference. A row a lift fades is mixed with `background` after scales map
-#' it, so a mapped colour fades too.
+#' reference. A row a lift fades, or whose `alpha` is under 1, is drawn opaque
+#' in its colour mixed with `background` after scales map it, so a mapped colour
+#' fades too and strokes that overlap do not darken. It hides what is under it.
 #' @param mapping aesthetics that override the defaults
 #' @param data a `bandage_layout`, or `NULL` for the plot's
-#' @param background what faded ink is mixed with, the plot's background
+#' @param background what faded and see-through ink is mixed with, the plot's
+#'   background
 #' @param lifted `FALSE` for only the rows a lift fades, which the Bandage view
 #'   paints as one layer under everything else, `TRUE` for only the rest,
 #'   `NULL` for all

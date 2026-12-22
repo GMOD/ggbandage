@@ -17,7 +17,8 @@ geom_bandage_arrows(
 
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 
-\item{background}{what faded ink is mixed with, the plot's background}
+\item{background}{what faded and see-through ink is mixed with, the plot's
+background}
 
 \item{lifted}{\code{FALSE} for only the rows a lift fades, which the Bandage view
 paints as one layer under everything else, \code{TRUE} for only the rest,

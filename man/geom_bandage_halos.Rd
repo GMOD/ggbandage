@@ -9,7 +9,8 @@ geom_bandage_halos(data = NULL, background = "white")
 \arguments{
 \item{data}{a \code{bandage_layout}, or \code{NULL} for the plot's}
 
-\item{background}{what faded ink is mixed with, the plot's background}
+\item{background}{what faded and see-through ink is mixed with, the plot's
+background}
 }
 \description{
 Under \code{bubbles = list(show = TRUE)}, a wide pale stroke along every node

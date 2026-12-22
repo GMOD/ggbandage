@@ -80,6 +80,10 @@
   the whole deletion was folded away
 - A ribbon between two walk rows turns over where a single node is inverted, as
   it does over an inversion of several nodes
+- A node or link with an `alpha` under 1 has one tone along its length. A node
+  coloured by reference position had a dark bead at each step of the ramp, where
+  the strokes it is drawn in overlap. What lies under such a node or link no
+  longer shows through it
 - A graph drawn with no link, such as one node alone or a graph folded to its
   reference, draws, where `autoplot()` stopped with `object 'x' not found`
 - A stretch in the key has the fewest decimals that place its ends, as
