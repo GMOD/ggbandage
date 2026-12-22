@@ -1013,7 +1013,13 @@ shade_entries <- function(model) {
   do.call(rbind, lapply(unique(shaded$field), function(field) {
     ramps <- unique(shaded$stops[shaded$field == field])
     one <- length(ramps) == 1
-    over <- if (field == "position") paste("position on", reference) else "each walk, start to end"
+    over <- if (field == "position") {
+      paste("position on", reference)
+    } else if (is.null(model$spec$data$region)) {
+      "each walk, start to end"
+    } else {
+      "each walk, across the region"
+    }
     key_entry(
       text = if (one) over else paste0("each panel's bar: ", over),
       swatch = if (one) "scale" else "", stops = if (one) ramps else ""

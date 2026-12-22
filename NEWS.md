@@ -36,6 +36,9 @@
 - The key has a line for haplotypes that break off inside the drawing with
   nothing drawn past them: how many, near which position, and the bp the graph
   lacks of each
+- Under a panel per walk, the key says `each walk, across the region` where a
+  region is stated, since the shading runs over that stretch and is flat past
+  it. It said `start to end`
 - A gene's label is its name alone. `(partly in view)` and `(intron in view)`
   are gone
 - While a walk is lifted, a link draws no arrowhead of its own, so every

@@ -837,6 +837,17 @@ test_that("faceted, the key says what the panels' ramps run over, and names ramp
   expect_equal(apart$swatch, "")
 })
 
+test_that("faceted over a region, the key says the ramps run across it", {
+  contig <- tempfile(fileext = ".gfa")
+  writeLines(c(
+    "H\tVN:Z:1.1", sprintf("S\ts%d\t*\tLN:i:1000", 1:5), sprintf("L\ts%d\t+\ts%d\t+\t0M", 1:4, 2:5),
+    "W\tref\t0\tchr1\t0\t5000\t>s1>s2>s3>s4>s5"
+  ), contig)
+  over <- function(...) shade_entries(bandage_layout(contig, walks = "ref", facet = "walk", ...))$text
+  expect_equal(over(), "each walk, start to end")
+  expect_equal(over(region = "chr1:1,001-4,000"), "each walk, across the region")
+})
+
 # R walks three reference nodes; A leaves it for a 75 kb loop the cut did not
 # load, a placeholder, and comes back
 unloaded_gfa <- paste(
