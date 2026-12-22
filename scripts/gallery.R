@@ -125,9 +125,11 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
       "- HG01106#1 walks the RHD loop twice, so it has a second RHD; it is 69 kb",
       "  longer than grch38. A walk that steps a node again draws a thread for each",
       "  time through it, so the loop carries two blue threads",
-      "- Six of the 18 other haplotypes span about 132 kb. They walk the boxes once and",
+      "- Five of the 18 other haplotypes span about 132 kb. They walk the boxes once and",
       "  skip RHD, the deletion that most often makes blood RhD-negative. HG01258#2, in",
-      "  purple, is one"
+      "  purple, is one",
+      "- HG03688#1's walk is as short, but that haplotype has RHD: impg left the last",
+      "  70 kb of its 202 kb out of the graph, so its walk stops after RHD"
     )
   ),
   figure(
