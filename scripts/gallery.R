@@ -172,8 +172,8 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
       "- In the Minigraph-Cactus graph, copy 1 is a loop off GRCh38's path, and the",
       "  loop's last stretch is the start of copy 2, which runs on along GRCh38's line.",
       "  In the syng graph, all three are passes round the ring, which GRCh38 runs twice",
-      "- The snippet turns off each graph's key, since side by side each key would",
-      "  run into the other column"
+      "- The snippet turns off each graph's key, since the labels on the graphs and",
+      "  the bar under them already name the copies"
     )
   ),
   figure(

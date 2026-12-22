@@ -494,17 +494,76 @@ test_that("the key sits at the plot's top left and wraps inside it at any size",
   expect_gt(length(unique(placed_keys(ggplot2::autoplot(three), 4, 3)$y)), 1)
 })
 
-test_that("only a plot with a key at its top pins its layout, and not in a patchwork", {
+# Where the words of each key drawn on a page start and end, in inches
+key_words_drawn <- function(draw, width, height) {
+  grDevices::pdf(NULL, width = width, height = height)
+  on.exit(grDevices::dev.off())
+  draw()
+  grid::grid.force()
+  found <- grid::grid.ls(print = FALSE, view = TRUE, fullNames = TRUE)
+  names_of <- function(path) {
+    sub("^[a-zA-Z_]+\\[(.*)\\]$", "\\1", strsplit(path, "::", fixed = TRUE)[[1]])
+  }
+  at <- which(startsWith(found$name, "text[") & grepl("bandage_key_guide", found$gPath))
+  do.call(rbind, lapply(at, function(i) {
+    text <- grid::grid.get(do.call(grid::gPath, as.list(c(names_of(found$gPath[i]), names_of(found$name[i])))))
+    grid::seekViewport(do.call(grid::vpPath, as.list(names_of(found$vpPath[i])[-1])))
+    at <- grid::deviceLoc(text$x, text$y, valueOnly = TRUE)
+    wide <- grid::convertWidth(grid::grobWidth(text), "inches", valueOnly = TRUE)
+    data.frame(label = text$label, left = at$x, right = at$x + wide, y = at$y)
+  }))
+}
+
+expect_keys_in_columns <- function(draw, want, columns, width = 12, height = 4) {
+  k <- key_words_drawn(draw, width, height)
+  expect_equal(nrow(k), columns * length(want))
+  column <- floor(k$left / (width / columns))
+  for (i in seq_len(columns)) {
+    mine <- k[column == i - 1, ]
+    expect_setequal(mine$label, want)
+    expect_lte(max(mine$right), i * width / columns)
+  }
+}
+
+test_that("plots side by side each wrap their key in their own column", {
+  g <- bandage_layout(pggb, walks = lifted)
+  p <- ggplot2::autoplot(g)
+  want <- key_words(g)
+  test_that("in a patchwork", {
+    skip_if_not_installed("patchwork")
+    for (n in 2:3) {
+      row <- patchwork::wrap_plots(rep(list(p), n), nrow = 1)
+      expect_keys_in_columns(function() print(row), want, n)
+      collected <- row + patchwork::plot_layout(guides = "collect")
+      expect_keys_in_columns(function() print(collected), want, n)
+    }
+  })
+  test_that("in cells of a grid", {
+    for (n in 2:3) {
+      row <- gtable::gtable_row("row", rep(list(ggplot2::ggplotGrob(p)), n), height = grid::unit(1, "npc"))
+      expect_keys_in_columns(function() grid::grid.draw(row), want, n)
+    }
+  })
+})
+
+test_that("faceted plots side by side each wrap the key under them in their own column", {
+  skip_if_not_installed("patchwork")
+  p <- ggplot2::autoplot(bandage_layout(pggb, walks = lifted, facet = "walk"))
+  alone <- key_words_drawn(function() print(p), 12, 4)
+  row <- patchwork::wrap_plots(p, p, nrow = 1)
+  expect_keys_in_columns(function() print(row), alone$label, 2, width = 9)
+})
+
+test_that("only a plot with a key fills its cell of a patchwork, and one without lines its panel up", {
   skip_if_not_installed("patchwork")
   p <- ggplot2::autoplot(bandage_layout(pggb, walks = lifted))
-  expect_s3_class(p, "bandage_plot")
   pdf(NULL)
   on.exit(dev.off())
-  expect_true(isTRUE(patchwork:::plot_table(p, "auto")$respect))
   expect_true(is.matrix(ggplot2::ggplotGrob(p)$respect))
-  expect_true(inherits(ggplot2::autoplot(bandage_layout(pggb)), "bandage_plot"))
-  faceted <- bandage_layout(pggb, walks = lifted, facet = "walk")
-  expect_false(inherits(ggplot2::autoplot(faceted), "bandage_plot"))
+  expect_s3_class(patchwork:::plot_table(p, "auto"), "patchgrob")
+  bare <- patchwork:::plot_table(p + ggplot2::guides(bandage_keys = "none"), "auto")
+  expect_false(inherits(bare, "patchgrob"))
+  expect_true(isTRUE(bare$respect))
 })
 
 test_that("a walk row lifted in one flat colour gets a swatch of it", {

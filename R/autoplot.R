@@ -25,7 +25,12 @@
 #' under the rest, mixed with the background after scales. Faceted by the
 #' spec's `facet`, its `columns` across. The graph's key, as bandage-core
 #' writes it, is at the top; an entry a scale stands for leaves it once `+`
-#' replaces that scale, and the new scale's guide names it.
+#' replaces that scale, and the new scale's guide names it. The key wraps in the
+#' width the plot is drawn in, so plots side by side in a patchwork or a grid
+#' keep their keys apart. In a patchwork, a plot with a key fills its cell and
+#' keeps its key where `guides = "collect"` gathers the others'; one without,
+#' under `guides(bandage_keys = "none")`, lines its panel up with its
+#' neighbours'.
 #' @param object a `bandage_layout`
 #' @param ... unused
 #' @exportS3Method ggplot2::autoplot
@@ -210,7 +215,9 @@ ggplot_build.bandage_faceted <- function(plot, ...) {
   if (length(dropped) && !is.null(model)) {
     plot <- plot + facet_key_guide(model, dropped)
   }
-  NextMethod()
+  built <- NextMethod()
+  class(built) <- c("bandage_faceted_built", class(built))
+  built
 }
 
 # The sections of the graph's key that a scale `+` replaced stood for, which
@@ -228,13 +235,63 @@ replaced_sections <- function(plot) {
 }
 
 #' @exportS3Method ggplot2::ggplot_gtable
-ggplot_gtable.bandage_built <- function(data) pinned_top_left(NextMethod())
+ggplot_gtable.bandage_built <- function(data) keyed_table(pinned_top_left(NextMethod()), data)
 
+#' @exportS3Method ggplot2::ggplot_gtable
+ggplot_gtable.bandage_faceted_built <- function(data) keyed_table(NextMethod(), data)
+
+# ggplot2 measures a guide as it makes the plot's table, against the whole page
+# whatever cell the table is drawn in, so the table keeps what it takes to lay
+# its key again in the width it is drawn in: the built plot, without the rows
+# of its layers, which the guides do not read
+keyed_table <- function(gt, built) {
+  if (!length(key_boxes(gt))) {
+    return(gt)
+  }
+  built$data <- lapply(built$data, function(d) d[0, , drop = FALSE])
+  gt$bandage_key <- list(built = built, room = key_room())
+  class(gt) <- c("bandage_table", class(gt))
+  gt
+}
+
+# The rows of a table's layout that hold a box of guides over or under the panels
+key_boxes <- function(gt) {
+  drawn <- !vapply(gt$grobs, inherits, TRUE, "zeroGrob")
+  which(gt$layout$name %in% c("guide-box-top", "guide-box-bottom") & drawn)
+}
+
+#' @exportS3Method grid::makeContext
+makeContext.bandage_table <- function(x) {
+  key <- x$bandage_key
+  class(x) <- setdiff(class(x), "bandage_table")
+  if (abs(key_room() - key$room) > 0.5) {
+    fresh <- ggplot2::ggplot_gtable(key$built)
+    for (i in key_boxes(x)) {
+      at <- match(x$layout$name[i], fresh$layout$name)
+      x$grobs[[i]] <- fresh$grobs[[at]]
+      x$heights[x$layout$t[i]] <- fresh$heights[fresh$layout$t[at]]
+    }
+  }
+  grid::makeContext(x)
+}
+
+# patchwork sizes every plot's margins before it knows how wide a column is, so
+# a plot with a key goes in as one element filling its cell, which lays the key
+# in the cell's width. The key is its own graph's, so it stays with the plot
+# where patchwork collects guides. A plot without a key lines its panel up with
+# its neighbours'
 #' @exportS3Method patchwork::plot_table
 plot_table.bandage_plot <- function(x, guides) {
-  class(x) <- setdiff(class(x), "bandage_plot")
+  table <- ggplot2::ggplotGrob(x)
+  if (inherits(table, "bandage_table")) {
+    return(patchwork::patchGrob(patchwork::wrap_elements(full = table, clip = FALSE), guides))
+  }
+  class(x) <- setdiff(class(x), c("bandage_plot", "bandage_faceted"))
   NextMethod()
 }
+
+#' @exportS3Method patchwork::plot_table
+plot_table.bandage_faceted <- plot_table.bandage_plot
 
 pinned_top_left <- function(gt) {
   if (!isTRUE(gt$respect)) {

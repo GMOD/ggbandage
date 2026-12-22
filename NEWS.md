@@ -2,6 +2,13 @@
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
   35.1.0
+- Plots side by side in a patchwork, or in the cells of a grid, each wrap their
+  key in their own column. Each key was laid out for the whole page's width, so
+  it ran into the plot beside it, and one over another plot could be cut off at
+  the page's edge. In a patchwork, a plot with a key now fills its cell, and
+  keeps its key where `guides = "collect"` gathers the others'; a plot under
+  `guides(bandage_keys = "none")` lines its panel up with its neighbours', as
+  before
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
