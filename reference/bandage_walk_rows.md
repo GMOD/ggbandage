@@ -90,7 +90,9 @@ bandage_walk_rows(
 - reference:
 
   the reference walk, when it is not the one rank-0 segments name or the
-  first: the spec's `data.reference`
+  first: the spec's `data.reference`. A walk file and an rGFA are stored
+  along one reference, so naming another, or a walk the graph lacks,
+  warns and draws the rows against the graph's own
 
 - sort:
 

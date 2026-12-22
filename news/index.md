@@ -100,6 +100,11 @@
   A node coloured by reference position had a dark bead at each step of
   the ramp, where the strokes it is drawn in overlap. What lies under
   such a node or link no longer shows through it
+- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
+  warns where it draws the rows against another walk than `reference`
+  names, as a walk file is stored along one reference, or a graph may
+  have no walk of that name. It drew them against the graph’s own
+  reference and said nothing
 - A graph drawn with no link, such as one node alone or a graph folded
   to its reference, draws, where
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
