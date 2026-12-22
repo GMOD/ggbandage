@@ -841,9 +841,10 @@ test_that("faceted over a region, the key says the ramps run across it", {
   contig <- tempfile(fileext = ".gfa")
   writeLines(c(
     "H\tVN:Z:1.1", sprintf("S\ts%d\t*\tLN:i:1000", 1:5), sprintf("L\ts%d\t+\ts%d\t+\t0M", 1:4, 2:5),
-    "W\tref\t0\tchr1\t0\t5000\t>s1>s2>s3>s4>s5"
+    "L\ts2\t+\ts4\t+\t0M",
+    "W\tref\t0\tchr1\t0\t5000\t>s1>s2>s3>s4>s5", "W\talt\t0\tchr1\t0\t4000\t>s1>s2>s4>s5"
   ), contig)
-  over <- function(...) shade_entries(bandage_layout(contig, walks = "ref", facet = "walk", ...))$text
+  over <- function(...) shade_entries(bandage_layout(contig, walks = c("ref", "alt"), facet = "walk", ...))$text
   expect_equal(over(), "each walk, start to end")
   expect_equal(over(region = "chr1:1,001-4,000"), "each walk, across the region")
 })
