@@ -1,7 +1,7 @@
 # ggbandage (development version)
 
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  34.0.0
+  34.1.0
 - A row layout, `"anchored"`, `"samplerows"` or `"ordered"`, draws its rows the
   px apart bandage-core lays them, in the layout's pane, as the other layouts
   are drawn. `autoplot()` stretched the rows over the panel's height, which drew
@@ -71,6 +71,13 @@
 - The reference-position ramp runs over one contig, the region's or else the
   longest, and the key names it. Nodes of two contigs at the same position had
   the same colour
+- With no region given, that ramp runs from the start of the reference drawn to
+  its end. It ran from the middle of the first node to the middle of the last,
+  so nine 5 Mb nodes were keyed `3-43 Mb (40 Mb)`, and a reference of one 700 kb
+  node was half red and half magenta
+- Folding small variants keeps a large change made of several small alleles, as
+  a 500 kb deletion through two 300 bp alleles. Each allele was sized alone, so
+  the whole deletion was folded away
 - A ribbon between two walk rows turns over where a single node is inverted, as
   it does over an inversion of several nodes
 - A graph drawn with no link, such as one node alone or a graph folded to its
