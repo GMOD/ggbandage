@@ -9,7 +9,14 @@
   a gene, which Minigraph-Cactus stores as new sequence, has its name:
   the loop of HG01978#2 at C4 reads `C4A · HG01978#2`
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 36.0.0
+  `@jbrowse/bandage-core` 37.0.0
+- [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  and
+  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
+  warn where haplotypes cross links whose segments overlap, as
+  `L a + b + 55M` states. Lengths and positions along such a haplotype
+  count the shared sequence twice, and nothing said so. An assembly
+  graph with no paths has correct lengths and gives no warning
 - A lifted haplotype is thinner along a deletion, where it skips part of
   the reference, than along sequence it has, and the key has a row for
   the thin line
