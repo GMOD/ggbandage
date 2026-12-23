@@ -15,7 +15,7 @@
   another size can take another shape, where only its scale changed
   before
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 39.0.0
+  `@jbrowse/bandage-core` 39.1.0
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
