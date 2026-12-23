@@ -11,7 +11,7 @@
   depends on `width` and `height`, so a figure of another size can take another
   shape, where only its scale changed before
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  39.0.0
+  39.1.0
 - `bandage_layout()` and `bandage_walk_rows()` warn where haplotypes cross links
   whose segments overlap, as `L a + b + 55M` states. Lengths and positions along
   such a haplotype count the shared sequence twice, and nothing said so. An
