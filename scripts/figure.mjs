@@ -54,7 +54,11 @@ import {
   NOT_LOADED_FILL_COLOR,
   abgrHex,
 } from '@jbrowse/bandage-core/renderer/colorBits'
-import { anchoredAlong } from '@jbrowse/bandage-core/pathAnchoring'
+import {
+  anchoredAlong,
+  isReferenceWalk,
+  pathWalk,
+} from '@jbrowse/bandage-core/pathAnchoring'
 import { keyReferenceName } from '@jbrowse/bandage-core/reference'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
@@ -103,6 +107,108 @@ function geneSource({ file, index, ...rest } = {}) {
   return rest.text === undefined ? undefined : rest
 }
 
+// A gene file of the haplotypes' own contigs: each gene with `refName` the walk
+// it is on, whose contig the file names in full, sample#haplotype#contig, or
+// alone. `missed` holds the file's sequences where none is a walk of the cut
+function haplotypeGenes(graph, { text, format } = {}) {
+  if (text === undefined) {
+    return { genes: [] }
+  }
+  const walks = new Map()
+  for (const path of graph.paths ?? []) {
+    const walk = pathWalk(graph.pathVisits, path)
+    if (!isReferenceWalk(graph, walk)) {
+      walks.set(walk, walk)
+      walks.set(walk.split('#').slice(2).join('#') || walk, walk)
+    }
+  }
+  const read = genesFromText(text, format)
+  const genes = read.flatMap(g => {
+    const walk = walks.get(g.refName)
+    return walk === undefined ? [] : [{ ...g, refName: walk }]
+  })
+  return genes.length > 0
+    ? { genes }
+    : { genes, missed: [...new Set(read.map(g => g.refName))] }
+}
+
+// Those genes where core can pin them. A node off the reference is anchored on
+// one haplotype's contig, which need not be the gene's, so each gene moves to
+// the contig most of its own nodes are anchored on. `onReference` names the
+// genes with under half their bp off the reference, which are left to the
+// reference's own gene file
+function pinnedHaplotypeGenes(graph, genes) {
+  const visits = graph.pathVisits
+  const byWalk = new Map()
+  for (const gene of visits ? genes : []) {
+    const walk = visits.pathIndex(gene.refName)
+    byWalk.set(walk, [...(byWalk.get(walk) ?? []), gene])
+  }
+  const found = new Map(genes.map(g => [g, { bp: 0, contigs: new Map() }]))
+  for (const node of graph.nodes) {
+    const slot = visits?.slot(node.name) ?? -1
+    if (slot < 0 || !node.stable) {
+      continue
+    }
+    const { refName, start: anchor, rank, strand } = node.stable
+    for (let i = visits.offsets[slot]; i < visits.offsets[slot + 1]; i++) {
+      const from = visits.start[i]
+      for (const gene of byWalk.get(visits.path[i]) ?? []) {
+        const a = Math.max(gene.start, from)
+        const b = Math.min(gene.end, from + node.length)
+        if (b <= a) {
+          continue
+        }
+        const known = found.get(gene)
+        known.bp += b - a
+        if (rank === 0) {
+          continue
+        }
+        // a stretch of the walk's pass as the anchor's contig counts it
+        const turned = (visits.strand(i) === '-') !== (strand === '-')
+        const moved = (s, e) =>
+          turned
+            ? {
+                start: anchor + from + node.length - e,
+                end: anchor + from + node.length - s,
+              }
+            : { start: anchor + s - from, end: anchor + e - from }
+        const at = known.contigs.get(refName) ?? { bp: 0, spans: [], exons: [] }
+        known.contigs.set(refName, at)
+        at.bp += b - a
+        at.spans.push(moved(a, b))
+        for (const exon of gene.exons) {
+          const s = Math.max(exon.start, a)
+          const e = Math.min(exon.end, b)
+          if (e > s) {
+            at.exons.push(moved(s, e))
+          }
+        }
+      }
+    }
+  }
+  const pinned = []
+  const onReference = []
+  for (const [gene, { bp, contigs }] of found) {
+    const off = [...contigs.values()].reduce((sum, c) => sum + c.bp, 0)
+    if (bp > 0 && off < bp / 2) {
+      onReference.push(gene.name)
+    } else if (off > 0) {
+      const [refName, { spans, exons }] = [...contigs].toSorted(
+        (x, y) => y[1].bp - x[1].bp,
+      )[0]
+      pinned.push({
+        ...gene,
+        refName,
+        start: Math.min(...spans.map(s => s.start)),
+        end: Math.max(...spans.map(s => s.end)),
+        exons: exons.toSorted((x, y) => x.start - y.start),
+      })
+    }
+  }
+  return { genes: pinned, onReference }
+}
+
 // A row named in full, or every row a prefix such as sample#haplotype begins
 function namesWalk(prefix, name) {
   return (
@@ -142,7 +248,7 @@ function fittedHeight(spec, scene) {
 const tableOf = nodes =>
   typeof nodes === 'string' ? nodeTableFromText(nodes) : undefined
 
-export async function figure(source, name, given, genes, nodes) {
+export async function figure(source, name, given, genes, nodes, ownGenes) {
   const stated = graphSpecOf(given)
   const { graph: read, region, abridged, message } = await held(source, stated)
   const placed = withRegion(stated, region)
@@ -154,7 +260,9 @@ export async function figure(source, name, given, genes, nodes) {
   )
   const pins = geneSource(genes)
   const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
-  const drawn = { genes: pinned.genes, abridged }
+  const haplotypes = haplotypeGenes(graph, ownGenes ?? undefined)
+  const own = pinnedHaplotypeGenes(graph, haplotypes.genes)
+  const drawn = { genes: [...pinned.genes, ...own.genes], abridged }
   let made
   const scene = () =>
     (made ??= figureScene(graph, layout, { spec: placed, ...drawn }))
@@ -169,6 +277,7 @@ export async function figure(source, name, given, genes, nodes) {
     // as JSON, so R reads its lists as lists
     resolved: JSON.stringify(d.meta.spec),
     unbound: pinned.unbound,
+    haplotypeGenes: { missed: haplotypes.missed, onReference: own.onReference },
   }
 }
 

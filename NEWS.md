@@ -1,5 +1,10 @@
 # ggbandage (development version)
 
+- `bandage_layout()` takes `haplotype_genes`, genes on the haplotypes' own
+  contigs, from a GFF3, GTF or BED file or a data frame. Each is outlined and
+  named on the nodes its haplotype walks off the reference, so a further copy of
+  a gene, which Minigraph-Cactus stores as new sequence, has its name: the loop
+  of HG01978#2 at C4 reads `C4A · HG01978#2`
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
   36.0.0
 - A lifted haplotype is thinner along a deletion, where it skips part of the

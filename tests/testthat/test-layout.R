@@ -234,3 +234,65 @@ test_that("a plot makes its node and edge tables once, whatever its layers", {
   expect_equal(kept$edges, edges_of(g))
   expect_equal(kept$nodes, nodes_of(g))
 })
+
+# a graph whose haplotype S#1#c carries a second copy of the reference's node 2
+# as node 4, and T#1#c the same copy by way of a node of its own, 5
+copies <- function(strand = ">", other_strand = strand) {
+  seq <- function(n, base) strrep(base, n)
+  there <- if (strand == ">") c(1, 2, 4, 3) else c(3, 4, 2, 1)
+  other <- if (other_strand == ">") c(1, 2, 4, 5, 3) else c(3, 5, 4, 2, 1)
+  path <- tempfile(fileext = ".gfa")
+  writeLines(c(
+    paste("S", 1:5, c(seq(100, "A"), seq(200, "C"), seq(100, "G"), seq(200, "T"), seq(20, "A")), sep = "\t"),
+    paste("L", c(1, 2, 2, 4, 4, 5), "+", c(2, 3, 4, 3, 5, 3), "+", "0M", sep = "\t"),
+    "W\tREF\t0\tc\t0\t400\t>1>2>3",
+    paste0("W\tS\t1\tcs\t1000\t1600\t", paste0(strand, there, collapse = "")),
+    paste0("W\tT\t1\tct\t5000\t5620\t", paste0(other_strand, other, collapse = ""))
+  ), path)
+  path
+}
+
+test_that("a haplotype's own gene is outlined on the nodes it walks off the reference", {
+  gfa <- copies()
+  own <- data.frame(contig = "S#1#cs", start = 1310, end = 1490, name = "copy2")
+  g <- bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = own)
+  expect_equal(g$genes$gene, "copy2")
+  expect_equal(unique(g$exons$node), "4+")
+  # by the contig alone, from a file, and on a haplotype the shared node is not anchored on
+  bed <- tempfile(fileext = ".bed")
+  writeLines("ct\t5310\t5490\tcopyT", bed)
+  t <- bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = bed)
+  expect_equal(t$genes$gene, "copyT")
+  expect_equal(unique(t$exons$node), "4+")
+  expect_equal(t$exons[c("x", "y")], g$exons[c("x", "y")])
+})
+
+test_that("a gene lands on the same bases whichever way its haplotype and the node's anchor read them", {
+  # node 4's first 50 bp, which each walk has at one place or the other as it reads the node forwards or backwards.
+  # The node is anchored on S, so a gene of T's is moved to S's contig
+  at <- list(S = list(">" = 1300, "<" = 1250), T = list(">" = 5300, "<" = 5270))
+  for (s in c(">", "<")) {
+    for (t in c(">", "<")) {
+      gfa <- copies(s, t)
+      pin <- function(contig, start) {
+        own <- data.frame(contig, start, end = start + 50, name = "x")
+        bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = own)$exons
+      }
+      first <- pin("S#1#cs", at$S[[s]])
+      expect_equal(unique(first$node), "4+")
+      expect_equal(pin("T#1#ct", at$T[[t]])[c("node", "x", "y")], first[c("node", "x", "y")])
+      far <- pin("T#1#ct", at$T[[if (t == ">") "<" else ">"]] + if (t == ">") 180 else -130)
+      expect_false(isTRUE(all.equal(far[c("x", "y")], first[c("x", "y")])))
+    }
+  }
+})
+
+test_that("a haplotype's gene on the reference's nodes is left to `genes`, and a file of other contigs warns", {
+  gfa <- copies()
+  on <- data.frame(contig = "S#1#cs", start = 1110, end = 1290, name = "copy1")
+  expect_message(g <- bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = on), "left to `genes`: copy1", fixed = TRUE)
+  expect_equal(NROW(g$genes), 0)
+  off <- data.frame(contig = "chr9", start = 1, end = 9, name = "x")
+  expect_warning(bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = off), "it has chr9")
+  expect_error(bandage_layout(gfa, haplotype_genes = data.frame(contig = "c")), "no column start, end, name")
+})

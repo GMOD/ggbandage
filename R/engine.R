@@ -225,6 +225,14 @@ walk_origin <- function(walk) {
 #'   names otherwise (a name differing only by a `chr` prefix needs none) and
 #'   whose `names` keep only those genes. [geom_bandage_genes()] draws them,
 #'   and `vignette("genes")` has a worked example
+#' @param haplotype_genes genes on the haplotypes' own contigs, for sequence
+#'   the reference's file does not reach, such as a further copy of a gene:
+#'   path or URL of a GFF3, GTF or BED file, or a data frame with columns
+#'   `contig`, `start` and `end` (0-based, half-open) and `name`. A contig is
+#'   named as in the walk, `"HG01978#2#CM089273.1"` or `"CM089273.1"`. Each gene
+#'   is outlined and named on the nodes its haplotype walks off the reference;
+#'   one that lies mostly on the reference's nodes is left to `genes`, and a
+#'   message names it. The spec's `genes.data.names` keeps genes of both files
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
 #'   one when `NULL`. The spec's `data.haplotypes`
 #' @param unabridged on a walk file, the haplotypes to read in full. Where
@@ -298,7 +306,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
                            ncol = NULL, width = 1000, height = NULL,
                            region = NULL, genes = NULL, haplotypes = NULL,
                            unabridged = "auto", context = NULL,
-                           frequencies = NULL, ...) {
+                           frequencies = NULL, haplotype_genes = NULL, ...) {
   parts <- list(...)
   links <- if (is.null(parts$data$links)) "walked" else parts$data$links
   unabridged <- stated_unabridged(unabridged, !missing(unabridged), parts$data$unabridged)
@@ -311,8 +319,9 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
     haplotypes, unabridged, context, frequencies, parts, table$url
   )
   json <- engine()$call(
-    "(source, name, spec, genes, nodes) => bandage.figure(source, name, spec, genes, nodes).then(JSON.stringify)",
+    "(source, name, spec, genes, nodes, own) => bandage.figure(source, name, spec, genes, nodes, own).then(JSON.stringify)",
     src$source, src$name, spec, gene_source(spec$genes$data), table$text,
+    haplotype_gene_source(haplotype_genes),
     await = TRUE
   )
   d <- jsonlite::fromJSON(json)
@@ -321,6 +330,7 @@ bandage_layout <- function(gfa, layout = "force", walks = NULL, facet = NULL,
   if (!is.null(d$unbound)) {
     warning(unbound_genes(spec$genes$data$url, d$unbound), call. = FALSE)
   }
+  say_haplotype_genes(d$haplotypeGenes)
   d$meta$spec <- jsonlite::fromJSON(d$resolved, simplifyVector = FALSE)
   as_bandage_layout(d, spec)
 }
@@ -497,6 +507,43 @@ gene_source <- function(data) {
     return(c(list(file = data$url, index = data$index, format = format), names))
   }
   c(list(text = read_text(data$url), format = format), names)
+}
+
+# What the engine reads the haplotypes' own genes from: a file's text, or a
+# data frame's rows as BED
+haplotype_gene_source <- function(genes) {
+  if (is.null(genes)) {
+    return(NULL)
+  }
+  if (!is.data.frame(genes)) {
+    return(list(text = read_text(genes), format = gene_format(genes)))
+  }
+  missing <- setdiff(c("contig", "start", "end", "name"), names(genes))
+  if (length(missing)) {
+    stop("haplotype_genes has no column ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  whole <- function(x) format(x, scientific = FALSE, trim = TRUE)
+  rows <- paste(genes$contig, whole(genes$start), whole(genes$end), genes$name, sep = "\t")
+  list(text = paste(rows, collapse = "\n"), format = "bed")
+}
+
+# Warns where no gene of the file is on a haplotype of the cut, and names the
+# genes left to the reference's own file
+say_haplotype_genes <- function(found) {
+  if (length(found$missed)) {
+    warning(
+      "no sequence in haplotype_genes names a haplotype's contig in the graph; it has ",
+      listed(found$missed, 4),
+      ". Name each as its walk does, such as \"HG01978#2#CM089273.1\"",
+      call. = FALSE
+    )
+  }
+  if (length(found$onReference)) {
+    message(
+      "on the reference's nodes, so left to `genes`: ",
+      paste(unique(found$onReference), collapse = ", ")
+    )
+  }
 }
 
 unbound_genes <- function(genes, unbound) {
