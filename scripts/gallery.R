@@ -180,7 +180,7 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
   ),
   figure(
     "gstm1_core", "Core, shell and cloud at GSTM1", "chr1:109,665,000-109,715,000",
-    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes' exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes and that the grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb",
+    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes' exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes on each route, that the 19% loop holds GSTM1 too, unaligned to GRCh38's, and that the grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb",
     r"(gstm1 <- "chr1:109,665,000-109,715,000"
 g <- bandage_layout(walks, region = gstm1, genes = genes, sites = list(small = list(show = TRUE)), width = 730, height = 340)
 classes <- c("cloud, under 5%" = "#e8a33d", "shell, 5 to 95%" = "#3b8bc2", "core, 95% or more" = "grey25")
@@ -206,7 +206,7 @@ graph <- ggplot(g) +
   geom_label(aes(x, y, label = scales::percent(frequency, 1)), data = loops, size = 3.2, fill = "white", linewidth = 0) +
   geom_label(aes(x0, y0, label = scales::percent(share, 1)), data = gap, size = 3.2, fill = "white", linewidth = 0, vjust = 1.4) +
   scale_colour_manual("share of HPRC haplotypes", values = classes, guide = guide_legend(order = 1)) +
-  labs(caption = "Percentages are shares of HPRC haplotypes. The pale green band is GRCh38's path, and the grey edge skips part of it") +
+  labs(caption = "Percentages are shares of HPRC haplotypes on each route. The 19% loop holds GSTM1 too, unaligned to GRCh38's.\nThe pale green band is GRCh38's path, and the grey edge skips part of it") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
   theme(legend.position = "top", plot.caption = element_text(hjust = 0.5, size = 10))
@@ -231,9 +231,13 @@ graph / split + plot_layout(heights = c(5, 1)))",
       "  second loop; the rest is small variants, too short to see at this size",
       "- `sites = list(small = list(show = TRUE))` draws every node, so the bar counts the bp of",
       "  the small variants a default layout leaves out",
-      "- The labels give the share of haplotypes on each route: 16% walk GSTM1's loop",
-      "  and 84% the grey edge past it. Most of the 19% on the second loop reach it by",
-      "  the grey edge, and the rest of the grey edge's haplotypes walk neither loop",
+      "- The labels give the share of haplotypes on each route: 16% walk GRCh38's GSTM1",
+      "  loop and 84% the grey edge past it. Most of the 19% on the second loop reach it",
+      "  by the grey edge, and the rest of the grey edge's haplotypes walk neither loop",
+      "- The second loop is GSTM1 too, so the 84% are not haplotypes without the gene.",
+      "  minimap2 finds GSTM1 at 97% identity or more in the GenBank sequence of 155 of",
+      "  458 haplotypes, 34%. The graph draws 71 of them on GRCh38's loop and 84 on the",
+      "  second, because Minigraph-Cactus did not align those copies to GRCh38's",
       "- The snippet counts the grey edge's haplotypes from their walk rows: a row",
       "  takes it where one stretch on GRCh38's path jumps straight to the next across",
       "  the most GRCh38 sequence any row skips",
@@ -328,7 +332,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
   ),
   figure(
     "own_colours", "Your own colours: GSTM1 and the edge most haplotypes take past it", "chr1:109,665,000-109,715,000",
-    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop.",
+    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop and that the 19% loop holds GSTM1 too.",
     r"(gstm1 <- "chr1:109,665,000-109,715,000"
 g <- bandage_layout(walks, region = gstm1, genes = genes, width = 670, height = 380)
 loops <- g$nodes[g$nodes$frequency > 0.05 & g$nodes$frequency < 0.5 & g$nodes$length > 400, ]
@@ -343,7 +347,7 @@ ggplot(g) +
   scale_colour_viridis_c(share, option = "mako", direction = -1, end = 0.9, labels = scales::label_percent()) +
   scale_linewidth(share, range = c(0.4, 3.5), labels = scales::label_percent()) +
   guides(colour = guide_legend(order = 1), linewidth = guide_legend(order = 1)) +
-  labs(caption = "The light grey edge across the middle skips GRCh38's GSTM1 loop") +
+  labs(caption = "The light grey edge across the middle skips GRCh38's GSTM1 loop. The 19% loop holds GSTM1 too") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
   theme(legend.position = "bottom", legend.title = element_text(size = 9), plot.caption = element_text(hjust = 0.5)))",
@@ -354,9 +358,9 @@ ggplot(g) +
       "- Of 465 walks, 71 run GRCh38's GSTM1 loop, 84 the non-reference loop beside it",
       "  and 2 both. The 84 reach the second loop by the grey edge past GSTM1's loop,",
       "  and the other 308 take that edge and walk neither loop.",
-      "- Across the region, a walk through one of the loops is 18 kb longer than one",
-      "  that walks neither, the length of GRCh38's GSTM1 loop, so the second loop is most",
-      "  likely GSTM1 too, a copy the graph did not align to GRCh38's.",
+      "- The second loop is GSTM1 too, a copy the graph did not align to GRCh38's: every",
+      "  haplotype on it has the gene by alignment of its GenBank sequence, and is 18 kb",
+      "  longer across the region than one that walks neither loop.",
       "- The snippet draws the edges that skip GRCh38 sequence after the nodes, as",
       "  `autoplot()` does, so none hides under the nodes it skips."
     )
