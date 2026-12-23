@@ -238,18 +238,52 @@ haplotype rows below, from 474 kb to 146 kb, have none
 - Where two names would overlap, one is left out. Narrow the genes with
   `names` to choose which are named
 
+## Genes on a haplotype’s own sequence
+
+A gene file of the reference names nothing on sequence the reference
+lacks. HG01978#2 has three copies of C4 and GRCh38 has two, and
+Minigraph-Cactus stores the third as new sequence, so it is drawn as a
+loop with no gene on it. Pass the haplotype’s own genes as
+`haplotype_genes` to outline and name them there:
+
+``` r
+
+walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
+own <- data.frame(
+  contig = "HG01978#2#CM089273.1",
+  start = c(31914379, 31947070, 31979808),
+  end = c(31935004, 31967695, 32000433),
+  name = c("C4A", "C4B", "C4B")
+)
+g <- bandage_layout(
+  walks,
+  region = "chr6:31,972,047-32,055,647", haplotypes = "HG01978#2",
+  walks = c("GRCh38", "HG01978#2"), haplotype_genes = own,
+  genes = list(data = list(url = genes, names = c("C4A", "C4B"))), width = 900, height = 260
+)
+autoplot(g)
+```
+
+- `haplotype_genes` is a data frame, or a GFF3, GTF or BED file, whose
+  sequences are named as in the walk, `HG01978#2#CM089273.1`, or by the
+  contig alone. Positions are on the contig, 0-based in a data frame
+- The label is the gene’s name and its haplotype, `C4A · HG01978#2`
+- A gene that lies mostly on the reference’s nodes, as this haplotype’s
+  other two copies do, is left to `genes`, and a message names it
+- The genes here are from aligning the RefSeq mRNAs of C4A and C4B to
+  the haplotype’s GenBank sequence with minimap2, which owes nothing to
+  the graph. The name of a gene in a repeat should come from the
+  sequence, since a graph can align a copy to the wrong one or to none
+
 ## Limitations
 
 - **Nodes are not coloured by gene.** Genes are drawn as outlines and
   labels over the node colours
-- **Genes stay on the reference.** A node on an alternate allele gets no
-  outline, even where a haplotype has the same exon there, and the walk
-  rows of the other haplotypes get no boxes. ggbandage draws the genes
-  of the file you pass, on the reference, and does not lift them onto
-  other haplotypes. Per-haplotype gene tracks can be made by lifting the
-  reference’s genes onto each assembly with
-  [Liftoff](https://github.com/agshumate/Liftoff). JBrowse’s [C. elegans
-  pangenome
+- **ggbandage finds no genes itself.** It draws the files you pass:
+  `genes` on the reference, and `haplotype_genes` on sequence off it. A
+  haplotype’s genes can be made by lifting the reference’s onto each
+  assembly with [Liftoff](https://github.com/agshumate/Liftoff).
+  JBrowse’s [C. elegans pangenome
   tutorial](https://jbrowse.org/jb2/docs/tutorials/pangenome_celegans/#lane-genes)
   does that for 39 strains and colours each lifted gene by its identity
   to the reference gene. A lifted gene is the reference’s model placed
