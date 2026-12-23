@@ -8,8 +8,14 @@
   the nodes its haplotype walks off the reference, so a further copy of
   a gene, which Minigraph-Cactus stores as new sequence, has its name:
   the loop of HG01978#2 at C4 reads `C4A · HG01978#2`
+- On a graph with a reference, the force-directed layout hangs each
+  small variant on the reference as an open loop, where it could fold
+  into a hook and bend the reference, and an inversion’s loop is open.
+  What counts as small depends on `width` and `height`, so a figure of
+  another size can take another shape, where only its scale changed
+  before
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 37.0.0
+  `@jbrowse/bandage-core` 39.0.0
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
