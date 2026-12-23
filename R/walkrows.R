@@ -94,6 +94,7 @@ bandage_walk_rows <- function(gfa, region = NULL, haplotypes = NULL,
   d <- jsonlite::fromJSON(d)
   say_length_only(d$message)
   warn_unmatched(d)
+  if (length(d$overlaps)) warning(d$overlaps, call. = FALSE)
   if (length(d$referenceMissed)) {
     warning(sprintf(
       "reference = \"%s\" %s: the rows are drawn against %s",

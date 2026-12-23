@@ -15,8 +15,8 @@ importers:
         specifier: 3.13.2
         version: 3.13.2
       '@jbrowse/bandage-core':
-        specifier: ^36.0.0
-        version: 36.0.0
+        specifier: ^37.0.0
+        version: 37.0.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -202,8 +202,8 @@ packages:
     resolution: {integrity: sha512-Dgsk1XntAeKpZOyjqp1lMEbu2OYKD/M0w5TbXrLaPRCsRQGnmQr2kYrTfw6n1c6BYGli2u5bgagTKaA5LK/kaQ==}
     engines: {node: '>=20'}
 
-  '@gmod/gfa@1.1.0':
-    resolution: {integrity: sha512-Vpza0jyB/2ByWamj8w0XhMuuV6Ba9gppqzdbKCzazQZF2B6cfF9J6XQYVh+2tsVSF8FehcQei/lcs/7D0RcPgw==}
+  '@gmod/gfa@1.2.0':
+    resolution: {integrity: sha512-E68MnmRId2wj7ePBtWmQn0blj2T3gt3AtoSRe/W6LKEuONmDSHuUcafvGZpn7TWY/YF49iggQXcUByrj8SIEHg==}
 
   '@gmod/shared-read-cache@2.1.0':
     resolution: {integrity: sha512-AyiUt0hiEGl7lWc1fuigbXR/RToIw3h72dalaRoSNau9WL9ux9rEfkcsXDYTgSDudehfAEQac1jTvn2zrfnELQ==}
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.2':
     resolution: {integrity: sha512-S/WIZb1fs5cqpKGFXrrBLdbzQA3PBh7YYz3so0HqnRup3iNf5oT8/tCXlkvVflpDkxIt2+knzLQ6k4+uwcARoA==}
 
-  '@jbrowse/bandage-core@36.0.0':
-    resolution: {integrity: sha512-dwG2I/HnaKUCRqw0fNmNrdqxu217IVockAq4eHgp7YbD9M4IhX3t2+3Y4BEgFSMAq6QTkoON9jNMyPI+lyOpmQ==}
+  '@jbrowse/bandage-core@37.0.0':
+    resolution: {integrity: sha512-5p7IThKr5NlOT6jgvXSx7onbzuUou9nCGZ4I54aoXS/nNPmcW+GnsK5gUU5X0TCr8bmIhbZOliDhY0/ZJh04cQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -231,8 +231,8 @@ packages:
     resolution: {integrity: sha512-zToC0THd94TGr4cWMp9eOCRB8eeN004ncajZzVOoM8WEWV90YMTX5SX9zY6Nk1hhY7ASKWnfOmguXt7SoXaLzw==}
     engines: {node: '>=22'}
 
-  '@jbrowse/tubemap-core@7.1.1':
-    resolution: {integrity: sha512-S6jtSSB6TdbrUzGOfW6inJTaV2ME5lifhKeAG/cZ3sSwOxl6ensakniD00O+XszxXe6UfltXYza7Iv8oZ/obWA==}
+  '@jbrowse/tubemap-core@9.0.0':
+    resolution: {integrity: sha512-3meLdlLkU7iEvkz744KZOSCcmmZy7ITPd2YrHq0+yLfTRSR/ewVOMQMYWS+e04/hYxeUvGYstptkqp3wMpi77g==}
 
   '@oxfmt/binding-android-arm-eabi@0.83.0':
     resolution: {integrity: sha512-4VohJpL1r/O4fGE1jMOQvyDIAw59BTcQP/Y2k4McA+3TuI0xLX8osXPm5q18+B6KrMJ7xhPWiVgcYKQbkCBfPA==}
@@ -680,7 +680,7 @@ snapshots:
       '@gmod/shared-read-cache': 2.1.0
       generic-filehandle2: 2.7.3
 
-  '@gmod/gfa@1.1.0': {}
+  '@gmod/gfa@1.2.0': {}
 
   '@gmod/shared-read-cache@2.1.0': {}
 
@@ -691,16 +691,16 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.3
 
-  '@jbrowse/bandage-core@36.0.0':
+  '@jbrowse/bandage-core@37.0.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
-      '@gmod/gfa': 1.1.0
+      '@gmod/gfa': 1.2.0
       '@gmod/gfa-tabix': 14.4.1
       '@gmod/tabix': 3.13.2
       '@jbrowse/graph-fmmm-layout': 1.2.1
       '@jbrowse/graph-fold': 5.0.0
       '@jbrowse/graph-stress-layout': 1.1.0
-      '@jbrowse/tubemap-core': 7.1.1
+      '@jbrowse/tubemap-core': 9.0.0
 
   '@jbrowse/graph-fmmm-layout@1.2.1': {}
 
@@ -710,7 +710,7 @@ snapshots:
 
   '@jbrowse/quick-lru@8.0.0': {}
 
-  '@jbrowse/tubemap-core@7.1.1': {}
+  '@jbrowse/tubemap-core@9.0.0': {}
 
   '@oxfmt/binding-android-arm-eabi@0.83.0':
     optional: true

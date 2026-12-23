@@ -20,6 +20,7 @@ import {
   statedSpec as onlyStated,
 } from '@jbrowse/bandage-core/grammar/defaults'
 import { graphSpecOf } from '@jbrowse/bandage-core/grammar/read'
+import { walkOverlapsText } from '@jbrowse/bandage-core/graphLabels'
 import {
   UNIFORM_COLOR,
   compileColorScale,
@@ -404,6 +405,7 @@ export async function walkRows(source, name, given, join, genes) {
       h => !cut.rows.some(r => namesWalk(h, r.name)),
     ),
     walkNames: [cut.reference, ...cut.rows].map(r => r.name),
+    overlaps: graph.walkOverlaps ? walkOverlapsText(graph.walkOverlaps) : null,
     // the key's words, as bandage-core's walk rows key gives them: a gap
     // with no cause is a GFA's walk between two of its pieces
     causes: {
