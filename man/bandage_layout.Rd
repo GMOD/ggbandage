@@ -61,7 +61,10 @@ is that pane in the drawing's units, \code{x} and \code{y} limits, which
 \link[=autoplot.bandage_layout]{autoplot()} draws as the panel. Give the size
 the panel is drawn at: a node's length and a gene's name are written in
 10 and 11 px text, which only at that size stand where bandage-core left
-room for them, and \code{width} decides whether strand arrows show. Under
+room for them, and \code{width} decides whether strand arrows show. On a graph
+with a reference, the force layout shapes only what is large enough at
+that size and hangs each smaller variant on the reference, so a new size
+can change the drawing's shape. Under
 \code{layout = list(engine = "stress")} the layout keeps what lies beside the
 reference clear of it at \code{width} by \code{height}, and a compressing \code{spread}
 sizes its shortest nodes for \code{width}. With no \code{height}, the pane is as

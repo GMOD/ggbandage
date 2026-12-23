@@ -70,27 +70,27 @@ autoplot(rows))",
   ),
   figure(
     "cyp2d6_deletion", "CYP2D6 deletion as a black edge past the gene", "chr22:42,118,000-42,136,000",
-    "Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the upper left to magenta at CYP2D7, exons outlined in gold: GRCh38 runs down the left past NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a black edge labelled 12.2 kb arches from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter black edge before NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops off the reference at the left and the right",
+    "Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the upper left to magenta at CYP2D7, exons outlined in gold: GRCh38 runs down the left past NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a black edge labelled 12.2 kb arches from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter black edge before NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops, one below the reference at the left and several off it at the right",
     r"(g <- bandage_layout(index, region = "chr22:42,118,000-42,136,000", genes = genes, width = 840, height = 400)
 autoplot(g))",
     width = 9, height = 5, readme = TRUE
   ),
   figure(
     "kiv2_overlay", "KIV-2 expansions as loops off GRCh38", "chr6:160,616,004-160,646,753",
-    "Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs straight from left to right, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one narrow loop near the right, with a boxed letter A at its tip, the nodes of block A. Of the three walks shown, only HG00133 runs the long loop at the right and the small loop near the left, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length and in the rows below, not in the number of loops. Walk rows below, each on its walk's ramp under a grey strip where it runs on the GRCh38 path, give the lengths: GRCh38 31 kb, HG00133 164 kb and HG00097 53 kb, with block A outlined in both",
+    "Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs right and then turns up, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one small round loop at the turn, with a boxed letter A on it, the nodes of block A. Of the three walks shown, only HG00133 runs the long loop at the lower right and the tiny loop half way along the first stretch, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length and in the rows below, not in the number of loops. Walk rows below, each on its walk's ramp under a grey strip where it runs on the GRCh38 path, give the lengths: GRCh38 31 kb, HG00133 164 kb and HG00097 53 kb, with block A outlined in both",
     r"(haps <- c("HG00133#2", "HG00097#1")
 progress <- lapply(c("GRCh38", haps), function(w) list(name = w, encoding = list(color = list(field = "progress"))))
-g <- bandage_layout(walks, region = kiv2, haplotypes = haps, walks = progress, context = 30000, width = 580, height = 240)
+g <- bandage_layout(walks, region = kiv2, haplotypes = haps, walks = progress, context = 15000, width = 580, height = 330)
 rows <- bandage_walk_rows(walks, kiv2, haplotypes = haps)
 steps <- bandage_walk_steps(walks, kiv2, haplotypes = haps)
-(autoplot(g) + geom_bandage_blocks(rows, steps)) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(1.6, 1)))",
-    width = 7, height = 6.5, readme = TRUE,
+(autoplot(g) + geom_bandage_blocks(rows, steps)) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(2.3, 1)))",
+    width = 7, height = 7.5, readme = TRUE,
     note = c(
       "- `geom_bandage_blocks()` letters each block of the walk rows on the graph, at",
       "  the block's node furthest from the middle, so block A in the rows is the",
       "  loop HG00133 and HG00097 share. It finds the block's nodes from",
       "  `bandage_walk_steps()`",
-      "- `context = 30000` keeps 30 kb of GRCh38 past each end of the region, so the",
+      "- `context = 15000` keeps 15 kb of GRCh38 past each end of the region, so the",
       "  reference runs in straight before it reaches the array",
       "- Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as",
       "  extra turns round one copy, so read an expansion from a loop's length and the",
@@ -134,7 +134,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
   ),
   figure(
     "c4_two_graphs", "C4 in two graph builders, the same haplotype in each", "chr6:31,972,047-32,055,647",
-    "Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in blue, under a bracket for each C4 copy, labelled with its length: copy 1 orange from 8.5 to 41 kb, 31.5 kb; copy 2 indigo to 74 kb, 32.6 kb; and copy 3 olive to 107 kb, 29.1 kb. Left, titled Minigraph-Cactus lays the three copies out in a line, the HPRC walk file's C4 with GRCh38 in grey: copy 1 is an orange loop off GRCh38's path at the lower left, labelled beside it, copy 2 starts indigo on the loop's last stretch and runs along GRCh38's line past C4A, and copy 3 runs olive on along it past C4B to the right, with arrowheads pointing the way the walk runs. Right, titled syng folds them onto one ring, the impg syng graph: orange, indigo and olive threads run side by side round one ring, with C4A and C4B named at its left where a small loop leaves it, each thread labelled with its copy, and the walk's flanks leave the ring in blue",
+    "Two graphs over one bar. The bar shows HG01978#2 along its 116 kb in blue, under a bracket for each C4 copy, labelled with its length: copy 1 orange from 8.5 to 41 kb, 31.5 kb; copy 2 indigo to 74 kb, 32.6 kb; and copy 3 olive to 107 kb, 29.1 kb. Left, titled Minigraph-Cactus lays the three copies out in a line, the HPRC walk file's C4 with GRCh38 in grey: copy 1 is an orange loop below GRCh38's path at the left, copy 2 starts indigo on the loop's last stretch and runs along GRCh38's line past C4A, and copy 3 runs olive on along it past C4B to the right, with arrowheads pointing the way the walk runs. Right, titled syng folds them onto one ring, the impg syng graph: orange, indigo and olive threads run side by side round one ring, with C4A and C4B named at its left where a small loop leaves it, each thread labelled with its copy, and the walk's flanks leave the ring in blue",
     r"(c4 <- "chr6:31,972,047-32,055,647"
 hap <- "HG01978#2"
 lift <- function(reference, passes) {
@@ -249,7 +249,7 @@ graph / split + plot_layout(heights = c(5, 1)))",
   ),
   figure(
     "yeast_loops", "Loops in six yeast strains, each in its strain's colour", "S. cerevisiae chrI, CKB 140-172 kb",
-    "Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain's colour, and the rest are grey. On the left two loops leave CKB's path at one point, ASB's 12.5 kb in yellow and ALI's 5.6 kb in red, with a 333 bp CLL insertion there. On the right CNT's 5.7 kb loop is magenta, and CKB's path splits into a lower arc, with ASB's 2.7 kb loop on it in yellow, and an upper arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label is in its strain's colour",
+    "Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain's colour, and the rest are grey. On the left two loops leave CKB's path at one point, ASB's 12.5 kb in yellow and ALI's 5.6 kb in red, with a 333 bp CLL insertion there. On the right CNT's 5.7 kb loop is magenta, and CKB's path splits into an upper arc, with ASB's 2.7 kb loop on it in yellow, and a lower arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label is in its strain's colour",
     r"(yeast <- system.file("extdata", "yeast-chr1-insertions.gfa.gz", package = "ggbandage")
 strains <- c("ALI", "ASB", "ASN", "CLL", "CMF", "CNT")
 by_strain <- list(field = "sample", scale = list(domain = strains, unknown = "#a3a3a3"))
@@ -379,14 +379,14 @@ autoplot(g))",
   ),
   figure(
     "kiv2_exons", "KIV-2 from the segment index, with LPA's exons", "chr6:160,616,004-160,646,753",
-    "Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the upper right, LPA's exons outlined in gold: GRCh38's nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest, 68.4 kb, arching over the rest. Two black edges skip reference sequence, one from the orange stretch across to the blue ones, 22.2 kb, and a shorter one on to the purple ones",
+    "Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the right, LPA's exons outlined in gold: GRCh38's nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest, 68.4 kb, hanging far below the rest. Two black edges skip reference sequence, one from the orange stretch across to the blue ones, 22.2 kb, and a shorter one on to the purple ones",
     r"(g <- bandage_layout(index, region = kiv2, genes = genes, width = 840, height = 400)
 autoplot(g))",
     width = 9, height = 5
   ),
   figure(
     "c4_genes", "C4A and C4B force-directed, with their genes", "chr6:31,978,000-32,040,000",
-    "Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a black edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below C4A and one below C4B",
+    "Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a black edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below the approach to C4A and one beside C4B",
     r"(g <- bandage_layout(
   index,
   region = "chr6:31,978,000-32,040,000", genes = genes, width = 840, height = 400

@@ -204,7 +204,10 @@ walk_origin <- function(walk) {
 #'   [autoplot()][autoplot.bandage_layout] draws as the panel. Give the size
 #'   the panel is drawn at: a node's length and a gene's name are written in
 #'   10 and 11 px text, which only at that size stand where bandage-core left
-#'   room for them, and `width` decides whether strand arrows show. Under
+#'   room for them, and `width` decides whether strand arrows show. On a graph
+#'   with a reference, the force layout shapes only what is large enough at
+#'   that size and hangs each smaller variant on the reference, so a new size
+#'   can change the drawing's shape. Under
 #'   `layout = list(engine = "stress")` the layout keeps what lies beside the
 #'   reference clear of it at `width` by `height`, and a compressing `spread`
 #'   sizes its shortest nodes for `width`. With no `height`, the pane is as

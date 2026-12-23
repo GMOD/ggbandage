@@ -5,9 +5,9 @@ lifted <- c("K12#1#chr:1004500-1004961", "IAI39#1#chr:2249412-2249872")
 
 # bandage-core folds a site that would draw under 2π node thicknesses, 37.7 px
 # at the default 6 px, and leaves out its nodes. At the default 1000 by 800 px
-# that is 18 nodes and 1 skip under 22 bp, the 1 bp alleles, the two-node site
+# that is 18 nodes and 1 skip under 21 bp, the 1 bp alleles, the two-node site
 # 13+,15+ and the skip 37; a thumbnail a fifth that size leaves out the same
-# under 164 bp
+# under 157 bp
 thumbnail <- function(...) bandage_layout(pggb, ..., width = 200, height = 160)
 
 drawn_keys <- function(plot, width, side = "top") {
@@ -83,7 +83,7 @@ test_that("under compress the key says lengths are not to scale", {
 
 test_that("no key line says what the drawing leaves out as too small, bare or faceted; the layout's meta says it", {
   bare <- thumbnail(walks = lifted)
-  expect_equal(bare$meta$notDrawn, "18 nodes and 1 skip under 164 bp not drawn")
+  expect_equal(bare$meta$notDrawn, "18 nodes and 1 skip under 157 bp not drawn")
   expect_false(any(grepl("not drawn", bare$graph_key$text)))
   expect_false(any(grepl("not drawn", drawn_keys(ggplot2::autoplot(bare), 8)$labels)))
   faceted <- thumbnail(walks = lifted, facet = "walk")
@@ -91,7 +91,7 @@ test_that("no key line says what the drawing leaves out as too small, bare or fa
   drawn <- thumbnail(walks = lifted, sites = list(small = list(show = TRUE)))
   expect_equal(drawn$meta$notDrawn, "1 skip under 2 bp not drawn")
   full <- bandage_layout(pggb, walks = lifted)
-  expect_equal(full$meta$notDrawn, "18 nodes and 1 skip under 22 bp not drawn")
+  expect_equal(full$meta$notDrawn, "18 nodes and 1 skip under 21 bp not drawn")
   expect_equal(nrow(full$sites), 18)
 })
 
@@ -167,7 +167,7 @@ test_that("printed, a layout counts the nodes and links it draws and says what i
     utils::capture.output(print(hidden)),
     c(
       sprintf("<bandage_layout> 36 nodes and 35 links drawn, 1 panel(s), %s", hidden$meta$generator),
-      '18 nodes and 1 skip under 164 bp not drawn; sites = list(small = list(show = TRUE)) draws the nodes'
+      '18 nodes and 1 skip under 157 bp not drawn; sites = list(small = list(show = TRUE)) draws the nodes'
     )
   )
   drawn <- thumbnail(sites = list(small = list(show = TRUE)))
@@ -602,8 +602,8 @@ test_that("a link turning strand against the reference is painted over the nodes
 
 # The reference steps B against its id; alt joins A to C against C's, a link
 # bandage-core paints over the nodes for turning strand against the reference.
-# The force layout lays A, B and C end to end on one line, and links 0 and 1
-# along them, so core paints those over the nodes too.
+# The force layout opens the inversion's loop, so links 0 and 1 lie clear of the
+# nodes and are painted under them.
 test_that("figure data's turn puts a link turning strand against the reference over the nodes", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
@@ -614,10 +614,7 @@ test_that("figure data's turn puts a link turning strand against the reference o
   ), gfa)
   g <- bandage_layout(gfa, sites = list(small = list(show = TRUE)))
   expect_equal(unique(g$edges$edge[g$edges$turn]), 2)
-  expect_equal(unique(g$edges$edge[g$edges$along]), c(0, 1))
-  expect_equal(unique(geom_bandage_edges(data = g, over_nodes = TRUE)$data$edge), c(0, 1, 2))
-  expect_equal(nrow(geom_bandage_edges(data = g, over_nodes = FALSE)$data), 0)
-  g$edges$along <- FALSE
+  expect_false(any(g$edges$along))
   expect_equal(unique(geom_bandage_edges(data = g, over_nodes = TRUE)$data$edge), 2)
   expect_setequal(unique(geom_bandage_edges(data = g, over_nodes = FALSE)$data$edge), c(0, 1))
 })
@@ -641,7 +638,8 @@ test_that("a plain link figure data marks along is painted over the nodes, and f
 # the background, drawn before every row the lift keeps
 test_that("what a lift fades is drawn first, one layer under the rest, opaque in its colour mixed with the background", {
   g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
-  expect_equal(sum(!g$nodes$lifted), 178)
+  faded <- sum(!g$nodes$lifted)
+  expect_length(unique(g$nodes$node[!g$nodes$lifted]), 45)
   expect_equal(sum(!g$edges$lifted), 16)
   expect_equal(unique(g$nodes$fade[!g$nodes$lifted]), 0.3)
   p <- ggplot2::autoplot(g)
@@ -650,7 +648,7 @@ test_that("what a lift fades is drawn first, one layer under the rest, opaque in
   layer_rows <- function(i) nrow(ggplot2::layer_data(p, i))
   nodes <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandageNodes"), TRUE))
   faded_nodes <- intersect(nodes, which(tagged %in% FALSE))
-  expect_equal(sum(vapply(faded_nodes, layer_rows, 1)), 178)
+  expect_equal(sum(vapply(faded_nodes, layer_rows, 1)), faded)
   n <- do.call(rbind, lapply(faded_nodes, function(i) {
     d <- ggplot2::layer_data(p, i)
     if (nrow(d)) d[c("colour", "alpha", "fade")]
@@ -667,7 +665,7 @@ test_that("a colour mapped with aes() fades after the scale maps it, as core fad
   g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
   p <- ggplot2::ggplot(g) + geom_bandage_nodes(ggplot2::aes(colour = depth), lifted = FALSE) + scale_colour_bandage_depth()
   d <- ggplot2::layer_data(p)
-  expect_equal(nrow(d), 178)
+  expect_equal(nrow(d), sum(!g$nodes$lifted))
   depth <- geom_bandage_nodes(data = g, lifted = FALSE)$data$depth
   limits <- range(g$nodes$depth[!g$nodes$lifted])
   scaled <- core_colours(list(scheme = "depth", domainMin = limits[1], domainMax = limits[2]), depth)
