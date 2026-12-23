@@ -298,9 +298,12 @@ GRCh38 walks them twice</li>
 <li>HG01106#1 walks the RHD loop twice, so it has a second RHD; it is 69
 kb longer than grch38. A walk that steps a node again draws a thread for
 each time through it, so the loop carries two blue threads</li>
-<li>Six of the 18 other haplotypes span about 132 kb. They walk the
+<li>Five of the 18 other haplotypes span about 132 kb. They walk the
 boxes once and skip RHD, the deletion that most often makes blood
 RhD-negative. HG01258#2, in purple, is one</li>
+<li>HG03688#1’s walk is as short, but that haplotype has RHD: impg left
+the last 70 kb of its 202 kb out of the graph, so its walk stops after
+RHD</li>
 </ul>
 <div class="float">
 <img src="gallery/syng_rhd.png" alt="Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb (+69 kb) and HG01258#2 132 kb (−70 kb)"><div class="figcaption">Force-directed syng graph of RHD with RHD,
@@ -422,9 +425,14 @@ at this size</li>
 node, so the bar counts the bp of the small variants a default layout
 leaves out</li>
 <li>The labels give the share of haplotypes on each route: 16% walk
-GSTM1’s loop and 84% the grey edge past it. Most of the 19% on the
-second loop reach it by the grey edge, and the rest of the grey edge’s
-haplotypes walk neither loop</li>
+GRCh38’s GSTM1 loop and 84% the grey edge past it. Most of the 19% on
+the second loop reach it by the grey edge, and the rest of the grey
+edge’s haplotypes walk neither loop</li>
+<li>The second loop is GSTM1 too, so the 84% are not haplotypes without
+the gene. minimap2 finds GSTM1 at 97% identity or more in the GenBank
+sequence of 155 of 458 haplotypes, 34%. The graph draws 71 of them on
+GRCh38’s loop and 84 on the second, because Minigraph-Cactus did not
+align those copies to GRCh38’s</li>
 <li>The snippet counts the grey edge’s haplotypes from their walk rows:
 a row takes it where one stretch on GRCh38’s path jumps straight to the
 next across the most GRCh38 sequence any row skips</li>
@@ -435,7 +443,7 @@ without GSTM1 the grey edge would be the common route and the GSTM1 loop
 an insertion</li>
 </ul>
 <div class="float">
-<img src="gallery/gstm1_core.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38’s path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes’ exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1’s loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1’s loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb"><div class="figcaption">The GSTM1 locus cut from the walk file with all
+<img src="gallery/gstm1_core.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38’s path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes’ exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1’s loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1’s loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes on each route, that the 19% loop holds GSTM1 too, unaligned to GRCh38’s, and that the grey edge skips part of GRCh38’s path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb"><div class="figcaption">The GSTM1 locus cut from the walk file with all
 HPRC haplotypes, force-directed, each node coloured by the share of
 haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%,
 blue; cloud, under 5%, orange. A pale green band under the nodes marks
@@ -447,9 +455,10 @@ labelled 19%, are blue shell, and a small orange loop hangs off the
 second. A solid light grey edge off the green band, a little narrower
 than the charcoal strands, skips GSTM1’s loop, lands where the second
 loop hangs, and is labelled 84%. The caption says the percentages are
-shares of HPRC haplotypes and that the grey edge skips part of GRCh38’s
-path, and a bar below splits the graph’s bp into 43% core, 34 kb, 47%
-shell, 37 kb, and 9% cloud, 7 kb</div>
+shares of HPRC haplotypes on each route, that the 19% loop holds GSTM1
+too, unaligned to GRCh38’s, and that the grey edge skips part of
+GRCh38’s path, and a bar below splits the graph’s bp into 43% core, 34
+kb, 47% shell, 37 kb, and 9% cloud, 7 kb</div>
 </div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -484,7 +493,7 @@ shell, 37 kb, and 9% cloud, 7 kb</div>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="va">frequency</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">loops</span>, size <span class="op">=</span> <span class="fl">3.2</span>, fill <span class="op">=</span> <span class="st">"white"</span>, linewidth <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html" class="external-link">geom_label</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x0</span>, <span class="va">y0</span>, label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="va">share</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">gap</span>, size <span class="op">=</span> <span class="fl">3.2</span>, fill <span class="op">=</span> <span class="st">"white"</span>, linewidth <span class="op">=</span> <span class="fl">0</span>, vjust <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span><span class="st">"share of HPRC haplotypes"</span>, values <span class="op">=</span> <span class="va">classes</span>, guide <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Percentages are shares of HPRC haplotypes. The pale green band is GRCh38's path, and the grey edge skips part of it"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"Percentages are shares of HPRC haplotypes on each route. The 19% loop holds GSTM1 too, unaligned to GRCh38's.\nThe pale green band is GRCh38's path, and the grey edge skips part of it"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">x</span>, ylim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">y</span>, expand <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span>, plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="fl">0.5</span>, size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
@@ -661,16 +670,16 @@ count.</li>
 beside it and 2 both. The 84 reach the second loop by the grey edge past
 GSTM1’s loop, and the other 308 take that edge and walk neither
 loop.</li>
-<li>Across the region, a walk through one of the loops is 18 kb longer
-than one that walks neither, the length of GRCh38’s GSTM1 loop, so the
-second loop is most likely GSTM1 too, a copy the graph did not align to
-GRCh38’s.</li>
+<li>The second loop is GSTM1 too, a copy the graph did not align to
+GRCh38’s: every haplotype on it has the gene by alignment of its GenBank
+sequence, and is 18 kb longer across the region than one that walks
+neither loop.</li>
 <li>The snippet draws the edges that skip GRCh38 sequence after the
 nodes, as <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> does, so none hides under the nodes it
 skips.</li>
 </ul>
 <div class="float">
-<img src="gallery/own_colours.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1’s loop and lands where the second loop hangs. A caption says that edge skips GRCh38’s GSTM1 loop."><div class="figcaption">The GSTM1 locus cut from the walk file with all
+<img src="gallery/own_colours.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1’s loop and lands where the second loop hangs. A caption says that edge skips GRCh38’s GSTM1 loop and that the 19% loop holds GSTM1 too."><div class="figcaption">The GSTM1 locus cut from the walk file with all
 HPRC haplotypes, force-directed and drawn with plain ggplot2 layers:
 light grey edges, exons outlined in orange, and each node coloured and
 sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run
@@ -679,7 +688,7 @@ off them as a thin pale loop labelled 16%, beside a second pale loop of
 non-reference sequence labelled 19%, and most haplotypes take the solid
 light grey edge, narrower than the black strands, that skips GSTM1’s
 loop and lands where the second loop hangs. A caption says that edge
-skips GRCh38’s GSTM1 loop.</div>
+skips GRCh38’s GSTM1 loop and that the 19% loop holds GSTM1 too.</div>
 </div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -702,7 +711,7 @@ skips GRCh38’s GSTM1 loop.</div>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_colour_viridis_c</a></span><span class="op">(</span><span class="va">share</span>, option <span class="op">=</span> <span class="st">"mako"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, end <span class="op">=</span> <span class="fl">0.9</span>, labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_linewidth.html" class="external-link">scale_linewidth</a></span><span class="op">(</span><span class="va">share</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">3.5</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The light grey edge across the middle skips GRCh38's GSTM1 loop"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The light grey edge across the middle skips GRCh38's GSTM1 loop. The 19% loop holds GSTM1 too"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">x</span>, ylim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">y</span>, expand <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>, legend.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>, plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
