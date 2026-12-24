@@ -9,23 +9,30 @@ Rows stack in the order given, GRCh38 first. Writes into the directory <prefix>:
                   one      the row above matches this stretch best in one place
                   several  another place matches it as well, within CLOSE; the best-scoring one is drawn
                   array    the repeats of a tandem array, whose copies cannot be told apart, joined as a whole
+  <row>.genes.bed     each copy of a GRCh38 gene on the row, with its exons, found by aligning the gene's transcript to the
+                  row's own sequence. It takes a gene's name where that gene fits it best by NAMED_BY bases or more, and
+                  else the start the names of those that fit alike share: AMY1 for AMY1A, AMY1B and AMY1C
   <row>.repeats.bed   each repeat of the array, named for its kind: those KIND or more identical to one example
 
 A stretch is joined once, to its best match of MIN_BP or more at MIN_ID or more. One with none, or a scrap under BIN that
 other joins leave over, is joined to nothing.
-Needs Rscript with ggbandage, samtools, minimap2.
+Genes come from RefSeq, or the bgzipped GFF3 that GENES names; those with no name but a LOC or LINC number are left out.
+Needs Rscript with ggbandage, samtools, tabix, minimap2.
 """
 import bisect, collections, csv, io, json, os, re, subprocess, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 WALKS = 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz'
 INDEX = 'https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/assemblies_release2_v1.0.index.csv'
+GENES = 'https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz'
 MIN_BP, MIN_ID = 2000, 0.95   # an alignment drawn
 SPLIT = 100                   # an indel this long cuts a ribbon, so none covers sequence the other row lacks
 BIN = 1000                    # the stretch a rival match is looked for in
 CLOSE = 0.002                 # identity within this of the best is as good a match
 SURE_BP = 5000                # how far a match has to be the best alone, amid others as good, to be called so
 KIND = 0.98                   # identity to a kind's example that makes a repeat one of it
+GENE_COVER, GENE_ID = 0.95, 0.95   # of a transcript's bases, what makes a copy of its gene
+NAMED_BY = 5                       # bases a gene fits a copy better by than any other, to name it
 MIN_PERIOD, MIN_COPIES, K = 500, 3, 31
 flip = lambda s: s[::-1].translate(str.maketrans('ACGTN', 'TGCAN'))
 
@@ -191,6 +198,84 @@ def joins(upper, lower, ua, la, ukinds, lkinds, tmp):
     return out
 
 
+# ---- genes
+
+Gene = collections.namedtuple('Gene', 'name strand exons span')
+Copy = collections.namedtuple('Copy', 'start end strand gene wrong exons')
+
+def transcripts(gff, row):
+    """Each named gene wholly inside the reference row, by its transcript with the most coding sequence, the shortest of those"""
+    fields = lambda a: dict(x.split('=', 1) for x in a.split(';') if '=' in x)
+    names, found, cut = {}, collections.defaultdict(lambda: [[], 0, '+']), set()
+    for l in gff.splitlines():
+        f = l.split('\t')
+        if len(f) < 9 or l[0] == '#': continue
+        a = fields(f[8]); s, e = int(f[3]) - 1, int(f[4])
+        if f[2] in ('exon', 'CDS'):
+            for parent in a.get('Parent', '').split(','):
+                t = found[parent]; t[2] = f[6]
+                if f[2] == 'exon': t[0].append((s, e))
+                else: t[1] += e - s
+        elif a.get('ID'): names[a['ID']] = a.get('gene_name') or a.get('gene') or a.get('Name'); cut |= {a['ID']} if s < row.start or e > row.end else set()
+    best, missed = {}, set()
+    for t, (exons, coding, strand) in found.items():
+        name = names.get(t)
+        if not name or not exons or re.match(r'(LOC|LINC)\d', name): continue
+        exons = sorted(set(exons)); span = exons[-1][1] - exons[0][0]
+        if t in cut: missed.add(name); continue
+        if name not in best or (coding, -span) > best[name][0]: best[name] = ((coding, -span), Gene(name, strand, exons, span))
+    missed -= set(best)
+    if missed: print(f"genes that run past the region, not drawn: {', '.join(sorted(missed))}")
+    return [g for _, g in best.values()]
+
+def copies(genes, row, tmp, reference):
+    fa, target = f'{tmp}/transcripts.fa', f'{tmp}/{row.hap}.row.fa'
+    spliced = lambda g: ''.join(reference.bases[s - reference.start:e - reference.start] for s, e in g.exons)
+    open(fa, 'w').write(''.join(f">{i}\n{spliced(g) if g.strand == '+' else flip(spliced(g))}\n" for i, g in enumerate(genes)))
+    open(target, 'w').write(f'>row\n{row.bases}\n')
+    out = subprocess.run(['minimap2', '-t', '2', '-c', '--eqx', '-x', 'splice:hq', '-uf', '-G', '100k', '-N', '500', '-p', '0.3', target, fa], capture_output=True, text=True, check=True).stdout
+    found = []
+    for l in out.splitlines():
+        f = l.split('\t'); g = genes[int(f[0])]; length = int(f[1]); start, end = int(f[7]), int(f[8])
+        cigar = [(int(n), o) for n, o in re.findall(r'(\d+)([=XIDN])', re.search(r'cg:Z:(\S+)', l).group(1))]
+        same = sum(n for n, o in cigar if o == '='); wrong = length - same + sum(n for n, o in cigar if o == 'D')
+        # a chain that takes some exons from one copy and the rest from the next spans far more than the gene
+        if same < GENE_COVER * length or wrong > (1 - GENE_ID) * length or end - start > 1.5 * g.span + 10000: continue
+        exons, at = [[start, start]], start
+        for n, o in cigar:
+            if o == 'N': at += n; exons.append([at, at])
+            elif o != 'I': at += n; exons[-1][1] = at
+        found.append(Copy(start, end, f[4], g.name, wrong, exons))
+    out = []
+    for c in sorted(found, key=lambda c: c.start):              # those on one place, whichever gene they are of
+        alike = lambda o: o.strand == c.strand and min(o.end, c.end) - max(o.start, c.start) > 0.5 * min(o.end - o.start, c.end - c.start)
+        here = next((g for g in out if any(alike(o) for o in g)), None)
+        if here: here.append(c)
+        else: out.append([c])
+    named = []
+    for g in out:
+        g.sort(key=lambda c: c.wrong / sum(e - s for s, e in c.exons)); best = g[0]
+        near = sorted({c.gene for c in g if c.wrong < best.wrong + NAMED_BY})
+        shared = os.path.commonprefix(near) if len(near) > 1 else near[0]
+        named.append(best._replace(gene=shared if len(shared) > 1 else '/'.join(near)))
+    return named
+
+def write_genes(rows, prefix, tmp, gff):
+    genes = transcripts(gff, rows[0])
+    for r in rows:
+        found = copies(genes, r, tmp, rows[0]) if genes else []
+        with open(f"{prefix}/{r.hap.replace('#', '.')}.genes.bed", 'w') as bed:
+            for c in found:
+                a, b = r.start + c.start, r.start + c.end
+                bed.write('\t'.join(map(str, [r.contig, a, b, c.gene, 0, c.strand, a, b, 0, len(c.exons), ','.join(str(e - s) for s, e in c.exons), ','.join(str(s - c.start) for s, _ in c.exons)])) + '\n')
+        print(f"{r.hap}: {' '.join(c.gene + ('' if c.strand == '+' else '-') for c in found) or 'no gene'}")
+
+def annotation(region, tmp):
+    run = subprocess.run(['tabix', os.path.abspath(g) if os.path.exists(g := os.environ.get('GENES', GENES)) else g, region.replace(',', '')], cwd=tmp, capture_output=True, text=True)
+    if run.returncode: sys.exit(run.stderr)
+    return run.stdout
+
+
 def main():
     region, prefix, haps = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
     tmp = f'{prefix}/tmp'; os.makedirs(tmp, exist_ok=True)
@@ -200,6 +285,7 @@ def main():
     if unknown: sys.exit(f"no HPRC release 2 assembly for {', '.join(unknown)}")
     with ThreadPoolExecutor(4) as pool: rows = list(pool.map(lambda r: bases(r, index, tmp), spans(region, haps)))
     draw(rows, prefix, tmp)
+    write_genes(rows, prefix, tmp, annotation(region, tmp))
 
 def draw(rows, prefix, tmp):
     arrays = [array(r.bases) for r in rows]; kind = kinds(rows, arrays, tmp) if any(arrays) else {}
