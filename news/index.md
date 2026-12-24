@@ -11,11 +11,12 @@
 - On a graph with a reference, the force-directed layout hangs each
   small variant on the reference as an open loop, where it could fold
   into a hook and bend the reference, and an inversion’s loop is open.
-  What counts as small depends on `width` and `height`, so a figure of
-  another size can take another shape, where only its scale changed
-  before
+  What counts as small depends on `width`, and `height` can turn a loop
+  off what it lies over, so a figure of another size can take another
+  shape, where only its scale changed before. A big insertion is a
+  smooth loop
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 39.1.0
+  `@jbrowse/bandage-core` 39.2.0
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
