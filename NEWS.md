@@ -12,8 +12,8 @@
   depends on `width`, and `height` can turn a loop off what it lies over, so a
   figure of another size can take another shape, where only its scale changed
   before. A big insertion is a smooth loop
-- The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  39.3.0
+- The bundle is built from `@gmod/gfa-tabix` 14.4.2 and `@jbrowse/bandage-core`
+  40.0.0
 - `bandage_layout()` and `bandage_walk_rows()` warn where haplotypes cross links
   whose segments overlap, as `L a + b + 55M` states. Lengths and positions along
   such a haplotype count the shared sequence twice, and nothing said so. An
