@@ -48,7 +48,7 @@
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> takes <code>haplotype_genes</code>, genes on the haplotypes’ own contigs, from a GFF3, GTF or BED file or a data frame. Each is outlined and named on the nodes its haplotype walks off the reference, so a further copy of a gene, which Minigraph-Cactus stores as new sequence, has its name: the loop of HG01978#2 at C4 reads <code>C4A · HG01978#2</code>
 </li>
 <li>On a graph with a reference, the force-directed layout hangs each small variant on the reference as an open loop, where it could fold into a hook and bend the reference, and an inversion’s loop is open. What counts as small depends on <code>width</code>, and <code>height</code> can turn a loop off what it lies over, so a figure of another size can take another shape, where only its scale changed before. A big insertion is a smooth loop</li>
-<li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 39.2.0</li>
+<li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.1 and <code>@jbrowse/bandage-core</code> 39.3.0</li>
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> and <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> warn where haplotypes cross links whose segments overlap, as <code>L a + b + 55M</code> states. Lengths and positions along such a haplotype count the shared sequence twice, and nothing said so. An assembly graph with no paths has correct lengths and gives no warning</li>
 <li>A lifted haplotype is thinner along a deletion, where it skips part of the reference, than along sequence it has, and the key has a row for the thin line</li>

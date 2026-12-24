@@ -16,7 +16,7 @@
   shape, where only its scale changed before. A big insertion is a
   smooth loop
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and
-  `@jbrowse/bandage-core` 39.2.0
+  `@jbrowse/bandage-core` 39.3.0
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
