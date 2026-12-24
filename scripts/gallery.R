@@ -284,7 +284,7 @@ autoplot(g))",
   ),
   figure(
     "syng_overlay", "C4 copies as threads round an impg syng graph", "chr6:31,972,047-32,055,647",
-    "The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. Walk rows below, each on its walk's ramp under a grey strip where it runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb and HG01952#1 71 kb",
+    "The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. Walk rows below, each on its walk's ramp under a grey strip where it runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb and HG01952#1 71 kb",
     r"(haps <- c("HG01978#2", "HG01952#1")
 schemes <- c(grch38 = "grey", "HG01978#2" = "blue", "HG01952#1" = "orange")
 progress <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "progress", scale = list(scheme = schemes[[w]])))))
@@ -311,7 +311,7 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
   ),
   figure(
     "syng_copies", "C4 copy number as counts of threads", "chr6:31,972,047-32,055,647",
-    "The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, outside in, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey, all three blue and one purple side by side, and the green innermost, closing to a point inside the purple. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb",
+    "The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey innermost, then all three blue, one purple and the green outermost. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb",
     r"(haps <- c("HG01978#2", "HG02622#1", "HG00438#2", "HG01952#1")
 schemes <- c(grch38 = "grey", setNames(c("blue", "purple", "green", "orange"), haps))
 lifted <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "walk", scale = list(scheme = schemes[[w]])))))

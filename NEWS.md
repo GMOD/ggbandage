@@ -8,10 +8,11 @@
 - On a graph with a reference, the force-directed layout hangs each small
   variant on the reference as an open loop, where it could fold into a hook and
   bend the reference, and an inversion's loop is open. What counts as small
-  depends on `width` and `height`, so a figure of another size can take another
-  shape, where only its scale changed before
+  depends on `width`, and `height` can turn a loop off what it lies over, so a
+  figure of another size can take another shape, where only its scale changed
+  before. A big insertion is a smooth loop
 - The bundle is built from `@gmod/gfa-tabix` 14.4.1 and `@jbrowse/bandage-core`
-  39.1.0
+  39.2.0
 - `bandage_layout()` and `bandage_walk_rows()` warn where haplotypes cross links
   whose segments overlap, as `L a + b + 55M` states. Lengths and positions along
   such a haplotype count the shared sequence twice, and nothing said so. An

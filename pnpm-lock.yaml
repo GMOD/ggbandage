@@ -15,8 +15,8 @@ importers:
         specifier: 3.13.2
         version: 3.13.2
       '@jbrowse/bandage-core':
-        specifier: ^39.1.0
-        version: 39.1.0
+        specifier: ^39.2.0
+        version: 39.2.0
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -211,17 +211,17 @@ packages:
   '@gmod/tabix@3.13.2':
     resolution: {integrity: sha512-S/WIZb1fs5cqpKGFXrrBLdbzQA3PBh7YYz3so0HqnRup3iNf5oT8/tCXlkvVflpDkxIt2+knzLQ6k4+uwcARoA==}
 
-  '@jbrowse/bandage-core@39.1.0':
-    resolution: {integrity: sha512-MNfD6tJJvbwaryzaxb1HbfqHzs0iAknOeFZfJ/iz4BBod6rA7LkBX4rKB0ANz17yvvjx4pVtaUKMcbQyO6ldvQ==}
+  '@jbrowse/bandage-core@39.2.0':
+    resolution: {integrity: sha512-edvCNzxP/+yb9Cd1ia9Z9bPkzjmhqdUn6DlFgmeHF22n3cvxwFesLCqLopWi5yNOv2Ew572J3iYPCe5opEYKJw==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@jbrowse/graph-fmmm-layout@1.2.1':
-    resolution: {integrity: sha512-6bIM+wOPckyoqn5XBhc9BaZms/C7nhGtg5C4aBCCu5atHsFH8fazL2e+z/BU2Eecm4U6QxKIe0uT2RcLWdDThg==}
+  '@jbrowse/graph-fmmm-layout@1.3.0':
+    resolution: {integrity: sha512-VX2ln4oGW6JL41bJyWlpcojCcoOdAfs7wtGbukL84NatWWxJudI7p49GD/6fA9OIAzt2Zfo0hEWXnBY0pshn+g==}
     engines: {node: '>=20'}
 
-  '@jbrowse/graph-fold@5.0.0':
-    resolution: {integrity: sha512-9RyRP/f3pOuzSVwPsvNdqVQkbQhy7nm+qzd6ZjRpOhhI+0cKUFViI1/tC6/kp2i73KHiwFVlcj3M5y/0pHoe1g==}
+  '@jbrowse/graph-fold@6.1.0':
+    resolution: {integrity: sha512-HQ6cyrwb/hPk47ph2reETfosQXwRyKZovd1uqe5pzF6i4INmp5MCFF7hZqR+CyY+JUeNeb0v/8T2ccqSI9Kdpw==}
 
   '@jbrowse/graph-stress-layout@1.1.0':
     resolution: {integrity: sha512-qP/VqpFViuCs1XUaXZdvbmfisCdl7Ti4MRn+7G2TqEgRLtQ0ZWkcMnkXqo049+qbiYE2ggFdYTLkwTYlAxYnIQ==}
@@ -691,20 +691,20 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.3
 
-  '@jbrowse/bandage-core@39.1.0':
+  '@jbrowse/bandage-core@39.2.0':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.2.0
       '@gmod/gfa-tabix': 14.4.1
       '@gmod/tabix': 3.13.2
-      '@jbrowse/graph-fmmm-layout': 1.2.1
-      '@jbrowse/graph-fold': 5.0.0
+      '@jbrowse/graph-fmmm-layout': 1.3.0
+      '@jbrowse/graph-fold': 6.1.0
       '@jbrowse/graph-stress-layout': 1.1.0
       '@jbrowse/tubemap-core': 9.0.0
 
-  '@jbrowse/graph-fmmm-layout@1.2.1': {}
+  '@jbrowse/graph-fmmm-layout@1.3.0': {}
 
-  '@jbrowse/graph-fold@5.0.0': {}
+  '@jbrowse/graph-fold@6.1.0': {}
 
   '@jbrowse/graph-stress-layout@1.1.0': {}
 

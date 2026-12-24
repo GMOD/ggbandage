@@ -148,7 +148,8 @@ test_that("a force or stress layout is sized for the width and height it is fit 
     g$nodes[c("node", "x", "y")]
   }
   expect_false(identical(at(900, 800), at(1200, 800)))
-  expect_false(identical(at(1200, 100), at(1200, 800)))
+  # the height decides which way a loop over other ink is turned, and no more
+  expect_false(identical(at(1200, 160), at(1200, 800)))
   expect_false(identical(at(900, 800, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
   expect_false(identical(at(1200, 100, layout = list(engine = "stress")), at(1200, 800, layout = list(engine = "stress"))))
   expect_false(identical(at(900, 800, layout = list(spread = "compress")), at(1200, 800, layout = list(spread = "compress"))))
