@@ -187,3 +187,63 @@ shows a figure of it:
 rhd <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")
 autoplot(bandage_layout(rhd))
 ```
+
+## Haplotype rows of a region
+
+`scripts/build-synteny-rows.py` in the source repository aligns
+haplotypes to one another over a region, for a figure of one row per
+haplotype, each joined to the row above:
+
+``` console
+scripts/build-synteny-rows.py chr6:160,600,001-160,665,000 kiv2 HG00097#1,HG01167#1
+```
+
+- The script finds each haplotype’s stretch with
+  [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md),
+  and stops where one lies in several pieces, since what is between them
+  is unknown
+- It fetches the sequences from HPRC release 2 and GRCh38 from UCSC, and
+  aligns each row to the row above with
+  [minimap2](https://github.com/lh3/minimap2). The graph gives the
+  stretches and takes no part in the alignment
+- It writes `kiv2/ribbons.paf`, `kiv2/rows.tsv`, and a BED file of each
+  row’s tandem repeats, where it finds three or more in a row
+
+Copies of a repeat can be too alike to say which matches which. Each
+join in `ribbons.paf` has a tag, `rp`, that says how sure it is:
+
+| `rp` | Meaning |
+|----|----|
+| `one` | The stretch matches the row above best in one place |
+| `several` | It matches another place as well, within 0.2% identity; one is drawn |
+| `array` | The repeats of a tandem array, joined as a whole |
+
+[ggjbrowse](https://github.com/GMOD/ggjbrowse) draws the rows, with a
+gene file for each haplotype:
+
+``` r
+
+library(ggjbrowse)
+rows <- read.delim("kiv2/rows.tsv")
+haps <- setNames(rows$hap, rows$hap)
+m <- jbrowse_multiway(
+  list(
+    type = "PAFAdapter", pafLocation = list(uri = normalizePath("kiv2/ribbons.paf")),
+    assemblyNames = as.list(rows$hap), assemblyNameToPanSN = as.list(haps),
+    attributeColumns = "rp"
+  ),
+  region = sprintf("%s:%d-%d", rows$contig[1], rows$start[1] + 1, rows$start[1] + max(rows$end - rows$start)),
+  anchor = rows$hap[1], lanes = rows$hap[-1],
+  genes = lapply(haps, function(h) sprintf("kiv2/%s.repeats.bed", sub("#", ".", h))),
+  display = list(
+    rows = list(spans = as.list(setNames(sprintf("%s:%d-%d", rows$contig, rows$start + 1, rows$end), rows$hap))),
+    encoding = list(color = list(field = "name")),
+    ribbons = list(encoding = list(color = list(field = "rp")))
+  )
+)
+autoplot(m)
+```
+
+`rows$spans` draws every row at one scale, so their lengths compare. The
+repeats are named for their kind, `kind 1` the most common: each is at
+least 98% identical to one example of its kind.
