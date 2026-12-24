@@ -133,9 +133,9 @@ the walks give; a node given \code{NA} is as one not named. The spec's
 the reference's file does not reach, such as a further copy of a gene:
 path or URL of a GFF3, GTF or BED file, or a data frame with columns
 \code{contig}, \code{start} and \code{end} (0-based, half-open) and \code{name}. A contig is
-named as in the walk, \code{"HG01978#2#CM089273.1"} or \code{"CM089273.1"}. Each gene
-is outlined and named on the nodes its haplotype walks off the reference;
-one that lies mostly on the reference's nodes is left to \code{genes}, and a
+named as in the walk, \code{"HG01978#2#CM089273.1"}, or \code{"CM089273.1"} where
+no other haplotype has a contig of that name. Each gene is outlined and
+named on the nodes its haplotype walks off the reference; one that lies mostly on the reference's nodes is left to \code{genes}, and a
 message names it. The spec's \code{genes.data.names} keeps genes of both files}
 
 \item{...}{other parts of the spec, such as \code{nodes}, \code{links}, \code{deletions},

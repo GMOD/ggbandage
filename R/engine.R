@@ -232,9 +232,9 @@ walk_origin <- function(walk) {
 #'   the reference's file does not reach, such as a further copy of a gene:
 #'   path or URL of a GFF3, GTF or BED file, or a data frame with columns
 #'   `contig`, `start` and `end` (0-based, half-open) and `name`. A contig is
-#'   named as in the walk, `"HG01978#2#CM089273.1"` or `"CM089273.1"`. Each gene
-#'   is outlined and named on the nodes its haplotype walks off the reference;
-#'   one that lies mostly on the reference's nodes is left to `genes`, and a
+#'   named as in the walk, `"HG01978#2#CM089273.1"`, or `"CM089273.1"` where
+#'   no other haplotype has a contig of that name. Each gene is outlined and
+#'   named on the nodes its haplotype walks off the reference; one that lies mostly on the reference's nodes is left to `genes`, and a
 #'   message names it. The spec's `genes.data.names` keeps genes of both files
 #' @param haplotypes on a walk file, the `sample#haplotype` walks to cut, every
 #'   one when `NULL`. The spec's `data.haplotypes`
@@ -530,14 +530,24 @@ haplotype_gene_source <- function(genes) {
   list(text = paste(rows, collapse = "\n"), format = "bed")
 }
 
-# Warns where no gene of the file is on a haplotype of the cut, and names the
-# genes left to the reference's own file
+# Warns where no gene of the file is on a haplotype of the cut, and where a
+# contig's name is that of several, and names the genes left to the reference's
+# own file
 say_haplotype_genes <- function(found) {
   if (length(found$missed)) {
     warning(
       "no sequence in haplotype_genes names a haplotype's contig in the graph; it has ",
       listed(found$missed, 4),
       ". Name each as its walk does, such as \"HG01978#2#CM089273.1\"",
+      call. = FALSE
+    )
+  }
+  if (length(found$shared)) {
+    warning(
+      "more than one haplotype in the graph has a contig named ",
+      listed(found$shared, 4),
+      ", so the genes haplotype_genes has there are not drawn. ",
+      "Name each as its walk does, such as \"HG01978#2#CM089273.1\"",
       call. = FALSE
     )
   }

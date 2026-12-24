@@ -110,27 +110,36 @@ function geneSource({ file, index, ...rest } = {}) {
 
 // A gene file of the haplotypes' own contigs: each gene with `refName` the walk
 // it is on, whose contig the file names in full, sample#haplotype#contig, or
-// alone. `missed` holds the file's sequences where none is a walk of the cut
+// alone where one walk has a contig of that name: strains assembled to
+// chromosomes each have a chrI. `missed` holds the file's sequences where none
+// is a walk of the cut, and `shared` those that are the contig of several
 function haplotypeGenes(graph, { text, format } = {}) {
   if (text === undefined) {
     return { genes: [] }
   }
-  const walks = new Map()
-  for (const path of graph.paths ?? []) {
-    const walk = pathWalk(graph.pathVisits, path)
-    if (!isReferenceWalk(graph, walk)) {
-      walks.set(walk, walk)
-      walks.set(walk.split('#').slice(2).join('#') || walk, walk)
-    }
+  const walks = new Set(
+    (graph.paths ?? [])
+      .map(path => pathWalk(graph.pathVisits, path))
+      .filter(walk => !isReferenceWalk(graph, walk)),
+  )
+  const byContig = new Map()
+  for (const walk of walks) {
+    const parts = walk.split('#').slice(2)
+    const contig = parts.length > 0 ? parts.join('#') : walk
+    byContig.set(contig, [...(byContig.get(contig) ?? []), walk])
   }
+  const walksOf = name =>
+    walks.has(name) ? [name] : (byContig.get(name) ?? [])
   const read = genesFromText(text, format)
-  const genes = read.flatMap(g => {
-    const walk = walks.get(g.refName)
-    return walk === undefined ? [] : [{ ...g, refName: walk }]
-  })
-  return genes.length > 0
-    ? { genes }
-    : { genes, missed: [...new Set(read.map(g => g.refName))] }
+  const names = [...new Set(read.map(g => g.refName))]
+  return {
+    genes: read.flatMap(g => {
+      const [walk, another] = walksOf(g.refName)
+      return walk === undefined || another ? [] : [{ ...g, refName: walk }]
+    }),
+    missed: names.every(name => walksOf(name).length === 0) ? names : undefined,
+    shared: names.filter(name => walksOf(name).length > 1),
+  }
 }
 
 // Those genes where core can pin them. A node off the reference is anchored on
@@ -278,7 +287,11 @@ export async function figure(source, name, given, genes, nodes, ownGenes) {
     // as JSON, so R reads its lists as lists
     resolved: JSON.stringify(d.meta.spec),
     unbound: pinned.unbound,
-    haplotypeGenes: { missed: haplotypes.missed, onReference: own.onReference },
+    haplotypeGenes: {
+      missed: haplotypes.missed,
+      shared: haplotypes.shared,
+      onReference: own.onReference,
+    },
   }
 }
 

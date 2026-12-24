@@ -307,6 +307,19 @@ test_that("a gene lands on the same bases whichever way its haplotype and the no
   }
 })
 
+test_that("a contig's name alone says no haplotype where several have it, so its genes warn and are not drawn", {
+  gfa <- copies()
+  writeLines(sub("\tct\t", "\tcs\t", readLines(gfa)), gfa)
+  draw <- function(contig) {
+    own <- data.frame(contig, start = 1310, end = 1490, name = "copy2")
+    bandage_layout(gfa, data = list(reference = "REF"), haplotype_genes = own)
+  }
+  expect_warning(g <- draw("cs"), "more than one haplotype in the graph has a contig named cs,", fixed = TRUE)
+  expect_equal(NROW(g$genes), 0)
+  expect_no_warning(named <- draw("S#1#cs"))
+  expect_equal(named$genes$gene, "copy2")
+})
+
 test_that("a haplotype's gene on the reference's nodes is left to `genes`, and a file of other contigs warns", {
   gfa <- copies()
   on <- data.frame(contig = "S#1#cs", start = 1110, end = 1290, name = "copy1")

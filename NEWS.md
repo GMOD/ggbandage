@@ -4,7 +4,8 @@
   contigs, from a GFF3, GTF or BED file or a data frame. Each is outlined and
   named on the nodes its haplotype walks off the reference, so a further copy of
   a gene, which Minigraph-Cactus stores as new sequence, has its name: the loop
-  of HG01978#2 at C4 reads `C4A · HG01978#2`
+  of HG01978#2 at C4 reads `C4A · HG01978#2`. A contig named alone, `chrI`,
+  warns where several haplotypes have one, and its genes are not drawn
 - On a graph with a reference, the force-directed layout hangs each small
   variant on the reference as an open loop, where it could fold into a hook and
   bend the reference, and an inversion's loop is open. What counts as small
