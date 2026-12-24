@@ -13,7 +13,7 @@
   figure of another size can take another shape, where only its scale changed
   before. A big insertion is a smooth loop
 - The bundle is built from `@gmod/gfa-tabix` 14.4.2 and `@jbrowse/bandage-core`
-  40.0.0
+  40.0.1
 - `bandage_layout()` and `bandage_walk_rows()` warn where haplotypes cross links
   whose segments overlap, as `L a + b + 55M` states. Lengths and positions along
   such a haplotype count the shared sequence twice, and nothing said so. An
