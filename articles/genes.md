@@ -266,7 +266,8 @@ autoplot(g)
 
 - `haplotype_genes` is a data frame, or a GFF3, GTF or BED file, whose
   sequences are named as in the walk, `HG01978#2#CM089273.1`, or by the
-  contig alone. Positions are on the contig, 0-based in a data frame
+  contig alone where only one haplotype has a contig of that name.
+  Positions are on the contig, 0-based in a data frame
 - The label is the gene’s name and its haplotype, `C4A · HG01978#2`
 - A gene that lies mostly on the reference’s nodes, as this haplotype’s
   other two copies do, is left to `genes`, and a message names it

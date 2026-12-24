@@ -192,11 +192,11 @@ bandage_layout(
   file does not reach, such as a further copy of a gene: path or URL of
   a GFF3, GTF or BED file, or a data frame with columns `contig`,
   `start` and `end` (0-based, half-open) and `name`. A contig is named
-  as in the walk, `"HG01978#2#CM089273.1"` or `"CM089273.1"`. Each gene
-  is outlined and named on the nodes its haplotype walks off the
-  reference; one that lies mostly on the reference's nodes is left to
-  `genes`, and a message names it. The spec's `genes.data.names` keeps
-  genes of both files
+  as in the walk, `"HG01978#2#CM089273.1"`, or `"CM089273.1"` where no
+  other haplotype has a contig of that name. Each gene is outlined and
+  named on the nodes its haplotype walks off the reference; one that
+  lies mostly on the reference's nodes is left to `genes`, and a message
+  names it. The spec's `genes.data.names` keeps genes of both files
 
 - ...:
 
