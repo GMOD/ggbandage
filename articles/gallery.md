@@ -1,6 +1,11 @@
 # Gallery
 
-Every snippet runs on its own, reading the hosted files below.
+Every snippet runs on its own, reading the hosted files below. The two
+figures of haplotype rows are shell commands, run in a clone of the
+[ggbandage repository](https://github.com/GMOD/ggbandage). [Haplotype
+rows of a
+region](https://gmod.org/ggbandage/articles/region-pangenomes.html#haplotype-rows-of-a-region)
+lists the tools they need.
 
 ## The data files
 
@@ -57,76 +62,75 @@ rows <- bandage_walk_rows(walks, cfh, haplotypes = haps)
 autoplot(g) / autoplot(rows, hues = "walk", layout = g) + plot_layout(heights = c(2.2, 1))
 ```
 
-## KIV-2 copy number as walk rows
+## KIV-2 repeats, from 6 to 31
 
-`chr6:160,616,004-160,646,753`
+`chr6:160,600,001-160,665,000`
 
-- GRCh38 is the shortest row, and 462 of the 463 HPRC haplotypes in the
-  walk file are longer than GRCh38 here
+- Each repeat is about 5.5 kb. Repeats of one kind are at least 98%
+  identical to one example of it
+- Most repeats match many others equally well, so nothing says which
+  copy in one row is which in the next. The grey ribbon joins the arrays
+  as a whole
 
-![Walk rows at KIV-2 on a bp-from-flank axis: between the flanking
-reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the
-non-reference sequence several rows share falls into three blocks: A,
-walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C,
-walked by two. HG02055#1 walks block A in place of nearly all of
-GRCh38’s array](gallery/kiv2_rows.png)
+![Eight rows at the KIV-2 repeat of the LPA gene, all at one scale, each
+repeat an arrow: GRCh38 has 6, and the haplotypes below have 10, 13, 16,
+20, 25, 29 and 31. The last repeat of every row is green, for the third
+kind, and nearly all others are blue, for the first. GRCh38 and
+HG00097#1 have one orange repeat, of the second kind, and HG01167#1 has
+nine, most of them at the start of its array. Pink ribbons join the
+sequence on either side of the array from row to row, and a grey one
+joins the arrays whole](gallery/kiv2_rows.png)
 
-Walk rows at KIV-2 on a bp-from-flank axis: between the flanking
-reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the
-non-reference sequence several rows share falls into three blocks: A,
-walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C,
-walked by two. HG02055#1 walks block A in place of nearly all of
-GRCh38’s array
+Eight rows at the KIV-2 repeat of the LPA gene, all at one scale, each
+repeat an arrow: GRCh38 has 6, and the haplotypes below have 10, 13, 16,
+20, 25, 29 and 31. The last repeat of every row is green, for the third
+kind, and nearly all others are blue, for the first. GRCh38 and
+HG00097#1 have one orange repeat, of the second kind, and HG01167#1 has
+nine, most of them at the start of its array. Pink ribbons join the
+sequence on either side of the array from row to row, and a grey one
+joins the arrays whole
 
-``` r
-
-library(ggbandage)
-library(ggplot2)
-
-walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
-kiv2 <- "chr6:160,616,004-160,646,753"
-five <- c("HG00097#1", "HG00099#1", "HG00133#2", "HG01123#1", "HG02055#1")
-
-rows <- bandage_walk_rows(walks, kiv2, haplotypes = five)
-autoplot(rows) +
-  theme(legend.position = "inside", legend.position.inside = c(1, 0), legend.justification.inside = c(1, 0))
+``` sh
+scripts/build-synteny-rows.py chr6:160600001-160665000 kiv2_rows HG00097#1,HG02055#1,HG00438#2,HG02074#1,NA18959#1,HG01167#1,HG01891#2
+scripts/draw-synteny-rows.R --repeats kiv2_rows
 ```
 
-## Amylase haplotypes from 146 to 474 kb
+## Amylase haplotypes with one to seven copies of AMY1
 
-`chr1:103,540,000-103,780,000`
+`chr1:103,550,001-103,800,000`
 
-![Walk rows over the salivary amylase genes for GRCh38 and seven
-haplotypes, each bar coloured by the GRCh38 position it covers, with a
-box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C:
-across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb
-to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once
-in full and most of it a second time, and CHM13 and HG00097#2 once.
-HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block
-C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is
-left out of the graph, drawn as an open box](gallery/amylase_rows.png)
+- `AMY1` stands for `AMY1A`, `AMY1B` and `AMY1C`, whose transcripts are
+  identical
+- `AMY2A differs` is a copy with 50 to 95% of the AMY2A transcript.
+  GRCh38’s is the pseudogene `AMYP1`, which the RefSeq gene file does
+  not have
+- A lavender ribbon is one of several equally good matches, so it does
+  not say which copy came from which
 
-Walk rows over the salivary amylase genes for GRCh38 and seven
-haplotypes, each bar coloured by the GRCh38 position it covers, with a
-box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C:
-across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb
-to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once
-in full and most of it a second time, and CHM13 and HG00097#2 once.
-HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block
-C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is
-left out of the graph, drawn as an open box
+![Six rows at the amylase genes, all at one scale, each gene a named
+arrow on the haplotype’s own sequence. AMY1 has 3 copies in GRCh38, 7 in
+HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in HG02668#2 and 3 in
+HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B, AMY2A and AMY1
+together, two and three times over, and HG00097#1 has no whole AMY2A.
+Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1 point left.
+Ribbons join each row to the row above: pink where two stretches match
+each other best, lavender where another place matches as well, and
+crossed where one row has the stretch
+reversed](gallery/amylase_rows.png)
 
-``` r
+Six rows at the amylase genes, all at one scale, each gene a named arrow
+on the haplotype’s own sequence. AMY1 has 3 copies in GRCh38, 7 in
+HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in HG02668#2 and 3 in
+HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B, AMY2A and AMY1
+together, two and three times over, and HG00097#1 has no whole AMY2A.
+Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1 point left.
+Ribbons join each row to the row above: pink where two stretches match
+each other best, lavender where another place matches as well, and
+crossed where one row has the stretch reversed
 
-library(ggbandage)
-
-walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
-genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"
-
-amylase <- c("HG00128#1", "CHM13#0", "HG00097#2", "HG002#1", "HG00099#1", "HG00097#1", "HG00099#2")
-amy <- list(data = list(url = genes, names = c("AMY2B", "AMY2A", "AMY1A", "AMY1B", "AMY1C")))
-rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase, genes = amy)
-autoplot(rows)
+``` sh
+scripts/build-synteny-rows.py chr1:103550001-103800000 amylase_rows HG00329#1,HG00097#1,HG00639#2,HG02668#2,HG02145#1
+scripts/draw-synteny-rows.R --arrows --genes=RNPC3,AMY2B,AMY2A,AMY1 amylase_rows
 ```
 
 ## CYP2D6 deletion as a black edge past the gene

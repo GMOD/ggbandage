@@ -70,7 +70,10 @@
 
     
     
-<p>Every snippet runs on its own, reading the hosted files below.</p>
+<p>Every snippet runs on its own, reading the hosted files below. The
+two figures of haplotype rows are shell commands, run in a clone of the
+<a href="https://github.com/GMOD/ggbandage" class="external-link">ggbandage repository</a>. <a href="region-pangenomes.html#haplotype-rows-of-a-region">Haplotype rows
+of a region</a> lists the tools they need.</p>
 <div class="section level2">
 <h2 id="the-data-files">The data files<a class="anchor" aria-label="anchor" href="#the-data-files"></a>
 </h2>
@@ -154,59 +157,57 @@ across the 85 kb HG02055 lacks</div>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span>, hues <span class="op">=</span> <span class="st">"walk"</span>, layout <span class="op">=</span> <span class="va">g</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>heights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="kiv-2-copy-number-as-walk-rows">KIV-2 copy number as walk rows<a class="anchor" aria-label="anchor" href="#kiv-2-copy-number-as-walk-rows"></a>
+<h2 id="kiv-2-repeats-from-6-to-31">KIV-2 repeats, from 6 to 31<a class="anchor" aria-label="anchor" href="#kiv-2-repeats-from-6-to-31"></a>
 </h2>
-<p><code>chr6:160,616,004-160,646,753</code></p>
+<p><code>chr6:160,600,001-160,665,000</code></p>
 <ul>
-<li>GRCh38 is the shortest row, and 462 of the 463 HPRC haplotypes in
-the walk file are longer than GRCh38 here</li>
+<li>Each repeat is about 5.5 kb. Repeats of one kind are at least 98%
+identical to one example of it</li>
+<li>Most repeats match many others equally well, so nothing says which
+copy in one row is which in the next. The grey ribbon joins the arrays
+as a whole</li>
 </ul>
 <div class="float">
-<img src="gallery/kiv2_rows.png" alt="Walk rows at KIV-2 on a bp-from-flank axis: between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the non-reference sequence several rows share falls into three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C, walked by two. HG02055#1 walks block A in place of nearly all of GRCh38’s array"><div class="figcaption">Walk rows at KIV-2 on a bp-from-flank axis:
-between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2
-164 kb, and the non-reference sequence several rows share falls into
-three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four
-haplotypes; and C, walked by two. HG02055#1 walks block A in place of
-nearly all of GRCh38’s array</div>
+<img src="gallery/kiv2_rows.png" alt="Eight rows at the KIV-2 repeat of the LPA gene, all at one scale, each repeat an arrow: GRCh38 has 6, and the haplotypes below have 10, 13, 16, 20, 25, 29 and 31. The last repeat of every row is green, for the third kind, and nearly all others are blue, for the first. GRCh38 and HG00097#1 have one orange repeat, of the second kind, and HG01167#1 has nine, most of them at the start of its array. Pink ribbons join the sequence on either side of the array from row to row, and a grey one joins the arrays whole"><div class="figcaption">Eight rows at the KIV-2 repeat of the LPA gene,
+all at one scale, each repeat an arrow: GRCh38 has 6, and the haplotypes
+below have 10, 13, 16, 20, 25, 29 and 31. The last repeat of every row
+is green, for the third kind, and nearly all others are blue, for the
+first. GRCh38 and HG00097#1 have one orange repeat, of the second kind,
+and HG01167#1 has nine, most of them at the start of its array. Pink
+ribbons join the sequence on either side of the array from row to row,
+and a grey one joins the arrays whole</div>
 </div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
-<span><span class="va">kiv2</span> <span class="op">&lt;-</span> <span class="st">"chr6:160,616,004-160,646,753"</span></span>
-<span><span class="va">five</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00097#1"</span>, <span class="st">"HG00099#1"</span>, <span class="st">"HG00133#2"</span>, <span class="st">"HG01123#1"</span>, <span class="st">"HG02055#1"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_walk_rows.html">bandage_walk_rows</a></span><span class="op">(</span><span class="va">walks</span>, <span class="va">kiv2</span>, haplotypes <span class="op">=</span> <span class="va">five</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"inside"</span>, legend.position.inside <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, legend.justification.inside <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">scripts/build-synteny-rows.py</span> chr6:160600001-160665000 kiv2_rows HG00097#1,HG02055#1,HG00438#2,HG02074#1,NA18959#1,HG01167#1,HG01891#2</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">scripts/draw-synteny-rows.R</span> <span class="at">--repeats</span> kiv2_rows</span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="amylase-haplotypes-from-146-to-474-kb">Amylase haplotypes from 146 to 474 kb<a class="anchor" aria-label="anchor" href="#amylase-haplotypes-from-146-to-474-kb"></a>
+<h2 id="amylase-haplotypes-with-one-to-seven-copies-of-amy1">Amylase haplotypes with one to seven copies of AMY1<a class="anchor" aria-label="anchor" href="#amylase-haplotypes-with-one-to-seven-copies-of-amy1"></a>
 </h2>
-<p><code>chr1:103,540,000-103,780,000</code></p>
+<p><code>chr1:103,550,001-103,800,000</code></p>
+<ul>
+<li>
+<code>AMY1</code> stands for <code>AMY1A</code>, <code>AMY1B</code>
+and <code>AMY1C</code>, whose transcripts are identical</li>
+<li>
+<code>AMY2A differs</code> is a copy with 50 to 95% of the AMY2A
+transcript. GRCh38’s is the pseudogene <code>AMYP1</code>, which the
+RefSeq gene file does not have</li>
+<li>A lavender ribbon is one of several equally good matches, so it does
+not say which copy came from which</li>
+</ul>
 <div class="float">
-<img src="gallery/amylase_rows.png" alt="Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers, with a box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C: across the region, against GRCh38’s 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box"><div class="figcaption">Walk rows over the salivary amylase genes for
-GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it
-covers, with a box on GRCh38’s row round each of AMY2B, AMY2A, AMY1A,
-AMY1B and AMY1C: across the region, against GRCh38’s 240 kb, the
-haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference
-block A twice, HG002#1 once in full and most of it a second time, and
-CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A;
-nearer the left they walk block C, which replaces a shorter stretch of
-GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an
-open box</div>
+<img src="gallery/amylase_rows.png" alt="Six rows at the amylase genes, all at one scale, each gene a named arrow on the haplotype’s own sequence. AMY1 has 3 copies in GRCh38, 7 in HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in HG02668#2 and 3 in HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B, AMY2A and AMY1 together, two and three times over, and HG00097#1 has no whole AMY2A. Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1 point left. Ribbons join each row to the row above: pink where two stretches match each other best, lavender where another place matches as well, and crossed where one row has the stretch reversed"><div class="figcaption">Six rows at the amylase genes, all at one scale,
+each gene a named arrow on the haplotype’s own sequence. AMY1 has 3
+copies in GRCh38, 7 in HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in
+HG02668#2 and 3 in HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B,
+AMY2A and AMY1 together, two and three times over, and HG00097#1 has no
+whole AMY2A. Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1
+point left. Ribbons join each row to the row above: pink where two
+stretches match each other best, lavender where another place matches as
+well, and crossed where one row has the stretch reversed</div>
 </div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
-<span><span class="va">genes</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"</span></span>
-<span></span>
-<span><span class="va">amylase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00128#1"</span>, <span class="st">"CHM13#0"</span>, <span class="st">"HG00097#2"</span>, <span class="st">"HG002#1"</span>, <span class="st">"HG00099#1"</span>, <span class="st">"HG00097#1"</span>, <span class="st">"HG00099#2"</span><span class="op">)</span></span>
-<span><span class="va">amy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>url <span class="op">=</span> <span class="va">genes</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AMY2B"</span>, <span class="st">"AMY2A"</span>, <span class="st">"AMY1A"</span>, <span class="st">"AMY1B"</span>, <span class="st">"AMY1C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_walk_rows.html">bandage_walk_rows</a></span><span class="op">(</span><span class="va">walks</span>, <span class="st">"chr1:103,540,000-103,780,000"</span>, haplotypes <span class="op">=</span> <span class="va">amylase</span>, genes <span class="op">=</span> <span class="va">amy</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">scripts/build-synteny-rows.py</span> chr1:103550001-103800000 amylase_rows HG00329#1,HG00097#1,HG00639#2,HG02668#2,HG02145#1</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">scripts/draw-synteny-rows.R</span> <span class="at">--arrows</span> <span class="at">--genes</span><span class="op">=</span>RNPC3,AMY2B,AMY2A,AMY1 amylase_rows</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="cyp2d6-deletion-as-a-black-edge-past-the-gene">CYP2D6 deletion as a black edge past the gene<a class="anchor" aria-label="anchor" href="#cyp2d6-deletion-as-a-black-edge-past-the-gene"></a>

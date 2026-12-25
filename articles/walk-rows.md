@@ -5,11 +5,9 @@ draws each walk as a bar. The bar’s length is the bp the walk has
 between the reference nodes that flank the region. The reference is on
 top, and below it are the walks that reach both flanks, longest first. A
 repeat expansion shows as a longer bar, which a node layout does not
-show. The gallery has
-[KIV-2](https://gmod.org/ggbandage/articles/gallery.html#kiv-2-copy-number-as-walk-rows)
-and
-[amylase](https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-from-146-to-474-kb)
-examples.
+show. To draw each haplotype with the genes or repeats found on its
+sequence, see [Haplotype rows of a
+region](https://gmod.org/ggbandage/articles/region-pangenomes.html#haplotype-rows-of-a-region).
 
 ``` r
 

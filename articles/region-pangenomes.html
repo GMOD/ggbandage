@@ -315,6 +315,10 @@ gallery</a> shows a figure of it:</p>
 aligns haplotypes to one another over a region, for a figure of one row
 per haplotype, each joined to the row above:</p>
 <pre class="console"><code>scripts/build-synteny-rows.py chr6:160,600,001-160,665,000 kiv2 HG00097#1,HG01167#1</code></pre>
+<p>The gallery has two figures made this way, of the <a href="https://gmod.org/ggbandage/articles/gallery.html#kiv-2-repeats-from-6-to-31">KIV-2
+repeat</a> and the <a href="https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-with-one-to-seven-copies-of-amy1">amylase
+genes</a>. The scripts need Python 3, samtools, tabix, minimap2, and R
+with ggbandage and the development version of <a href="https://github.com/GMOD/ggjbrowse" class="external-link">ggjbrowse</a> from GitHub.</p>
 <ul>
 <li>The script finds each haplotype’s stretch with
 <code><a href="../reference/bandage_gfa.html">bandage_gfa()</a></code>. Pieces of one contig under 50 kb apart are
@@ -392,14 +396,38 @@ identity</td>
 </tr>
 </tbody>
 </table>
-<p><code>scripts/draw-synteny-rows.R</code> draws the rows with <a href="https://github.com/GMOD/ggjbrowse" class="external-link">ggjbrowse</a>’s
-<code>jbrowse_multiway()</code>, to <code>kiv2.png</code>. With
-<code>--repeats</code> it draws the repeats of the array in place of the
-genes:</p>
+<p><code>scripts/draw-synteny-rows.R</code> draws the rows with
+ggjbrowse’s <code>jbrowse_multiway()</code>, to
+<code>kiv2.png</code>:</p>
 <pre class="console"><code>scripts/draw-synteny-rows.R --repeats kiv2</code></pre>
-<p>Every row is at one scale, so their lengths compare. The repeats are
-named for their kind, <code>kind 1</code> the most common: each is at
-least 98% identical to one example of its kind.</p>
+<table class="table">
+<colgroup>
+<col width="23%">
+<col width="76%">
+</colgroup>
+<thead><tr class="header">
+<th>Option</th>
+<th>Effect</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>--repeats</code></td>
+<td>Draws the repeats of the array in place of the genes</td>
+</tr>
+<tr class="even">
+<td><code>--arrows</code></td>
+<td>Draws each gene as one arrow, for a region too wide to see
+exons</td>
+</tr>
+<tr class="odd">
+<td><code>--genes=AMY1,AMY2A</code></td>
+<td>Draws only the genes of these names</td>
+</tr>
+</tbody>
+</table>
+<p>Every row is at one scale, so their lengths compare. The key gives
+each kind of repeat a colour, <code>kind 1</code> the most common: each
+repeat is at least 98% identical to one example of its kind.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
