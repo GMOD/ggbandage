@@ -199,51 +199,68 @@ scripts/build-synteny-rows.py chr6:160,600,001-160,665,000 kiv2 HG00097#1,HG0116
 ```
 
 - The script finds each haplotype’s stretch with
-  [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md),
-  and stops where one lies in several pieces, since what is between them
-  is unknown
+  [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md).
+  Pieces of one contig under 50 kb apart are one stretch, with what the
+  graph leaves out between them. It stops where a haplotype lies in
+  pieces otherwise
+- It also stops where a stretch does not start and end where the region
+  does, or where its contig has the region’s sequence again within 50 kb
+  of the stretch, common repeats aside. A stretch cut short looks like a
+  deletion. A wider region usually has it whole: at haptoglobin, some
+  haplotypes have copies past the end of a 30 kb region
 - It fetches the sequences from HPRC release 2 and GRCh38 from UCSC, and
   aligns each row to the row above with
   [minimap2](https://github.com/lh3/minimap2). The graph gives the
   stretches and takes no part in the alignment
-- It writes `kiv2/ribbons.paf`, `kiv2/rows.tsv`, and a BED file of each
-  row’s tandem repeats, where it finds three or more in a row
+- It finds each copy of GRCh38’s genes on each row, by aligning the
+  gene’s RefSeq transcript to the row’s own sequence, so a haplotype’s
+  extra copies and missing genes show. Set `GENES` to a bgzipped GFF3 on
+  GRCh38 to use other genes
+- It writes `kiv2/ribbons.paf` and `kiv2/rows.tsv`, and for each row a
+  BED file of its genes, and one of its tandem repeats, where it finds
+  three or more in a row
 
+A copy takes a gene’s name where that gene fits it better than any other
+by 5 bases or more. Copies that several genes fit alike take what their
+names share: `AMY1` for `AMY1A`, `AMY1B` and `AMY1C`, whose transcripts
+are identical. A word after a name says how a copy is unlike GRCh38’s
+gene:
+
+- `differs`, as `HP differs`: the copy has 50 to 95% of the transcript.
+  It can work as well as GRCh38’s does. The common short form of
+  haptoglobin, without two exons, reads so
+- `-like`, as `HLA-DRB-like`: 85 to 95% of the bases that align are the
+  same. It can be a diverged copy, or a gene GRCh38 does not have, so it
+  is named for all of the region’s genes that align there
+- `part`: the copy has 25 to 50% of the transcript
+
+A gene that runs past the region is compared by its part inside.
+
+A gene that GRCh38’s annotation lacks here has no name to give, so extra
+sequence can hold genes the figure does not show. Genes with under 200
+bp of transcript are not looked for, and the script lists them.
+
+Two stretches are joined only where neither row has a better match for
+its own elsewhere. A gene that the row above lacks is joined to nothing,
+though the row above may have one much like it, as `RHCE` is like `RHD`.
 Copies of a repeat can be too alike to say which matches which. Each
 join in `ribbons.paf` has a tag, `rp`, that says how sure it is:
 
 | `rp` | Meaning |
 |----|----|
-| `one` | The stretch matches the row above best in one place |
-| `several` | It matches another place as well, within 0.2% identity; one is drawn |
+| `one` | The two stretches match each other best |
+| `several` | Another place on either row matches as well, within 0.2% identity |
 | `array` | The repeats of a tandem array, joined as a whole |
 
-[ggjbrowse](https://github.com/GMOD/ggjbrowse) draws the rows, with a
-gene file for each haplotype:
+`scripts/draw-synteny-rows.R` draws the rows with
+[ggjbrowse](https://github.com/GMOD/ggjbrowse)’s `jbrowse_multiway()`,
+to `kiv2.png`. With `--repeats` it draws the repeats of the array in
+place of the genes:
 
-``` r
-
-library(ggjbrowse)
-rows <- read.delim("kiv2/rows.tsv")
-haps <- setNames(rows$hap, rows$hap)
-m <- jbrowse_multiway(
-  list(
-    type = "PAFAdapter", pafLocation = list(uri = normalizePath("kiv2/ribbons.paf")),
-    assemblyNames = as.list(rows$hap), assemblyNameToPanSN = as.list(haps),
-    attributeColumns = "rp"
-  ),
-  region = sprintf("%s:%d-%d", rows$contig[1], rows$start[1] + 1, rows$start[1] + max(rows$end - rows$start)),
-  anchor = rows$hap[1], lanes = rows$hap[-1],
-  genes = lapply(haps, function(h) sprintf("kiv2/%s.repeats.bed", sub("#", ".", h))),
-  display = list(
-    rows = list(spans = as.list(setNames(sprintf("%s:%d-%d", rows$contig, rows$start + 1, rows$end), rows$hap))),
-    encoding = list(color = list(field = "name")),
-    ribbons = list(encoding = list(color = list(field = "rp")))
-  )
-)
-autoplot(m)
+``` console
+scripts/draw-synteny-rows.R --repeats kiv2
 ```
 
-`rows$spans` draws every row at one scale, so their lengths compare. The
-repeats are named for their kind, `kind 1` the most common: each is at
-least 98% identical to one example of its kind.
+Every row is at one scale, so their lengths compare. The repeats are
+named for their kind, `kind 1` the most common: each is at least 98%
+identical to one example of its kind.
