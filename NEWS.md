@@ -1,5 +1,8 @@
 # ggbandage (development version)
 
+- A forked worker, such as `parallel::mclapply()`'s, is refused with an error where
+  the parent had already drawn a graph too. It used the parent's engine, and could
+  hang for good
 - `bandage_layout()` takes `haplotype_genes`, genes on the haplotypes' own
   contigs, from a GFF3, GTF or BED file or a data frame. Each is outlined and
   named on the nodes its haplotype walks off the reference, so a further copy of

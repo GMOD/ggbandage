@@ -202,11 +202,12 @@ test_that("the engine refuses to start in a process other than the one that load
   expect_true(engine_forked(Sys.getpid() + 1L))
 })
 
-test_that("a forked worker refuses to start the engine, and inherits a started one", {
+test_that("a forked worker refuses the engine, started or not", {
   skip_on_os("windows")
   engine()
   in_fork <- function(f) parallel::mccollect(parallel::mcparallel(f()))[[1]]
-  expect_equal(in_fork(function() engine()$eval("1 + 1")), "2")
+  expect_match(in_fork(function() tryCatch(engine(), error = conditionMessage)),
+    "forked worker")
   expect_match(in_fork(function() {
     assign("ctx", NULL, envir = environment(engine))
     tryCatch(engine(), error = conditionMessage)

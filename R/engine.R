@@ -1,14 +1,17 @@
+# A forked worker is refused a started engine too: V8's garbage collector waits
+# for its background threads, which a fork does not copy, so the worker hangs at
+# the first collection that needs them
 engine <- local({
   ctx <- NULL
   function() {
+    if (engine_forked(loaded$pid)) {
+      stop(
+        "V8 hangs in a forked worker, such as parallel::mclapply()'s: ",
+        "lay out in a socket cluster, such as parallel::makeCluster()'s",
+        call. = FALSE
+      )
+    }
     if (is.null(ctx)) {
-      if (engine_forked(loaded$pid)) {
-        stop(
-          "V8 hangs starting in a forked worker, such as parallel::mclapply()'s: ",
-          "lay out in a socket cluster, such as parallel::makeCluster()'s",
-          call. = FALSE
-        )
-      }
       fresh <- V8::v8()
       fresh$source(system.file("js", "bandage.js", package = "ggbandage"))
       ctx <<- fresh
