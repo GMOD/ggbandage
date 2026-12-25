@@ -44,7 +44,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
-<ul><li>
+<ul><li>A forked worker, such as <code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>’s, is refused with an error where the parent had already drawn a graph too. It used the parent’s engine, and could hang for good</li>
+<li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> takes <code>haplotype_genes</code>, genes on the haplotypes’ own contigs, from a GFF3, GTF or BED file or a data frame. Each is outlined and named on the nodes its haplotype walks off the reference, so a further copy of a gene, which Minigraph-Cactus stores as new sequence, has its name: the loop of HG01978#2 at C4 reads <code>C4A · HG01978#2</code>. A contig named alone, <code>chrI</code>, warns where several haplotypes have one, and its genes are not drawn</li>
 <li>On a graph with a reference, the force-directed layout hangs each small variant on the reference as an open loop, where it could fold into a hook and bend the reference, and an inversion’s loop is open. What counts as small depends on <code>width</code>, and <code>height</code> can turn a loop off what it lies over, so a figure of another size can take another shape, where only its scale changed before. A big insertion is a smooth loop</li>
 <li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.4.2 and <code>@jbrowse/bandage-core</code> 40.0.1</li>
