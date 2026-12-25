@@ -321,6 +321,17 @@ the bundle's first import, defines each one when V8 lacks it:
 - The build stubs `fs/promises`, which `generic-filehandle2` imports for a local
   file class nothing opens
 
+## Haplotype rows
+
+`scripts/build-synteny-rows.py` writes the files of a figure of haplotype rows and
+`scripts/draw-synteny-rows.R` draws it, with ggjbrowse. The package holds neither.
+`scripts/test-synteny-rows.py` tests the first on made-up sequence, and needs
+minimap2. CI does not run it, so run it after a change:
+
+```console
+scripts/test-synteny-rows.py
+```
+
 ## The gallery
 
 `scripts/gallery.R` holds each gallery figure's code, title and alt text. It
