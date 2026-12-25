@@ -422,6 +422,8 @@ gfa-to-tabix ecoli_pggb_subgraph.gfa --reference K12 -o ecoli_pggb_format2
 
 ## Releasing
 
+- Check macOS with `gh workflow run macos.yaml`. A push is checked on Linux and
+  Windows, and macOS once a week
 - Set `Version:` in DESCRIPTION to the release, such as `0.2.0`, and rename
   NEWS.md's `# ggbandage (development version)` heading to `# ggbandage 0.2.0`
 - Commit, then tag `v0.2.0` and push the tag. `release.yaml` runs R CMD check,

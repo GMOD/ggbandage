@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
 
+# macOS is checked weekly, in macos.yaml
 name: R-CMD-check
 
 jobs:
@@ -14,7 +15,6 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - { os: macOS-latest, r: 'release' }
           - { os: windows-latest, r: 'release' }
           - { os: ubuntu-latest, r: 'release' }
           - { os: ubuntu-latest, r: 'oldrel-1' }
