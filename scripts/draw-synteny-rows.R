@@ -78,7 +78,8 @@ rows_figure <- function(dir, repeats = FALSE, arrows = FALSE, only = NULL) {
         list(value = HUES[1])
       }),
       ribbons = list(encoding = list(color = list(field = "rp",
-        scale = ordinal(JOINS))))))
+        scale = c(ordinal(JOINS), list(names = as.list(unname(JOIN_WORDS)))),
+        legend = list(title = "Joined to the row above:"))))))
   if (nrow(m$genes)) {
     base <- base_name(m$genes$name)
     fill <- if (length(names) > 1) unname(colors[base]) else HUES[1]
@@ -91,15 +92,6 @@ rows_figure <- function(dir, repeats = FALSE, arrows = FALSE, only = NULL) {
   m$keys$genes <- if (repeats) structure(
     data.frame(label = names, color = unname(colors)),
     title = "Repeats by likeness:", alpha = 1)
-  # ggjbrowse's own key lists only the joins of the second row to GRCh38's
-  joins <- JOINS[tolower(JOINS) %in% tolower(m$ribbons$color)]
-  faded <- function(color) {
-    rgb(colorRamp(c("white", color))(max(m$ribbons$alpha)), maxColorValue = 255)
-  }
-  m$keys$ribbons <- structure(
-    data.frame(label = unname(JOIN_WORDS[names(joins)]),
-      color = vapply(joins, faded, "", USE.NAMES = FALSE)),
-    title = "Joined to the row above:", alpha = 1)
   autoplot(m) + theme(legend.position = "bottom",
     plot.background = element_rect(fill = "white", colour = NA),
     plot.margin = margin(4, 6, 6, 4))
