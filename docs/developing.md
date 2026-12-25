@@ -325,6 +325,8 @@ the bundle's first import, defines each one when V8 lacks it:
 
 `scripts/build-synteny-rows.py` writes the files of a figure of haplotype rows and
 `scripts/draw-synteny-rows.R` draws it, with ggjbrowse. The package holds neither.
+The gallery's `kiv2_rows` and `amylase_rows` run both, so `scripts/gallery.R`
+needs samtools, tabix, minimap2 and ggjbrowse's development version to draw those.
 `scripts/test-synteny-rows.py` tests the first on made-up sequence, and needs
 minimap2. CI does not run it, so run it after a change:
 

@@ -11,7 +11,6 @@ definitions <- list(
   index = 'index <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.anchored.graph.bed.gz"',
   genes = 'genes <- "https://jbrowse.org/ucsc/hg38/ncbiRefSeq.gff.gz"',
   kiv2 = 'kiv2 <- "chr6:160,616,004-160,646,753"',
-  five = 'five <- c("HG00097#1", "HG00099#1", "HG00133#2", "HG01123#1", "HG02055#1")',
   syng = 'syng <- "https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/test_data/syng/c4.syng.gfa.gz"'
 )
 
@@ -34,6 +33,17 @@ figure <- function(id, title, locus, alt, code, width = 10, height = 6, note = N
   )
 }
 
+# A figure of haplotype rows, drawn by two shell commands in place of R code
+haplotype_rows <- function(id, title, locus, haplotypes, alt, options, note) {
+  list(
+    id = id, title = title, locus = locus, alt = alt, note = note, readme = TRUE,
+    commands = c(
+      sprintf("scripts/build-synteny-rows.py %s %s %s", gsub(",", "", locus), id, paste(haplotypes, collapse = ",")),
+      sprintf("scripts/draw-synteny-rows.R %s %s", options, id)
+    )
+  )
+}
+
 figures <- list(
   figure(
     "cfh_overlay", "CFHR3 and CFHR1 deleted in one haplotype", "chr1:196,640,001-196,900,000",
@@ -47,26 +57,30 @@ rows <- bandage_walk_rows(walks, cfh, haplotypes = haps)
 autoplot(g) / autoplot(rows, hues = "walk", layout = g) + plot_layout(heights = c(2.2, 1)))",
     width = 9, height = 5, readme = TRUE
   ),
-  figure(
-    "kiv2_rows", "KIV-2 copy number as walk rows", "chr6:160,616,004-160,646,753",
-    "Walk rows at KIV-2 on a bp-from-flank axis: between the flanking reference nodes GRCh38 spans 31 kb and HG00133#2 164 kb, and the non-reference sequence several rows share falls into three blocks: A, walked by HG02055#1 and HG00133#2; B, walked by four haplotypes; and C, walked by two. HG02055#1 walks block A in place of nearly all of GRCh38's array",
-    r"(rows <- bandage_walk_rows(walks, kiv2, haplotypes = five)
-autoplot(rows) +
-  theme(legend.position = "inside", legend.position.inside = c(1, 0), legend.justification.inside = c(1, 0)))",
-    width = 9, height = 5, readme = TRUE,
+  haplotype_rows(
+    "kiv2_rows", "KIV-2 repeats, from 6 to 31", "chr6:160,600,001-160,665,000",
+    c("HG00097#1", "HG02055#1", "HG00438#2", "HG02074#1", "NA18959#1", "HG01167#1", "HG01891#2"),
+    "Eight rows at the KIV-2 repeat of the LPA gene, all at one scale, each repeat an arrow: GRCh38 has 6, and the haplotypes below have 10, 13, 16, 20, 25, 29 and 31. The last repeat of every row is green, for the third kind, and nearly all others are blue, for the first. GRCh38 and HG00097#1 have one orange repeat, of the second kind, and HG01167#1 has nine, most of them at the start of its array. Pink ribbons join the sequence on either side of the array from row to row, and a grey one joins the arrays whole",
+    "--repeats",
     note = c(
-      "- GRCh38 is the shortest row, and 462 of the 463 HPRC haplotypes in the walk",
-      "  file are longer than GRCh38 here"
+      "- Each repeat is about 5.5 kb. Repeats of one kind are at least 98% identical to",
+      "  one example of it",
+      "- Most repeats match many others equally well, so nothing says which copy in one",
+      "  row is which in the next. The grey ribbon joins the arrays as a whole"
     )
   ),
-  figure(
-    "amylase_rows", "Amylase haplotypes from 146 to 474 kb", "chr1:103,540,000-103,780,000",
-    "Walk rows over the salivary amylase genes for GRCh38 and seven haplotypes, each bar coloured by the GRCh38 position it covers, with a box on GRCh38's row round each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C: across the region, against GRCh38's 240 kb, the haplotypes span 146 kb to 474 kb. HG00128#1 walks the non-reference block A twice, HG002#1 once in full and most of it a second time, and CHM13 and HG00097#2 once. HG00099#1 and HG00097#1 walk no block A; nearer the left they walk block C, which replaces a shorter stretch of GRCh38, and 19 kb of HG00097#1 is left out of the graph, drawn as an open box",
-    r"(amylase <- c("HG00128#1", "CHM13#0", "HG00097#2", "HG002#1", "HG00099#1", "HG00097#1", "HG00099#2")
-amy <- list(data = list(url = genes, names = c("AMY2B", "AMY2A", "AMY1A", "AMY1B", "AMY1C")))
-rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase, genes = amy)
-autoplot(rows))",
-    width = 9, height = 5, readme = TRUE
+  haplotype_rows(
+    "amylase_rows", "Amylase haplotypes with one to seven copies of AMY1", "chr1:103,550,001-103,800,000",
+    c("HG00329#1", "HG00097#1", "HG00639#2", "HG02668#2", "HG02145#1"),
+    "Six rows at the amylase genes, all at one scale, each gene a named arrow on the haplotype's own sequence. AMY1 has 3 copies in GRCh38, 7 in HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in HG02668#2 and 3 in HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B, AMY2A and AMY1 together, two and three times over, and HG00097#1 has no whole AMY2A. Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1 point left. Ribbons join each row to the row above: pink where two stretches match each other best, lavender where another place matches as well, and crossed where one row has the stretch reversed",
+    "--arrows --genes=RNPC3,AMY2B,AMY2A,AMY1",
+    note = c(
+      "- `AMY1` stands for `AMY1A`, `AMY1B` and `AMY1C`, whose transcripts are identical",
+      "- `AMY2A differs` is a copy with 50 to 95% of the AMY2A transcript. GRCh38's is the",
+      "  pseudogene `AMYP1`, which the RefSeq gene file does not have",
+      "- A lavender ribbon is one of several equally good matches, so it does not say",
+      "  which copy came from which"
+    )
   ),
   figure(
     "cyp2d6_deletion", "CYP2D6 deletion as a black edge past the gene", "chr22:42,118,000-42,136,000",
@@ -417,7 +431,19 @@ autoplot(g) +
   )
 )
 
+run_commands <- function(f) {
+  root <- normalizePath(".")
+  Sys.setenv(GGBANDAGE_LOAD = sprintf("pkgload::load_all('%s', quiet = TRUE); ", root))
+  before <- setwd(tempdir())
+  on.exit(setwd(before))
+  for (command in f$commands) {
+    if (system(sub("^scripts/", paste0(root, "/scripts/"), command))) stop(command, " failed")
+  }
+  file.copy(paste0(f$id, ".png"), file.path(root, images), overwrite = TRUE)
+}
+
 draw <- function(f) {
+  if (!is.null(f$commands)) return(run_commands(f))
   started <- Sys.time()
   p <- eval(parse(text = standalone(f$code)), new.env())
   ggplot2::ggsave(
@@ -433,7 +459,11 @@ docs_text <- function() {
     'title: "Gallery"',
     "---",
     "",
-    "Every snippet runs on its own, reading the hosted files below.",
+    "Every snippet runs on its own, reading the hosted files below. The two figures",
+    "of haplotype rows are shell commands, run in a clone of the",
+    "[ggbandage repository](https://github.com/GMOD/ggbandage).",
+    "[Haplotype rows of a region](region-pangenomes.html#haplotype-rows-of-a-region)",
+    "lists the tools they need.",
     "",
     "## The data files",
     "",
@@ -458,7 +488,7 @@ docs_text <- function() {
       out, "", paste(if (f$readme) "##" else "###", f$title), "", paste0("`", f$locus, "`"), "",
       if (!is.null(f$note)) c(f$note, ""),
       sprintf("![%s](gallery/%s.png)", f$alt, f$id), "",
-      "```r", standalone(f$code), "```"
+      if (is.null(f$commands)) c("```r", standalone(f$code), "```") else c("```sh", f$commands, "```")
     )
   }
   out
@@ -491,6 +521,10 @@ readme_text <- function() {
 # The functions a snippet calls that neither R's default packages nor the
 # libraries the snippet itself loads define
 unresolved <- function(f) {
+  if (!is.null(f$commands)) {
+    missing <- Filter(Negate(file.exists), sub(" .*", "", f$commands))
+    return(if (length(missing)) sprintf("%s runs %s, which is not there", f$id, paste(missing, collapse = ", ")))
+  }
   code <- standalone(f$code)
   loaded <- regmatches(code, gregexpr("(?<=library\\()[^)]+", code, perl = TRUE))[[1]]
   defined <- unlist(lapply(c(loaded, "base", "stats", "utils", "graphics", "grDevices", "methods"), getNamespaceExports))

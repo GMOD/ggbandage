@@ -186,6 +186,13 @@ the row above:
 scripts/build-synteny-rows.py chr6:160,600,001-160,665,000 kiv2 HG00097#1,HG01167#1
 ```
 
+The gallery has two figures made this way, of the
+[KIV-2 repeat](https://gmod.org/ggbandage/articles/gallery.html#kiv-2-repeats-from-6-to-31)
+and the
+[amylase genes](https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-with-one-to-seven-copies-of-amy1).
+The scripts need Python 3, samtools, tabix, minimap2, and R with ggbandage and the
+development version of [ggjbrowse](https://github.com/GMOD/ggjbrowse) from GitHub.
+
 - The script finds each haplotype's stretch with `bandage_gfa()`. Pieces of one
   contig under 50 kb apart are one stretch, with what the graph leaves out between
   them. It stops where a haplotype lies in pieces otherwise
@@ -234,15 +241,19 @@ be too alike to say which matches which. Each join in `ribbons.paf` has a tag,
 | `several` | Another place on either row matches as well, within 0.2% identity    |
 | `array`   | The repeats of a tandem array, joined as a whole                     |
 
-`scripts/draw-synteny-rows.R` draws the rows with
-[ggjbrowse](https://github.com/GMOD/ggjbrowse)'s `jbrowse_multiway()`, to
-`kiv2.png`. With `--repeats` it draws the repeats of the array in place of the
-genes:
+`scripts/draw-synteny-rows.R` draws the rows with ggjbrowse's
+`jbrowse_multiway()`, to `kiv2.png`:
 
 ```console
 scripts/draw-synteny-rows.R --repeats kiv2
 ```
 
-Every row is at one scale, so their lengths compare. The repeats are named for
-their kind, `kind 1` the most common: each is at least 98% identical to one
-example of its kind.
+| Option               | Effect                                                            |
+| -------------------- | ----------------------------------------------------------------- |
+| `--repeats`          | Draws the repeats of the array in place of the genes              |
+| `--arrows`           | Draws each gene as one arrow, for a region too wide to see exons  |
+| `--genes=AMY1,AMY2A` | Draws only the genes of these names                               |
+
+Every row is at one scale, so their lengths compare. The key gives each kind of
+repeat a colour, `kind 1` the most common: each repeat is at least 98% identical
+to one example of its kind.
