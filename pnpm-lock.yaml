@@ -9,14 +9,14 @@ importers:
   .:
     devDependencies:
       '@gmod/gfa-tabix':
-        specifier: ^14.4.2
-        version: 14.4.2
+        specifier: ^14.5.0
+        version: 14.5.0
       '@gmod/tabix':
         specifier: 3.13.2
         version: 3.13.2
       '@jbrowse/bandage-core':
-        specifier: ^40.0.1
-        version: 40.0.1
+        specifier: ^40.1.3
+        version: 40.1.3
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -198,8 +198,8 @@ packages:
     resolution: {integrity: sha512-Le+Rpj9Jp7GAOpo05XwYFhZbsakhC6TOfaslgW7F72xm2q6Z11dwDZwZFd0S93x2bgbasvO7S3Zr1oL+QBf2SA==}
     hasBin: true
 
-  '@gmod/gfa-tabix@14.4.2':
-    resolution: {integrity: sha512-YoKF0lrG4ytSWQBJcakbxHxN8GZee0JK/HUdQtz1NpgeBMc9i+Me1EChrv0qA7C9MtLDWFH0+a3bbonCvhTDkA==}
+  '@gmod/gfa-tabix@14.5.0':
+    resolution: {integrity: sha512-bT3Tn9n75MwmZcXlErxJhTpv7Db3WEKCUBOmqSpqHveJ/NSSqEM8UVrADVEmZ6bhJxBCrgSX4PGQnYcMOepSuQ==}
     engines: {node: '>=20'}
 
   '@gmod/gfa@1.2.0':
@@ -211,8 +211,8 @@ packages:
   '@gmod/tabix@3.13.2':
     resolution: {integrity: sha512-S/WIZb1fs5cqpKGFXrrBLdbzQA3PBh7YYz3so0HqnRup3iNf5oT8/tCXlkvVflpDkxIt2+knzLQ6k4+uwcARoA==}
 
-  '@jbrowse/bandage-core@40.0.1':
-    resolution: {integrity: sha512-L0dUainBhbLXy8tuceAaMFD6KeMUYJDjUVNwjRH2RahCsogX04FrZbrbXnzhkrGbq8LFaEORcmHZG8y1p+Dijg==}
+  '@jbrowse/bandage-core@40.1.3':
+    resolution: {integrity: sha512-9WoPnrj+1iJoREpVkqO8r7G/AsQF8ODMb3HfhdXJnLWLVmurevOHLyz4rn2fBcUONuzFLkL10CRoU47+b+BwLg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -231,8 +231,8 @@ packages:
     resolution: {integrity: sha512-zToC0THd94TGr4cWMp9eOCRB8eeN004ncajZzVOoM8WEWV90YMTX5SX9zY6Nk1hhY7ASKWnfOmguXt7SoXaLzw==}
     engines: {node: '>=22'}
 
-  '@jbrowse/tubemap-core@9.1.0':
-    resolution: {integrity: sha512-fZGJ4ikbZSrMVm6hOc04YHWR1/NDBOvsuALNmSaD+9hicDVFBfI5jm0h3tWdI91ISgBmsDOfxIS4b6kD0TiJeg==}
+  '@jbrowse/tubemap-core@9.1.1':
+    resolution: {integrity: sha512-27xuzw/WVcU42MHS7k4X7sYdBurmEltOT4qGQ2HsU5DTj6QWmPJirH/smeCx08u4E4bf3vpPApLXgCTkExzzWw==}
 
   '@oxfmt/binding-android-arm-eabi@0.84.0':
     resolution: {integrity: sha512-K/pL2n2yRznFsEQ0eJ8esoJZ4bmH9HMOvR5ReLRg2kOGmXal3Al3X2QlZKnUyQ0XFoI8wTqen9zLD7JOZe/NKA==}
@@ -674,7 +674,7 @@ snapshots:
     dependencies:
       generic-filehandle2: 2.7.3
 
-  '@gmod/gfa-tabix@14.4.2':
+  '@gmod/gfa-tabix@14.5.0':
     dependencies:
       '@gmod/bgzf-filehandle': 6.8.5
       '@gmod/shared-read-cache': 2.1.0
@@ -691,16 +691,16 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.3
 
-  '@jbrowse/bandage-core@40.0.1':
+  '@jbrowse/bandage-core@40.1.3':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.2.0
-      '@gmod/gfa-tabix': 14.4.2
+      '@gmod/gfa-tabix': 14.5.0
       '@gmod/tabix': 3.13.2
       '@jbrowse/graph-fmmm-layout': 1.3.0
       '@jbrowse/graph-fold': 6.2.1
       '@jbrowse/graph-stress-layout': 1.1.0
-      '@jbrowse/tubemap-core': 9.1.0
+      '@jbrowse/tubemap-core': 9.1.1
 
   '@jbrowse/graph-fmmm-layout@1.3.0': {}
 
@@ -710,7 +710,7 @@ snapshots:
 
   '@jbrowse/quick-lru@8.0.0': {}
 
-  '@jbrowse/tubemap-core@9.1.0': {}
+  '@jbrowse/tubemap-core@9.1.1': {}
 
   '@oxfmt/binding-android-arm-eabi@0.84.0':
     optional: true
