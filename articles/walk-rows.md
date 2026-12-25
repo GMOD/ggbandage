@@ -28,6 +28,41 @@ Walk rows at KIV-2: GRCh38 spans 31 kb between the flanking reference
 nodes and HG00133#2 164 kb, the extra copies falling into blocks A, B
 and C
 
+## Choosing haplotypes
+
+A region can have hundreds of haplotypes in dozens of versions.
+bandage-core’s `bandage-haplotypes` command writes a line for each
+haplotype, with its own stretch of the region and its variants. LPA
+takes it about a minute:
+
+``` bash
+npx -p @jbrowse/bandage-core bandage-haplotypes \
+  https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz \
+  --region chr6:160,531,482-160,664,275 \
+  --genes https://jbrowse.org/pangenome/hprc-grch38/genes/GRCh38.genes.bed.gz \
+  -o lpa.svg --table lpa.tsv
+```
+
+Haplotypes with the same variants are one version. Take one haplotype of
+each version that five or more have, then five of those from the
+shortest to the longest:
+
+``` r
+
+lpa <- read.delim("lpa.tsv")
+lpa$bp <- lpa$end - lpa$start + 1
+lpa$carriers <- ave(lpa$bp, lpa$variants, FUN = length)
+
+common <- subset(lpa[!duplicated(lpa$variants), ], carriers >= 5)
+common <- common[order(common$bp), ]
+picks <- common$haplotype[round(seq(1, nrow(common), length.out = 5))]
+autoplot(bandage_walk_rows(walks, kiv2, haplotypes = picks))
+```
+
+At LPA the five run from 153 kb to 269 kb. A version that one or two
+haplotypes have can be an assembly error, so check it before you draw it
+as a real one.
+
 ## Reading walk rows
 
 - **x axis:** distance from the left flank in bp, kb or Mb, counted
