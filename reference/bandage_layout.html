@@ -166,10 +166,10 @@ is that pane in the drawing's units, <code>x</code> and <code>y</code> limits, w
 <a href="autoplot.bandage_layout.html">autoplot()</a> draws as the panel. Give the size
 the panel is drawn at: a node's length and a gene's name are written in
 10 and 11 px text, which only at that size stand where bandage-core left
-room for them, and <code>width</code> decides whether strand arrows show. On a graph
-with a reference, the force layout shapes only what is large enough at
-that size and hangs each smaller variant on the reference, so a new size
-can change the drawing's shape. Under
+room for them. In a graph with no reference, <code>width</code> decides which links
+have room for an arrowhead. On a graph with a reference, the force layout
+shapes only what is large enough at that size and hangs each smaller
+variant on the reference, so a new size can change the drawing's shape. Under
 <code>layout = list(engine = "stress")</code> the layout keeps what lies beside the
 reference clear of it at <code>width</code> by <code>height</code>, and a compressing <code>spread</code>
 sizes its shortest nodes for <code>width</code>. With no <code>height</code>, the pane is as

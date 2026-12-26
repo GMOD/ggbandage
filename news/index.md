@@ -21,8 +21,13 @@
   off what it lies over, so a figure of another size can take another
   shape, where only its scale changed before. A big insertion is a
   smooth loop
-- The bundle is built from `@gmod/gfa-tabix` 14.5.0 and
-  `@jbrowse/bandage-core` 40.1.3
+- The bundle is built from `@gmod/gfa-tabix` 14.6.0 and
+  `@jbrowse/bandage-core` 40.3.0
+- On a graph with a reference, an arrowhead is drawn only on a link that
+  goes back along the reference or turns strand, at any `width`, and the
+  key says so. A head was drawn on any link with room for one.
+  `links = list(arrows = list(every = TRUE))` draws those, and
+  `links = list(arrows = list(show = FALSE))` draws none
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)

@@ -97,18 +97,18 @@ bandage_layout(
   [autoplot()](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
   draws as the panel. Give the size the panel is drawn at: a node's
   length and a gene's name are written in 10 and 11 px text, which only
-  at that size stand where bandage-core left room for them, and `width`
-  decides whether strand arrows show. On a graph with a reference, the
-  force layout shapes only what is large enough at that size and hangs
-  each smaller variant on the reference, so a new size can change the
-  drawing's shape. Under `layout = list(engine = "stress")` the layout
-  keeps what lies beside the reference clear of it at `width` by
-  `height`, and a compressing `spread` sizes its shortest nodes for
-  `width`. With no `height`, the pane is as tall as the drawing needs at
-  `width`, from 160 px to 800, as `bandage-figure` sizes it: a row
-  layout's rows (`"anchored"`, `"samplerows"` or `"ordered"`), which
-  core lays a fixed px apart, or another layout's own shape. A faceted
-  layout's panes are 800 px tall
+  at that size stand where bandage-core left room for them. In a graph
+  with no reference, `width` decides which links have room for an
+  arrowhead. On a graph with a reference, the force layout shapes only
+  what is large enough at that size and hangs each smaller variant on
+  the reference, so a new size can change the drawing's shape. Under
+  `layout = list(engine = "stress")` the layout keeps what lies beside
+  the reference clear of it at `width` by `height`, and a compressing
+  `spread` sizes its shortest nodes for `width`. With no `height`, the
+  pane is as tall as the drawing needs at `width`, from 160 px to 800,
+  as `bandage-figure` sizes it: a row layout's rows (`"anchored"`,
+  `"samplerows"` or `"ordered"`), which core lays a fixed px apart, or
+  another layout's own shape. A faceted layout's panes are 800 px tall
 
 - region:
 
