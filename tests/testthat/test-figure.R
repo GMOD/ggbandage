@@ -1533,7 +1533,11 @@ test_that("the key's skip rows are bandage-core's, a graph with walks keying its
 })
 
 test_that("autoplot draws plain links, then nodes, then the links that skip reference sequence, then arrowheads", {
-  p <- ggplot2::autoplot(bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE))))
+  p <- ggplot2::autoplot(bandage_layout(
+    pggb,
+    width = 4000, sites = list(small = list(show = TRUE)),
+    links = list(arrows = list(every = TRUE))
+  ))
   drawn <- function(layer) {
     t <- layer$layer_data(p$data)
     if ("curve" %in% names(t)) {
@@ -2698,7 +2702,12 @@ test_that("an inversion's heads are open chevrons, six corners each, and a link'
     "L\ts1\t+\ts3\t-\t0M", "L\ts2\t-\ts4\t+\t0M",
     "L\ts3\t+\tins\t+\t0M", "L\tins\t+\ts4\t+\t0M"
   ), gfa)
-  g <- bandage_layout(gfa, layout = "ordered")
+  # unasked, no link has a head but one that turns, and heads can be left out
+  own <- bandage_layout(gfa, layout = "force")
+  expect_gt(nrow(own$arrows), 0)
+  expect_true(all(own$arrows$edge %in% own$edges$edge[own$edges$turn]))
+  expect_equal(nrow(bandage_layout(gfa, layout = "force", links = list(arrows = list(show = FALSE)))$arrows), 0)
+  g <- bandage_layout(gfa, layout = "ordered", links = list(arrows = list(every = TRUE)))
   turned <- g$arrows$edge %in% g$edges$edge[g$edges$turn]
   expect_gt(sum(turned), 1)
   expect_gt(sum(!turned), 0)
