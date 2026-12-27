@@ -36,19 +36,33 @@ if ((1234).toLocaleString('en-US') !== '1,234') {
 const BASE64 =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 
+const NO_VALUE = 255
+const BASE64_VALUES = new Uint8Array(256).fill(NO_VALUE)
+for (let i = 0; i < BASE64.length; i++) {
+  BASE64_VALUES[BASE64.charCodeAt(i)] = i
+}
+
+// A character outside the alphabet, such as a line break or the padding, is
+// passed over
 export function fromBase64(s) {
-  const text = s.replace(/[\s=]+/g, '')
-  const out = new Uint8Array((text.length * 3) >> 2)
-  for (let i = 0, j = 0, acc = 0, bits = 0; i < text.length; i++) {
-    acc = (acc << 6) | BASE64.indexOf(text[i])
-    bits += 6
-    if (bits >= 8) {
-      bits -= 8
-      out[j++] = (acc >> bits) & 0xff
+  const out = new Uint8Array((s.length * 3) >> 2)
+  let length = 0
+  for (let i = 0, acc = 0, bits = 0; i < s.length; i++) {
+    const value = BASE64_VALUES[s.charCodeAt(i)]
+    if (value !== NO_VALUE) {
+      acc = (acc << 6) | value
+      bits += 6
+      if (bits >= 8) {
+        bits -= 8
+        out[length++] = (acc >> bits) & 0xff
+      }
     }
   }
-  return out
+  return out.slice(0, length)
 }
+
+// The arguments one String.fromCharCode call is given
+const DECODE_CHUNK = 8192
 
 globalThis.TextDecoder ??= class TextDecoder {
   decode(bytes = new Uint8Array(0)) {
@@ -56,19 +70,35 @@ globalThis.TextDecoder ??= class TextDecoder {
       ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
       : new Uint8Array(bytes)
     let out = ''
-    for (let i = 0; i < b.length;) {
-      const c = b[i++]
-      const extra =
-        c >= 0xf8 ? -1 : c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0
-      if (extra < 0 || (c >= 0x80 && c < 0xc0) || i + extra > b.length) {
-        out += '�'
-        continue
+    let i = 0
+    while (i < b.length) {
+      // ASCII, nearly all of a walk file, goes a run at a time: a string built
+      // a character at a time was close to half of a 5 Mb read
+      let end = i
+      while (end < b.length && b[end] < 0x80) {
+        end++
       }
-      let cp = extra === 0 ? c : c & (0x3f >> extra)
-      for (let k = 0; k < extra; k++) {
-        cp = (cp << 6) | (b[i++] & 0x3f)
+      for (; i < end; i += DECODE_CHUNK) {
+        out += String.fromCharCode.apply(
+          null,
+          b.subarray(i, Math.min(i + DECODE_CHUNK, end)),
+        )
       }
-      out += cp > 0x10ffff ? '�' : String.fromCodePoint(cp)
+      i = end
+      if (i < b.length) {
+        const c = b[i++]
+        const extra =
+          c >= 0xf8 ? -1 : c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : c >= 0xc0 ? 1 : 0
+        if (extra < 1 || i + extra > b.length) {
+          out += '�'
+        } else {
+          let cp = c & (0x3f >> extra)
+          for (let k = 0; k < extra; k++) {
+            cp = (cp << 6) | (b[i++] & 0x3f)
+          }
+          out += cp > 0x10ffff ? '�' : String.fromCodePoint(cp)
+        }
+      }
     }
     return out
   }
