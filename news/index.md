@@ -2,6 +2,8 @@
 
 ## ggbandage (development version)
 
+- A region of a walk file or an index reads faster, a wide one in close
+  to half the time: its text was decoded a character at a time
 - A forked worker, such as
   [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html)’s,
   is refused with an error where the parent had already drawn a graph
