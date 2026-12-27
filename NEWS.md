@@ -17,8 +17,8 @@
   depends on `width`, and `height` can turn a loop off what it lies over, so a
   figure of another size can take another shape, where only its scale changed
   before. A big insertion is a smooth loop
-- The bundle is built from `@gmod/gfa-tabix` 14.6.0 and `@jbrowse/bandage-core`
-  40.3.0
+- The bundle is built from `@gmod/gfa-tabix` 14.7.0 and `@jbrowse/bandage-core`
+  41.0.0
 - On a graph with a reference, an arrowhead is drawn only on a link that goes
   back along the reference or turns strand, at any `width`, and the key says so.
   A head was drawn on any link with room for one.
