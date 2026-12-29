@@ -1,3 +1,5 @@
+# ggbandage (development version)
+
 # ggbandage 0.5.0
 
 - **Breaking:** a label on a folded graph says what a haplotype's path does,
