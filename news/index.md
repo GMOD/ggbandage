@@ -1,7 +1,14 @@
 # Changelog
 
-## ggbandage (development version)
+## ggbandage 0.5.0
 
+- **Breaking:** a label on a folded graph says what a haplotype’s path
+  does, `skips 45.5 kb` or `adds 4.9 kb`, and never `deletion` or
+  `insertion`. The graph can have a haplotype skip a stretch that its
+  own contig has near by. Code that matches the text of a label needs
+  the new words (bandage-core 42.0.0)
+- A wide region with a gap in the reference folds in seconds again
+  (bandage-core 40.4.0)
 - A region of a walk file or an index reads faster, a wide one in close
   to half the time: its text was decoded a character at a time
 - A forked worker, such as
@@ -23,8 +30,8 @@
   off what it lies over, so a figure of another size can take another
   shape, where only its scale changed before. A big insertion is a
   smooth loop
-- The bundle is built from `@gmod/gfa-tabix` 14.6.0 and
-  `@jbrowse/bandage-core` 40.3.0
+- The bundle is built from `@gmod/gfa-tabix` 14.9.0 and
+  `@jbrowse/bandage-core` 42.1.0
 - On a graph with a reference, an arrowhead is drawn only on a link that
   goes back along the reference or turns strand, at any `width`, and the
   key says so. A head was drawn on any link with room for one.
