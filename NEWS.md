@@ -1,5 +1,8 @@
 # ggbandage (development version)
 
+- The bundle is built from `@gmod/gfa-tabix` 14.9.0 and `@jbrowse/bandage-core`
+  42.1.0
+
 # ggbandage 0.5.0
 
 - **Breaking:** a label on a folded graph says what a haplotype's path does,
