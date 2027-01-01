@@ -3,7 +3,7 @@
 ## How ggbandage works
 
 ggbandage runs the same JavaScript as
-[panbandage](https://github.com/GMOD/panbandage) and the JBrowse graph genome
+[BandageJS](https://github.com/GMOD/BandageJS) and the JBrowse graph genome
 viewer plugin, bundled into `inst/js/bandage.js`, which R runs in the embedded
 V8 engine:
 
@@ -46,7 +46,7 @@ fetches every byte it reads.
   `new WalkFile({ walksFilehandle, idxFilehandle })`, where `openFile` gives
   each a handle over the R byte-range callback below: one for the file and one
   for its `.idx`, named from the file's location, before any query string. It
-  then calls `getGraphForRange`, as panbandage does
+  then calls `getGraphForRange`, as BandageJS does
 - `bandage_layout()` sends the cut's request, not its text: `bandage.figure`
   cuts in V8 and hands the tables to bandage-core. GFA has no line for a
   departure or for the bp a cut trimmed off a walk, which the layout's walk keys
@@ -82,7 +82,7 @@ fetches every byte it reads.
   network on 2026-12-31: chr1:109,655,000-109,745,000 in 2.0 s for 12.1 s cut,
   and chr1:25,260,000-25,420,000 in 2.4 s for 19.9 s
 - The cut takes gfa-tabix's `CUT_PRESETS.figure`: the browser readers'
-  `context`, `contained` and `attachBp`, so a region draws the graph panbandage,
+  `context`, `contained` and `attachBp`, so a region draws the graph BandageJS,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and
   departure-read budgets lifted, since R asks for one region and waits
 - `unabridged_option` alone turns R's `unabridged`, from the argument or

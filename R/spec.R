@@ -16,7 +16,7 @@
 #' spec states them. A facet's `ncol` becomes the facet's `columns`.
 #' What `autoplot()` drew from the spec and the plot leaves alone stays as the
 #' spec states it. Core reads the result, so a field the grammar has no column
-#' for is refused with the reason. The list is JSON-able as panbandage, JBrowse's
+#' for is refused with the reason. The list is JSON-able as BandageJS, JBrowse's
 #' graph plugin and `bandage-figure` read it:
 #' `jsonlite::toJSON(bandage_spec(p), auto_unbox = TRUE)`. A channel turned
 #' off, the spec's `null`, is `NA` in the list, as [bandage_layout()] takes it.

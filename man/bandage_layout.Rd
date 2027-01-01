@@ -176,7 +176,7 @@ tick over each bubble under 50 bp, which \code{\link[=geom_bandage_halos]{geom_b
 }
 \description{
 Builds a graph spec in bandage-core's grammar from the arguments, the spec
-panbandage, JBrowse's graph plugin and \code{bandage-figure} read too, and lays
+BandageJS, JBrowse's graph plugin and \code{bandage-figure} read too, and lays
 the graph out and draws it as tables. The R arguments build the spec's
 \code{data}, \code{layout}, \code{walks}, \code{facet}, \code{genes}, \code{width} and \code{height}; \code{...}
 takes any other part of it, spelled as the grammar spells it, so
