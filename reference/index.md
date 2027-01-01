@@ -4,10 +4,6 @@
 
 - [`autoplot(`*`<bandage_layout>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_layout.md)
   : The graph as the Bandage view draws it
-- [`autoplot(`*`<bandage_synteny_rows>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_synteny_rows.md)
-  : Draw synteny rows
-- [`autoplot(`*`<bandage_walk_rows>`*`)`](https://gmod.org/ggbandage/reference/autoplot.bandage_walk_rows.md)
-  : Walk rows as the Bandage view draws them
 - [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   : The GFA a figure is drawn from
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
@@ -18,17 +14,10 @@
   : The colour schemes bandage-core paints with
 - [`bandage_spec()`](https://gmod.org/ggbandage/reference/bandage_spec.md)
   : A plot written back as a graph spec
-- [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
-  : Each walk as a row of blocks, joined where adjacent rows share a
-  node
-- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-  : Each walk as a bar on its own bp
 - [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   : Each walk's steps, with the bp each covers
 - [`geom_bandage_arrows()`](https://gmod.org/ggbandage/reference/geom_bandage_arrows.md)
   : Strand arrowheads, a fixed size at any zoom
-- [`geom_bandage_blocks()`](https://gmod.org/ggbandage/reference/geom_bandage_blocks.md)
-  : Walk-row block letters, on the graph
 - [`geom_bandage_edges()`](https://gmod.org/ggbandage/reference/geom_bandage_edges.md)
   : Graph edges as their Bezier curves
 - [`geom_bandage_genes()`](https://gmod.org/ggbandage/reference/geom_bandage_genes.md)

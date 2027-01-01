@@ -82,10 +82,8 @@ position with the exons of C4A and C4B outlined in gold and its genes
 named from C2 to TNXB: a black edge runs from C4A to C4B past the
 sequence between them
 
-[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-takes the same file and draws a box round each gene on the reference’s
-row. [Genes](https://gmod.org/ggbandage/articles/genes.html) covers the
-file, contig names, choosing and restyling genes, and the limitations.
+[Genes](https://gmod.org/ggbandage/articles/genes.html) covers the file,
+contig names, choosing and restyling genes, and the limitations.
 
 ## Gallery
 
@@ -135,8 +133,6 @@ gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph
   walks, facets, layouts, scales and the spec
 - [Genes](https://gmod.org/ggbandage/articles/genes.html): adding a gene
   file, what the figure gains and how to restyle it
-- [Walk rows](https://gmod.org/ggbandage/articles/walk-rows.html): how
-  to read the walk-row bars
 - [Reference](https://gmod.org/ggbandage/reference/): every function and
   its arguments
 

@@ -5,9 +5,6 @@ Give
 a gene file of the reference and the figure shows where the genes lie on
 the graph. Each exon is outlined in gold on the reference nodes that
 hold it, and each gene is named in a label with a line to the gene.
-[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-takes the same file and draws a box round each gene on the reference’s
-row.
 
 ## A worked example: C4A and C4B
 
@@ -203,41 +200,6 @@ after the nodes and edges: each outline is a ring drawn over them, clear
 of the node’s ink and of any walks lifted on it, and `outline` is the
 ring’s width in px.
 
-## Genes on walk rows
-
-[`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-takes `genes` in the same forms.
-[`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
-draws a box round each gene on the reference’s row, with its name above,
-and adds `gene on GRCh38` to the key. At the salivary amylase locus the
-boxes show which gene copies lie under the repeat that the haplotypes
-below have more or fewer copies of:
-
-``` r
-
-walks <- "https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"
-amylase <- c("HG00128#1", "CHM13#0", "HG00097#2", "HG002#1", "HG00099#1", "HG00097#1", "HG00099#2")
-amy <- list(data = list(url = genes, names = c("AMY2B", "AMY2A", "AMY1A", "AMY1B", "AMY1C")))
-
-rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase, genes = amy)
-autoplot(rows)
-```
-
-![Walk rows at the amylase locus: GRCh38’s 240 kb row on top has a box
-named for each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C, and the seven
-haplotype rows below, from 474 kb to 146 kb, have
-none](genes_amylase_rows.png)
-
-Walk rows at the amylase locus: GRCh38’s 240 kb row on top has a box
-named for each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C, and the seven
-haplotype rows below, from 474 kb to 146 kb, have none
-
-- The file annotates the reference, so the other rows have no boxes
-- `rows$genes` has a row per box, with `xmin` and `xmax` in bp along the
-  row. Drop a row and that gene is not drawn
-- Where two names would overlap, one is left out. Narrow the genes with
-  `names` to choose which are named
-
 ## Genes on a haplotype’s own sequence
 
 A gene file of the reference names nothing on sequence the reference
@@ -291,5 +253,3 @@ autoplot(g)
   on the strain, not an annotation of the strain
 - **Transcripts are merged.** A gene is drawn as the union of its
   transcripts’ exons, with no CDS and UTR distinction
-- **Only the reference’s row has genes in walk rows**, as boxes over
-  whole genes, without exons

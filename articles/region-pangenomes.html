@@ -35,7 +35,6 @@
 <li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
     <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
-    <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -144,7 +143,7 @@ walks</li>
 </tr>
 <tr class="odd">
 <td>Draw it as</td>
-<td>walks lifted or faceted, and walk rows</td>
+<td>walks lifted or faceted</td>
 <td>the graph’s structure, over megabases</td>
 </tr>
 </tbody>
@@ -155,7 +154,7 @@ walks</li>
 either kind of index, given a <code>region</code>
 </li>
 <li>
-<code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> needs a walk file</li>
+<code><a href="../reference/bandage_walk_steps.html">bandage_walk_steps()</a></code> needs a walk file</li>
 </ul>
 <p>Versions of gfa-to-tabix before 2.0, and later versions run with
 <code>--format 1</code>, write a segment index as two files,
@@ -331,7 +330,9 @@ like a deletion. A wider region usually has it whole: at haptoglobin,
 some haplotypes have copies past the end of a 30 kb region</li>
 <li>It fetches the sequences from HPRC release 2 and GRCh38 from UCSC,
 and aligns each row to the row above with <a href="https://github.com/lh3/minimap2" class="external-link">minimap2</a>. The graph gives the
-stretches and takes no part in the alignment</li>
+stretches and takes no part in the alignment, because it can have two
+haplotypes’ different copies of a gene on one node, and can lack a node
+for an inverted stretch</li>
 <li>It finds each copy of GRCh38’s genes on each row, by aligning the
 gene’s RefSeq transcript to the row’s own sequence, so a haplotype’s
 extra copies and missing genes show. Set <code>GENES</code> to a
@@ -428,6 +429,35 @@ exons</td>
 <p>Every row is at one scale, so their lengths compare. The key gives
 each kind of repeat a colour, <code>kind 1</code> the most common: each
 repeat is at least 98% identical to one example of its kind.</p>
+<div class="section level3">
+<h3 id="choosing-haplotypes">Choosing haplotypes<a class="anchor" aria-label="anchor" href="#choosing-haplotypes"></a>
+</h3>
+<p>A region can have hundreds of haplotypes in dozens of versions.
+bandage-core’s <code>bandage-haplotypes</code> command writes a line for
+each haplotype, with its own stretch of the region and its variants. LPA
+takes it about a minute:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">npx</span> <span class="at">-p</span> @jbrowse/bandage-core bandage-haplotypes <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">--region</span> chr6:160,531,482-160,664,275 <span class="dt">\</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">--genes</span> https://jbrowse.org/pangenome/hprc-grch38/genes/GRCh38.genes.bed.gz <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">-o</span> lpa.svg <span class="at">--table</span> lpa.tsv</span></code></pre></div>
+<p>Haplotypes with the same variants are one version. Take one haplotype
+of each version that five or more have, then five of those from the
+shortest to the longest:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lpa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.delim</a></span><span class="op">(</span><span class="st">"lpa.tsv"</span><span class="op">)</span></span>
+<span><span class="va">lpa</span><span class="op">$</span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="va">lpa</span><span class="op">$</span><span class="va">end</span> <span class="op">-</span> <span class="va">lpa</span><span class="op">$</span><span class="va">start</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span><span class="va">lpa</span><span class="op">$</span><span class="va">carriers</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ave.html" class="external-link">ave</a></span><span class="op">(</span><span class="va">lpa</span><span class="op">$</span><span class="va">bp</span>, <span class="va">lpa</span><span class="op">$</span><span class="va">variants</span>, FUN <span class="op">=</span> <span class="va">length</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">lpa</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">lpa</span><span class="op">$</span><span class="va">variants</span><span class="op">)</span>, <span class="op">]</span>, <span class="va">carriers</span> <span class="op">&gt;=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">common</span> <span class="op">&lt;-</span> <span class="va">common</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">common</span><span class="op">$</span><span class="va">bp</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">picks</span> <span class="op">&lt;-</span> <span class="va">common</span><span class="op">$</span><span class="va">haplotype</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">common</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">picks</span>, collapse <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span></code></pre></div>
+<p>The last line gives the list <code>build-synteny-rows.py</code>
+takes. At LPA the five run from 153 kb to 269 kb. A version that one or
+two haplotypes have can be an assembly error, so check it before you
+draw it as a real one.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

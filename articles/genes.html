@@ -35,7 +35,6 @@
 <li><a class="dropdown-item" href="../articles/region-pangenomes.html">Your own data</a></li>
     <li><a class="dropdown-item" href="../articles/layout-options.html">Layout options</a></li>
     <li><a class="dropdown-item" href="../articles/genes.html">Genes</a></li>
-    <li><a class="dropdown-item" href="../articles/walk-rows.html">Walk rows</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
@@ -73,9 +72,7 @@
 <p>Give <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> a gene file of the reference and
 the figure shows where the genes lie on the graph. Each exon is outlined
 in gold on the reference nodes that hold it, and each gene is named in a
-label with a line to the gene. <code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> takes
-the same file and draws a box round each gene on the reference’s
-row.</p>
+label with a line to the gene.</p>
 <div class="section level2">
 <h2 id="a-worked-example-c4a-and-c4b">A worked example: C4A and C4B<a class="anchor" aria-label="anchor" href="#a-worked-example-c4a-and-c4b"></a>
 </h2>
@@ -261,39 +258,6 @@ walks lifted on it, and <code>outline</code> is the ring’s width in
 px.</p>
 </div>
 <div class="section level2">
-<h2 id="genes-on-walk-rows">Genes on walk rows<a class="anchor" aria-label="anchor" href="#genes-on-walk-rows"></a>
-</h2>
-<p><code><a href="../reference/bandage_walk_rows.html">bandage_walk_rows()</a></code> takes <code>genes</code> in the same
-forms. <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws a box round each gene on the
-reference’s row, with its name above, and adds
-<code>gene on GRCh38</code> to the key. At the salivary amylase locus
-the boxes show which gene copies lie under the repeat that the
-haplotypes below have more or fewer copies of:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
-<span><span class="va">amylase</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"HG00128#1"</span>, <span class="st">"CHM13#0"</span>, <span class="st">"HG00097#2"</span>, <span class="st">"HG002#1"</span>, <span class="st">"HG00099#1"</span>, <span class="st">"HG00097#1"</span>, <span class="st">"HG00099#2"</span><span class="op">)</span></span>
-<span><span class="va">amy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>url <span class="op">=</span> <span class="va">genes</span>, names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AMY2B"</span>, <span class="st">"AMY2A"</span>, <span class="st">"AMY1A"</span>, <span class="st">"AMY1B"</span>, <span class="st">"AMY1C"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_walk_rows.html">bandage_walk_rows</a></span><span class="op">(</span><span class="va">walks</span>, <span class="st">"chr1:103,540,000-103,780,000"</span>, haplotypes <span class="op">=</span> <span class="va">amylase</span>, genes <span class="op">=</span> <span class="va">amy</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">rows</span><span class="op">)</span></span></code></pre></div>
-<div class="float">
-<img src="genes_amylase_rows.png" alt="Walk rows at the amylase locus: GRCh38’s 240 kb row on top has a box named for each of AMY2B, AMY2A, AMY1A, AMY1B and AMY1C, and the seven haplotype rows below, from 474 kb to 146 kb, have none"><div class="figcaption">Walk rows at the amylase locus: GRCh38’s 240 kb
-row on top has a box named for each of AMY2B, AMY2A, AMY1A, AMY1B and
-AMY1C, and the seven haplotype rows below, from 474 kb to 146 kb, have
-none</div>
-</div>
-<ul>
-<li>The file annotates the reference, so the other rows have no
-boxes</li>
-<li>
-<code>rows$genes</code> has a row per box, with <code>xmin</code>
-and <code>xmax</code> in bp along the row. Drop a row and that gene is
-not drawn</li>
-<li>Where two names would overlap, one is left out. Narrow the genes
-with <code>names</code> to choose which are named</li>
-</ul>
-</div>
-<div class="section level2">
 <h2 id="genes-on-a-haplotypes-own-sequence">Genes on a haplotype’s own sequence<a class="anchor" aria-label="anchor" href="#genes-on-a-haplotypes-own-sequence"></a>
 </h2>
 <p>A gene file of the reference names nothing on sequence the reference
@@ -301,7 +265,7 @@ lacks. HG01978#2 has three copies of C4 and GRCh38 has two, and
 Minigraph-Cactus stores the third as new sequence, so it is drawn as a
 loop with no gene on it. Pass the haplotype’s own genes as
 <code>haplotype_genes</code> to outline and name them there:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">walks</span> <span class="op">&lt;-</span> <span class="st">"https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz"</span></span>
 <span><span class="va">own</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  contig <span class="op">=</span> <span class="st">"HG01978#2#CM089273.1"</span>,</span>
@@ -354,9 +318,6 @@ strain</li>
 <li>
 <strong>Transcripts are merged.</strong> A gene is drawn as the
 union of its transcripts’ exons, with no CDS and UTR distinction</li>
-<li>
-<strong>Only the reference’s row has genes in walk rows</strong>, as
-boxes over whole genes, without exons</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

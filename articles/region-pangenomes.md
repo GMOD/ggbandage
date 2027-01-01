@@ -32,13 +32,13 @@ with five haplotypes from the hosted 1.2 GB HPRC walk file in about 3 s.
 | Command | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o graph` | `gfa-to-tabix graph.sv.gfa.gz -o graph` |
 | Files | `graph.GRCh38.walks.gz` and its `.idx` | `graph.graph.bed.gz` and its `.tbi` |
 | Holds | every haplotype’s walk through the region | the segments and links under the region |
-| Draw it as | walks lifted or faceted, and walk rows | the graph’s structure, over megabases |
+| Draw it as | walks lifted or faceted | the graph’s structure, over megabases |
 
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   and
   [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   read either kind of index, given a `region`
-- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
+- [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   needs a walk file
 
 Versions of gfa-to-tabix before 2.0, and later versions run with
@@ -219,7 +219,9 @@ ggbandage and the development version of
 - It fetches the sequences from HPRC release 2 and GRCh38 from UCSC, and
   aligns each row to the row above with
   [minimap2](https://github.com/lh3/minimap2). The graph gives the
-  stretches and takes no part in the alignment
+  stretches and takes no part in the alignment, because it can have two
+  haplotypes’ different copies of a gene on one node, and can lack a
+  node for an inverted stretch
 - It finds each copy of GRCh38’s genes on each row, by aligning the
   gene’s RefSeq transcript to the row’s own sequence, so a haplotype’s
   extra copies and missing genes show. Set `GENES` to a bgzipped GFF3 on
@@ -276,3 +278,39 @@ scripts/draw-synteny-rows.R --repeats kiv2
 Every row is at one scale, so their lengths compare. The key gives each
 kind of repeat a colour, `kind 1` the most common: each repeat is at
 least 98% identical to one example of its kind.
+
+### Choosing haplotypes
+
+A region can have hundreds of haplotypes in dozens of versions.
+bandage-core’s `bandage-haplotypes` command writes a line for each
+haplotype, with its own stretch of the region and its variants. LPA
+takes it about a minute:
+
+``` bash
+npx -p @jbrowse/bandage-core bandage-haplotypes \
+  https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz \
+  --region chr6:160,531,482-160,664,275 \
+  --genes https://jbrowse.org/pangenome/hprc-grch38/genes/GRCh38.genes.bed.gz \
+  -o lpa.svg --table lpa.tsv
+```
+
+Haplotypes with the same variants are one version. Take one haplotype of
+each version that five or more have, then five of those from the
+shortest to the longest:
+
+``` r
+
+lpa <- read.delim("lpa.tsv")
+lpa$bp <- lpa$end - lpa$start + 1
+lpa$carriers <- ave(lpa$bp, lpa$variants, FUN = length)
+
+common <- subset(lpa[!duplicated(lpa$variants), ], carriers >= 5)
+common <- common[order(common$bp), ]
+picks <- common$haplotype[round(seq(1, nrow(common), length.out = 5))]
+paste(picks, collapse = ",")
+```
+
+The last line gives the list `build-synteny-rows.py` takes. At LPA the
+five run from 153 kb to 269 kb. A version that one or two haplotypes
+have can be an assembly error, so check it before you draw it as a real
+one.

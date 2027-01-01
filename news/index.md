@@ -2,6 +2,19 @@
 
 ## ggbandage (development version)
 
+- **Breaking:** ggbandage draws no rows with one haplotype each:
+  `bandage_walk_rows()`, `bandage_synteny_rows()` and
+  `geom_bandage_blocks()` are removed. They read from the graph which
+  sequence two haplotypes share, and in a repeat expansion they coloured
+  further copies of the reference’s own sequence as sequence it lacks.
+  Align the haplotypes with minimap2 and give the PAF to
+  [ggjbrowse](https://github.com/GMOD/ggjbrowse)’s `jbrowse_multiway()`.
+  [`vignette("region-pangenomes")`](https://gmod.org/ggbandage/articles/region-pangenomes.md)
+  has a script that does this for HPRC haplotypes. The key of
+  [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  gives the length of a walk shaded along itself, and
+  [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
+  has each walk’s steps
 - **Breaking:** the key `labels$shares` is `labels$haplotypes`, and a
   length on a graph folded to threads says how many haplotypes have it,
   as `skips 70.3 kb, 86 hap.` (bandage-core 45.0.0)
@@ -63,12 +76,11 @@
   `links = list(arrows = list(every = TRUE))` draws those, and
   `links = list(arrows = list(show = FALSE))` draws none
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-  and
-  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-  warn where haplotypes cross links whose segments overlap, as
-  `L a + b + 55M` states. Lengths and positions along such a haplotype
-  count the shared sequence twice, and nothing said so. An assembly
-  graph with no paths has correct lengths and gives no warning
+  and `bandage_walk_rows()` warn where haplotypes cross links whose
+  segments overlap, as `L a + b + 55M` states. Lengths and positions
+  along such a haplotype count the shared sequence twice, and nothing
+  said so. An assembly graph with no paths has correct lengths and gives
+  no warning
 - A lifted haplotype is thinner along a deletion, where it skips part of
   the reference, than along sequence it has, and the key has a row for
   the thin line
@@ -142,11 +154,10 @@
   shaded by reference position read `each walk, start to end`. Ramps
   that differ between panels are named in words, where the key said
   nothing of them
-- [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
-  deals no two genes one colour, where a seventh gene took the first
-  one’s, and its legend wraps where it ran off the plot. A block shorter
-  than `overlap` that lies whole in a gene takes that gene’s class,
-  where it was keyed `no gene`
+- `bandage_synteny_rows()` deals no two genes one colour, where a
+  seventh gene took the first one’s, and its legend wraps where it ran
+  off the plot. A block shorter than `overlap` that lies whole in a gene
+  takes that gene’s class, where it was keyed `no gene`
 - A node table’s missing value is no value, where it was written on the
   node as `NA` and coloured as a class of its own. Node names given as
   numbers match the graph’s from 100000 up, in a node table and in
@@ -190,11 +201,10 @@
   A node coloured by reference position had a dark bead at each step of
   the ramp, where the strokes it is drawn in overlap. What lies under
   such a node or link no longer shows through it
-- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-  warns where it draws the rows against another walk than `reference`
-  names, as a walk file is stored along one reference, or a graph may
-  have no walk of that name. It drew them against the graph’s own
-  reference and said nothing
+- `bandage_walk_rows()` warns where it draws the rows against another
+  walk than `reference` names, as a walk file is stored along one
+  reference, or a graph may have no walk of that name. It drew them
+  against the graph’s own reference and said nothing
 - A graph drawn with no link, such as one node alone or a graph folded
   to its reference, draws, where
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -387,18 +397,16 @@
   walks” row, and a walk facet’s panels follow the order `walks` names
   them (bandage-core 27.2.1)
 
-- [`bandage_synteny_rows()`](https://gmod.org/ggbandage/reference/bandage_synteny_rows.md)
-  draws walks that share blocks in many orders, such as a mitochondrial
-  genome’s circles, each as a row of block arrows on its own bp,
-  coloured by the gene each block helps build, whole or a piece, with
-  whole genes bracketed and named above their rows. Grey ribbons join
-  sequence on the same node in adjacent rows, each pass pairing once,
-  twisted where the rows read it opposite ways; they come from the
-  walks’ steps, or from a table. Blocks come from a BED or from the
-  steps, genes from a gene file, and dashed marks can say where
-  molecules were joined.
-  [`vignette("walk-rows")`](https://gmod.org/ggbandage/articles/walk-rows.md)
-  has the Toxoplasma circles.
+- `bandage_synteny_rows()` draws walks that share blocks in many orders,
+  such as a mitochondrial genome’s circles, each as a row of block
+  arrows on its own bp, coloured by the gene each block helps build,
+  whole or a piece, with whole genes bracketed and named above their
+  rows. Grey ribbons join sequence on the same node in adjacent rows,
+  each pass pairing once, twisted where the rows read it opposite ways;
+  they come from the walks’ steps, or from a table. Blocks come from a
+  BED or from the steps, genes from a gene file, and dashed marks can
+  say where molecules were joined. `vignette("walk-rows")` has the
+  Toxoplasma circles.
   [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   has each step’s `strand`
 
@@ -471,8 +479,7 @@
   the chromosome, the pair has `<name>` for the reader to fill in from
   the names listed
 
-- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-  takes `genes`, a gene file of the reference as
+- `bandage_walk_rows()` takes `genes`, a gene file of the reference as
   [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
   takes it.
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
@@ -492,7 +499,7 @@
   states it for a file named otherwise
 
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md),
-  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md),
+  `bandage_walk_rows()`,
   [`bandage_gfa()`](https://gmod.org/ggbandage/reference/bandage_gfa.md)
   and
   [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
@@ -547,13 +554,11 @@
   charcoal stretches, as the graph’s key does, where it read
   `off the GRCh38 path`
 
-- Breaking: in
-  [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)’s
-  `runs`, a stretch with its length only has the `kind` `abridged`,
-  where it had the key’s words for it. The key’s words are the object’s
-  `abridged$label`, with `abridged$count` and `abridged$marks` for the
-  count under them and the words inside each mark; the object’s
-  `not_loaded` is `abridged`
+- Breaking: in `bandage_walk_rows()`’s `runs`, a stretch with its length
+  only has the `kind` `abridged`, where it had the key’s words for it.
+  The key’s words are the object’s `abridged$label`, with
+  `abridged$count` and `abridged$marks` for the count under them and the
+  words inside each mark; the object’s `not_loaded` is `abridged`
 
 - The bundle is built from `@gmod/gfa-tabix` 13.4.1 and
   `@jbrowse/bandage-core` 29.1.1
@@ -597,9 +602,8 @@ The first release.
 - Name walks in `walks` to lift them out of the graph and
   `facet = "walk"` for a panel each. `layout` takes Bandage’s
   force-directed layout, the default, or one with the reference along x
-- [`bandage_walk_rows()`](https://gmod.org/ggbandage/reference/bandage_walk_rows.md)
-  gives each walk as a bar on its own bp, with the blocks of sequence
-  several walks share,
+- `bandage_walk_rows()` gives each walk as a bar on its own bp, with the
+  blocks of sequence several walks share,
   [`bandage_walk_steps()`](https://gmod.org/ggbandage/reference/bandage_walk_steps.md)
   the bp each step covers, and
   [`bandage_pass_bar()`](https://gmod.org/ggbandage/reference/bandage_pass_bar.md)
