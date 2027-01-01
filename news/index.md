@@ -2,6 +2,29 @@
 
 ## ggbandage (development version)
 
+- **Breaking:** the key `labels$shares` is `labels$haplotypes`, and a
+  length on a graph folded to threads says how many haplotypes have it,
+  as `skips 70.3 kb, 86 hap.` (bandage-core 45.0.0)
+- A skip is a line of round dots, in the drawing and the key, so it
+  reads apart from a link, and every link is 1 px wide.
+  `links = list(encoding = list(strokeWidth = list(field = "depth")))`
+  gives links the width of their walks again (bandage-core 43.0.0)
+- A graph with a reference is drawn level by default.
+  `layout = list(engine = "fmmm")` draws it as before (bandage-core
+  43.0.0)
+- An exon’s outline is a box, flat at its ends, and one box runs on over
+  the nodes the exon covers, so `g$exons` lists it under the first. None
+  is drawn where most genes’ boxes would run into one another
+  (bandage-core 43.0.0)
+- [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
+  draws a wide region of a walk file under
+  `transform = list(list(type = "fold", threshold = "auto"))` several
+  times faster, and the same figure: it folds the walks as it reads
+  them, where it cut the whole graph first. Names on nodes, walk rows, a
+  second transform and the tube map still take the cut
+- The bundle is built from `@gmod/gfa-tabix` 14.10.0 and
+  `@jbrowse/bandage-core` 45.0.0
+
 ## ggbandage 0.5.0
 
 - **Breaking:** a label on a folded graph says what a haplotype’s path
