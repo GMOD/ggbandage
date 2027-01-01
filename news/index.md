@@ -5,9 +5,9 @@
 - **Breaking:** ggbandage draws no rows with one haplotype each:
   `bandage_walk_rows()`, `bandage_synteny_rows()` and
   `geom_bandage_blocks()` are removed. They read from the graph which
-  sequence two haplotypes share, and in a repeat expansion they coloured
-  further copies of the reference’s own sequence as sequence it lacks.
-  Align the haplotypes with minimap2 and give the PAF to
+  sequence two haplotypes share, which leaves matches out where
+  haplotypes differ in their number of copies. Align the haplotypes with
+  minimap2 and give the PAF to
   [ggjbrowse](https://github.com/GMOD/ggjbrowse)’s `jbrowse_multiway()`.
   [`vignette("region-pangenomes")`](https://gmod.org/ggbandage/articles/region-pangenomes.md)
   has a script that does this for HPRC haplotypes. The key of
