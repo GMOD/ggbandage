@@ -126,27 +126,34 @@ domain measured, in <code>$meta$spec</code>.</p>
 <td>Colours a walk by pass. Each time the walk goes round nodes it has
 already stepped on, that pass gets a separate colour.
 <code>passes = data.frame(pass = 0:1, name = c("first", "second"))</code>
-names the passes, counted from 0. The walk’s row under
-<code>hues = "walk"</code> uses the same colours, and
-<code><a href="../reference/bandage_pass_bar.html">bandage_pass_bar()</a></code> draws the passes along that walk
-alone</td>
+names the passes, counted from 0. <code><a href="../reference/bandage_pass_bar.html">bandage_pass_bar()</a></code> draws
+the passes along that walk</td>
 </tr>
 <tr class="odd">
 <td><code>facet = "walk", ncol = 2</code></td>
 <td>Draws one panel per walk, two across</td>
 </tr>
 <tr class="even">
-<td><code>layout = list(engine = "stress")</code></td>
-<td>Draws the reference straight, with variants hanging off it. The
-default is Bandage’s force-directed layout</td>
+<td><code>layout = list(engine = "fmmm")</code></td>
+<td>Draws the graph as Bandage does, with the reference free to bend.
+The default for a graph with a reference draws it straight, with
+variants hanging off it. A graph with no reference, or one whose
+reference passes a node twice, is drawn as Bandage does by default</td>
 </tr>
 <tr class="odd">
+<td><code>transform = list(list(type = "fold", threshold = "auto"))</code></td>
+<td>Folds the variants too small to see into the reference and draws
+thicker bars, as JBrowse’s graph track does. A crowded region such as
+AMY1 draws many times faster. The nodes are then those of the folded
+graph, so leave it off to count or measure nodes</td>
+</tr>
+<tr class="even">
 <td><code>layout = list(spread = "compress")</code></td>
 <td>Draws long and short nodes nearer the mean length, so one long
 insertion doesn’t fill the figure. The default draws length proportional
 to bp</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>genes</code></td>
 <td>Outlines exons and names genes from a GFF3, GTF or BED file of the
 reference. Use
@@ -154,7 +161,7 @@ reference. Use
 only those genes. See <a href="genes.html">Genes</a>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>width = 840, height = 400</code></td>
 <td>Sets the size of the panel the graph is drawn in, in px of 1/96 in.
 bandage-core lays out node lengths and gene names for that size, so give
@@ -163,14 +170,14 @@ figures with the key on top, the panel is 840 by 400 px. The default is
 1000 wide and as tall as the drawing needs at that width, from 160 to
 800</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>context = 30000</code></td>
 <td>On a walk file, adds 30 kb of reference past each end of
 <code>region</code>, so the drawing shows where the straight reference
 meets the variation. The default is the amount the browser readers
 keep</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>sites = list(small = list(show = TRUE))</code></td>
 <td>Draws every node, however small at the figure’s size. By default the
 layout leaves out a site drawn under 3 px long when reference lies
@@ -180,12 +187,12 @@ overview. The key’s last line counts these sites, and the layout’s
 too short on screen to draw as an arch is drawn as a plain link and
 counted on the key’s last line</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>nodes = list(encoding = list(color = list(field = "depth")))</code></td>
 <td>Colours nodes by depth, in bandage-core’s <code>depth</code>
 scheme</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>unabridged = TRUE</code></td>
 <td>On a walk file, reads every haplotype in full, which can be slow
 over a dense region. The default, <code>"auto"</code>, reads as many
@@ -196,7 +203,7 @@ and then as many of the others as fit,
 <code>list(only = "HG00097#1")</code> reads those it names and no
 others, and <code>FALSE</code> reads none in full</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>data = list(links = "between")</code></td>
 <td>On a walk file, draws the links any haplotype takes between the
 nodes shown. By default the layout draws only the links that the shown

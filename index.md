@@ -46,8 +46,8 @@ GRCh38 and HG00097#1 at LPA’s KIV-2 repeat, a panel each, shaded yellow
 to red along each walk: HG00097#1 walks a 22 kb loop that GRCh38 skips
 
 - [`bandage_layout()`](https://gmod.org/ggbandage/reference/bandage_layout.md)
-  lays the graph out as Bandage does and returns its nodes, edges and
-  walks as data frames, which
+  lays the graph out and returns its nodes, edges and walks as data
+  frames, which
   [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   draws
 - `walks` draws each named walk along its path, shaded from start to end
@@ -73,13 +73,13 @@ autoplot(g)
 
 ![The complement C4 region as a force-directed graph, GRCh38 coloured by
 position with the exons of C4A and C4B outlined in gold and its genes
-named from C2 to TNXB: a black edge runs from C4A to C4B past the
+named from C2 to TNXB: a dotted black edge runs from C4A to C4B past the
 sequence between
 them](https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png)
 
 The complement C4 region as a force-directed graph, GRCh38 coloured by
 position with the exons of C4A and C4B outlined in gold and its genes
-named from C2 to TNXB: a black edge runs from C4A to C4B past the
+named from C2 to TNXB: a dotted black edge runs from C4A to C4B past the
 sequence between them
 
 [Genes](https://gmod.org/ggbandage/articles/genes.html) covers the file,

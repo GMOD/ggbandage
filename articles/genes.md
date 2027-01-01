@@ -24,15 +24,16 @@ autoplot(g)
 ```
 
 ![The C4 region as a force-directed graph with no genes: GRCh38 runs
-from red at the left to magenta at the upper right, a black edge skips
-part of it, and charcoal loops of non-reference sequence hang
-below](genes_c4_plain.png)
+from red at the left to magenta at the right, a dotted black edge arches
+over the part it skips, and charcoal loops of non-reference sequence
+hang below](genes_c4_plain.png)
 
 The C4 region as a force-directed graph with no genes: GRCh38 runs from
-red at the left to magenta at the upper right, a black edge skips part
-of it, and charcoal loops of non-reference sequence hang below
+red at the left to magenta at the right, a dotted black edge arches over
+the part it skips, and charcoal loops of non-reference sequence hang
+below
 
-The graph has a black edge that skips part of GRCh38, and a reader
+The graph has a dotted edge that skips part of GRCh38, and a reader
 cannot tell which genes lie in that part. Add `genes`, here the RefSeq
 GFF3 that jbrowse.org hosts for hg38:
 
@@ -45,12 +46,12 @@ autoplot(g)
 ```
 
 ![The same graph with genes: gold outlines along GRCh38 and fourteen
-gene labels from C2 at the left to TNXB at the upper right, with C4A
-before the black edge and C4B after it](genes_c4.png)
+gene labels from C2 at the left to TNXB at the right, with C4A and C4B
+at the two ends of the longest dotted edge](genes_c4.png)
 
 The same graph with genes: gold outlines along GRCh38 and fourteen gene
-labels from C2 at the left to TNXB at the upper right, with C4A before
-the black edge and C4B after it
+labels from C2 at the left to TNXB at the right, with C4A and C4B at the
+two ends of the longest dotted edge
 
 The layout is the same, and the figure gains:
 
@@ -58,8 +59,8 @@ The layout is the same, and the figure gains:
   The charcoal loops have none, because the file annotates GRCh38 and
   those nodes are not on GRCh38
 - **A label for each gene**, in italics, with a line to the gene where
-  the label is set apart from it. The black edge now reads as a route
-  from C4A to C4B that leaves out one copy of the repeat
+  the label is set apart from it. The longest dotted edge now reads as a
+  route from C4A to C4B that leaves out one copy of the repeat
 - **A key entry**, `exon`, beside a gold outline
 
 ggbandage reads the genes under the graph from the 40 MB file through

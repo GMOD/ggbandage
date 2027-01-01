@@ -209,15 +209,14 @@ well, and crossed where one row has the stretch reversed</div>
 </h2>
 <p><code>chr22:42,118,000-42,136,000</code></p>
 <div class="float">
-<img src="gallery/cyp2d6_deletion.png" alt="Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the upper left to magenta at CYP2D7, exons outlined in gold: GRCh38 runs down the left past NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a black edge labelled 12.2 kb arches from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter black edge before NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops, one below the reference at the left and several off it at the right"><div class="figcaption">Force-directed layout of CYP2D6 from the hosted
-index, GRCh38 coloured by position from red at the upper left to magenta
-at CYP2D7, exons outlined in gold: GRCh38 runs down the left past
-NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top,
-and a black edge labelled 12.2 kb arches from before CYP2D6 to after it,
-the route of haplotypes that skip the gene. A shorter black edge before
-NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence
-hangs in charcoal loops, one below the reference at the left and several
-off it at the right</div>
+<img src="gallery/cyp2d6_deletion.png" alt="Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the left to magenta at CYP2D7 at the right, exons outlined in gold: GRCh38 runs level past NDUFA6-DT and through CYP2D6 to CYP2D7, and a dotted black edge labelled skips 12.2 kb arches over it from before NDUFA6-DT to past CYP2D6, the route of haplotypes that skip the gene. A shorter one before NDUFA6-DT skips 2.8 kb of GRCh38, and non-reference sequence hangs below in charcoal loops, one under NDUFA6-DT and two at the right"><div class="figcaption">Force-directed layout of CYP2D6 from the hosted
+index, GRCh38 coloured by position from red at the left to magenta at
+CYP2D7 at the right, exons outlined in gold: GRCh38 runs level past
+NDUFA6-DT and through CYP2D6 to CYP2D7, and a dotted black edge labelled
+skips 12.2 kb arches over it from before NDUFA6-DT to past CYP2D6, the
+route of haplotypes that skip the gene. A shorter one before NDUFA6-DT
+skips 2.8 kb of GRCh38, and non-reference sequence hangs below in
+charcoal loops, one under NDUFA6-DT and two at the right</div>
 </div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -527,17 +526,18 @@ each other at 97%, and with Ty1 over about 2 kb (minimap2
 <code>-x asm20</code>)</li>
 </ul>
 <div class="float">
-<img src="gallery/yeast_loops.png" alt="Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain’s colour, and the rest are grey. On the left two loops leave CKB’s path at one point, ASB’s 12.5 kb in yellow and ALI’s 5.6 kb in red, with a 333 bp CLL insertion there. On the right CNT’s 5.7 kb loop is magenta, and CKB’s path splits into an upper arc, with ASB’s 2.7 kb loop on it in yellow, and a lower arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label is in its strain’s colour"><div class="figcaption">Force-directed Minigraph-Cactus graph of 32 kb
+<img src="gallery/yeast_loops.png" alt="Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain’s colour, and the rest are grey. On the left two loops leave CKB’s path at one point, ASB’s in yellow, labelled adds 12.5 kb, and ALI’s in red, adds 5.6 kb. On the right CNT’s loop is magenta, adds 5.7 kb, and CKB’s path splits into an upper arc, with a small loop of ASB’s on it in yellow, and a lower arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN, 6.7 kb replaced by 12.2 kb, and CMF +1 similar, 6.7 to 9 kb replaced by 12.1 to 13.5 kb. Two long nodes of the lower arc have their lengths, 6.1 and 3.1 kb. Each strain’s label is in its colour"><div class="figcaption">Force-directed Minigraph-Cactus graph of 32 kb
 of yeast chromosome I in CKB and six other strains, drawn to scale along
 CKB. Nodes only one strain steps on take that strain’s colour, and the
 rest are grey. On the left two loops leave CKB’s path at one point,
-ASB’s 12.5 kb in yellow and ALI’s 5.6 kb in red, with a 333 bp CLL
-insertion there. On the right CNT’s 5.7 kb loop is magenta, and CKB’s
-path splits into an upper arc, with ASB’s 2.7 kb loop on it in yellow,
-and a lower arc that ASN, CLL and CMF take in its place, green where
-only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node
-labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label
-is in its strain’s colour</div>
+ASB’s in yellow, labelled adds 12.5 kb, and ALI’s in red, adds 5.6 kb.
+On the right CNT’s loop is magenta, adds 5.7 kb, and CKB’s path splits
+into an upper arc, with a small loop of ASB’s on it in yellow, and a
+lower arc that ASN, CLL and CMF take in its place, green where only ASN
+steps on it, labelled ASN, 6.7 kb replaced by 12.2 kb, and CMF +1
+similar, 6.7 to 9 kb replaced by 12.1 to 13.5 kb. Two long nodes of the
+lower arc have their lengths, 6.1 and 3.1 kb. Each strain’s label is in
+its colour</div>
 </div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -546,7 +546,7 @@ is in its strain’s colour</div>
 <span><span class="va">strains</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ALI"</span>, <span class="st">"ASB"</span>, <span class="st">"ASN"</span>, <span class="st">"CLL"</span>, <span class="st">"CMF"</span>, <span class="st">"CNT"</span><span class="op">)</span></span>
 <span><span class="va">by_strain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span>, scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>domain <span class="op">=</span> <span class="va">strains</span>, unknown <span class="op">=</span> <span class="st">"#a3a3a3"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span></span>
-<span>  <span class="va">yeast</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="st">"CKB"</span><span class="op">)</span>,</span>
+<span>  <span class="va">yeast</span>, data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reference <span class="op">=</span> <span class="st">"CKB"</span><span class="op">)</span>, layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mode <span class="op">=</span> <span class="st">"force"</span>, engine <span class="op">=</span> <span class="st">"fmmm"</span><span class="op">)</span>,</span>
 <span>  nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>encoding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">by_strain</span>, strokeWidth <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>loops <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>field <span class="op">=</span> <span class="st">"sample"</span><span class="op">)</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">800</span>, height <span class="op">=</span> <span class="fl">460</span></span>
 <span><span class="op">)</span></span>
@@ -642,29 +642,27 @@ it<a class="anchor" aria-label="anchor" href="#your-own-colours-gstm1-and-the-ed
 <li>Colour and width both show <code>frequency</code>, the share of the
 cut’s haplotypes through a node: <code>depth</code> over the haplotype
 count.</li>
-<li>Of 465 walks, 71 run GRCh38’s GSTM1 loop, 84 the non-reference loop
-beside it and 2 both. The 84 reach the second loop by the grey edge past
-GSTM1’s loop, and the other 308 take that edge and walk neither
-loop.</li>
-<li>The second loop is GSTM1 too, a copy the graph did not align to
-GRCh38’s: every haplotype on it has the gene by alignment of its GenBank
-sequence, and is 18 kb longer across the region than one that walks
-neither loop.</li>
+<li>Of 465 walks, 71 run GRCh38’s GSTM1, 84 the non-reference loop after
+it and 2 both. The 84 reach the loop by the grey edge past GRCh38’s
+GSTM1, and the other 308 take that edge and walk neither.</li>
+<li>The loop is GSTM1 too, a copy the graph did not align to GRCh38’s:
+every haplotype on it has the gene by alignment of its GenBank sequence,
+and is 18 kb longer across the region than one that walks neither.</li>
 <li>The snippet draws the edges that skip GRCh38 sequence after the
 nodes, as <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> does, so none hides under the nodes it
 skips.</li>
 </ul>
 <div class="float">
-<img src="gallery/own_colours.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1’s loop and lands where the second loop hangs. A caption says that edge skips GRCh38’s GSTM1 loop and that the 19% loop holds GSTM1 too."><div class="figcaption">The GSTM1 locus cut from the walk file with all
+<img src="gallery/own_colours.png" alt="The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in gold, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 lies between them as a thin pale strand labelled 16%, a pale loop of non-reference sequence labelled 19% hangs after it with a smaller, paler one beside it, and most haplotypes take the dotted light grey edge that arches over GSTM1 and lands where the loop hangs. A caption says that edge skips GRCh38’s GSTM1 and that the 19% loop holds GSTM1 too."><div class="figcaption">The GSTM1 locus cut from the walk file with all
 HPRC haplotypes, force-directed and drawn with plain ggplot2 layers:
-light grey edges, exons outlined in orange, and each node coloured and
+light grey edges, exons outlined in gold, and each node coloured and
 sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run
-as thick black strands that nearly every haplotype walks. GSTM1 hangs
-off them as a thin pale loop labelled 16%, beside a second pale loop of
-non-reference sequence labelled 19%, and most haplotypes take the solid
-light grey edge, narrower than the black strands, that skips GSTM1’s
-loop and lands where the second loop hangs. A caption says that edge
-skips GRCh38’s GSTM1 loop and that the 19% loop holds GSTM1 too.</div>
+as thick black strands that nearly every haplotype walks. GSTM1 lies
+between them as a thin pale strand labelled 16%, a pale loop of
+non-reference sequence labelled 19% hangs after it with a smaller, paler
+one beside it, and most haplotypes take the dotted light grey edge that
+arches over GSTM1 and lands where the loop hangs. A caption says that
+edge skips GRCh38’s GSTM1 and that the 19% loop holds GSTM1 too.</div>
 </div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -687,7 +685,7 @@ skips GRCh38’s GSTM1 loop and that the 19% loop holds GSTM1 too.</div>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_colour_viridis_c</a></span><span class="op">(</span><span class="va">share</span>, option <span class="op">=</span> <span class="st">"mako"</span>, direction <span class="op">=</span> <span class="op">-</span><span class="fl">1</span>, end <span class="op">=</span> <span class="fl">0.9</span>, labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_linewidth.html" class="external-link">scale_linewidth</a></span><span class="op">(</span><span class="va">share</span>, range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">3.5</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/label_percent.html" class="external-link">label_percent</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>order <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The light grey edge across the middle skips GRCh38's GSTM1 loop. The 19% loop holds GSTM1 too"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="st">"The dotted grey edge over the middle skips GRCh38's GSTM1. The 19% loop holds GSTM1 too"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_fixed</a></span><span class="op">(</span>xlim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">x</span>, ylim <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">pane</span><span class="op">$</span><span class="va">y</span>, expand <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>, legend.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>, plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>hjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -725,14 +723,14 @@ thickness, and counts the small sites it leaves out</div>
 </h3>
 <p><code>chr6:160,616,004-160,646,753</code></p>
 <div class="float">
-<img src="gallery/kiv2_exons.png" alt="Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the right, LPA’s exons outlined in gold: GRCh38’s nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest, 68.4 kb, hanging far below the rest. Two black edges skip reference sequence, one from the orange stretch across to the blue ones, 22.2 kb, and a shorter one on to the purple ones"><div class="figcaption">Force-directed layout of the KIV-2 array from
+<img src="gallery/kiv2_exons.png" alt="Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the right, LPA’s exons outlined in gold: GRCh38 runs level in short coloured stretches, and non-reference nodes hang below in charcoal loops of 11.1, 22.2 and 68.4 kb, the longest with a second 11.1 kb loop on its side. Thin links join the longest loop to GRCh38 at several places, and a dotted black edge labelled skips 22.2 kb arches from the orange stretch to the blue"><div class="figcaption">Force-directed layout of the KIV-2 array from
 the hosted index, GRCh38 coloured by position from red at the left to
-magenta at the right, LPA’s exons outlined in gold: GRCh38’s nodes run
-in short coloured stretches joined by links, and non-reference nodes
-hang off them in charcoal loops, the longest, 68.4 kb, hanging far below
-the rest. Two black edges skip reference sequence, one from the orange
-stretch across to the blue ones, 22.2 kb, and a shorter one on to the
-purple ones</div>
+magenta at the right, LPA’s exons outlined in gold: GRCh38 runs level in
+short coloured stretches, and non-reference nodes hang below in charcoal
+loops of 11.1, 22.2 and 68.4 kb, the longest with a second 11.1 kb loop
+on its side. Thin links join the longest loop to GRCh38 at several
+places, and a dotted black edge labelled skips 22.2 kb arches from the
+orange stretch to the blue</div>
 </div>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -749,14 +747,14 @@ purple ones</div>
 </h3>
 <p><code>chr6:31,978,000-32,040,000</code></p>
 <div class="float">
-<img src="gallery/c4_genes.png" alt="Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a black edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below the approach to C4A and one beside C4B"><div class="figcaption">Force-directed layout of the complement C4 genes
+<img src="gallery/c4_genes.png" alt="Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the right: GRCh38 runs level through C4A, CYP21A1P, TNXA and C4B to CYP21A2, a dotted black edge labelled skips 32.7 kb arches from inside C4A to inside C4B, over one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one before C4A and one before C4B, each under a short dotted edge of its own"><div class="figcaption">Force-directed layout of the complement C4 genes
 in the MHC from the hosted index, GRCh38 coloured by position, the exons
 of C4A and C4B outlined in gold and the genes named from C2 at the left
-to TNXB at the upper right: GRCh38 runs right to C4A, down through
-CYP21A1P and TNXA and up through C4B to CYP21A2, a black edge from
-inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and
-non-reference sequence hangs in two charcoal loops, one below the
-approach to C4A and one beside C4B</div>
+to TNXB at the right: GRCh38 runs level through C4A, CYP21A1P, TNXA and
+C4B to CYP21A2, a dotted black edge labelled skips 32.7 kb arches from
+inside C4A to inside C4B, over one module of C4, CYP21A1P and TNXA, and
+non-reference sequence hangs in two charcoal loops, one before C4A and
+one before C4B, each under a short dotted edge of its own</div>
 </div>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -777,9 +775,9 @@ approach to C4A and one beside C4B</div>
 <p><code>chr4:68,500,000-68,680,000</code></p>
 <ul>
 <li>Nearly every haplotype walks the flanks, which draw full width. Half
-the haplotypes lack UGT2B17, so its loop draws half as wide, and the
-grey edge past the loop, as wide as the loop, is the other half’s
-route.</li>
+the haplotypes lack UGT2B17, so it draws half as wide, and the dotted
+grey edge past it is the other half’s route. A link is 1 px wide,
+however many take it.</li>
 <li>
 <code><a href="../reference/vcf_frequencies.html">vcf_frequencies()</a></code> reads the same widths from a VCF’s
 <code>AT</code> allele paths: HPRC’s own
@@ -788,17 +786,16 @@ route.</li>
 <code>bandage_layout(frequencies = )</code>.</li>
 </ul>
 <div class="float">
-<img src="gallery/ugt2b17_frequency.png" alt="Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the loop through UGT2B17 half width, and a solid grey edge about half as wide as the loop runs under it, labelled 117 kb, from the red stretch where the loop starts to the blue where the flank begins, skipping the loop. The key’s last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking the loop and 49% taking the grey edge, and a key gives node widths from 10% to 100% of haplotypes and link widths from 1 to 464 walks"><div class="figcaption">Force-directed UGT2B17 locus cut from the walk
+<img src="gallery/ugt2b17_frequency.png" alt="Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the stretch through UGT2B17 half width, and a dotted grey edge arches over it, labelled skips 117 kb, from the red where the stretch starts to the blue where the flank begins, skipping it. The key’s last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking through UGT2B17 and 49% taking the grey edge, and the key gives node widths from 10% to 100% of haplotypes"><div class="figcaption">Force-directed UGT2B17 locus cut from the walk
 file with all 464 haplotypes, GRCh38 coloured by position and each node
 drawn as wide as the share of haplotypes that pass it: the flank through
-UGT2B15 at the right draws full width, the loop through UGT2B17 half
-width, and a solid grey edge about half as wide as the loop runs under
-it, labelled 117 kb, from the red stretch where the loop starts to the
-blue where the flank begins, skipping the loop. The key’s last line
-counts the smaller sites left out. A caption under the graph gives 51%
-of haplotypes walking the loop and 49% taking the grey edge, and a key
-gives node widths from 10% to 100% of haplotypes and link widths from 1
-to 464 walks</div>
+UGT2B15 at the right draws full width, the stretch through UGT2B17 half
+width, and a dotted grey edge arches over it, labelled skips 117 kb,
+from the red where the stretch starts to the blue where the flank
+begins, skipping it. The key’s last line counts the smaller sites left
+out. A caption under the graph gives 51% of haplotypes walking through
+UGT2B17 and 49% taking the grey edge, and the key gives node widths from
+10% to 100% of haplotypes</div>
 </div>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://gmod.org/ggbandage/">ggbandage</a></span><span class="op">)</span></span>
@@ -812,7 +809,7 @@ to 464 walks</div>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bandage_layout.html">bandage_layout</a></span><span class="op">(</span><span class="va">walks</span>, region <span class="op">=</span> <span class="va">ugt2b17</span>, genes <span class="op">=</span> <span class="va">genes</span>, nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>encoding <span class="op">=</span> <span class="va">by_share</span><span class="op">)</span>, width <span class="op">=</span> <span class="fl">740</span>, height <span class="op">=</span> <span class="fl">340</span><span class="op">)</span></span>
 <span><span class="va">share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">nodes</span><span class="op">$</span><span class="va">frequency</span><span class="op">[</span><span class="va">g</span><span class="op">$</span><span class="va">nodes</span><span class="op">$</span><span class="va">node</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">g</span><span class="op">$</span><span class="va">exons</span><span class="op">$</span><span class="va">node</span><span class="op">[</span><span class="va">g</span><span class="op">$</span><span class="va">exons</span><span class="op">$</span><span class="va">gene</span> <span class="op">==</span> <span class="st">"UGT2B17"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s of haplotypes walk the UGT2B17 loop, and %s take the grey edge past it"</span>, <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="va">share</span><span class="op">)</span>, <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">share</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>caption <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%s of haplotypes walk through UGT2B17, and %s take the grey edge past it"</span>, <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="va">share</span><span class="op">)</span>, <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html" class="external-link">percent</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">share</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">10</span>, hjust <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

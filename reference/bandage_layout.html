@@ -143,7 +143,7 @@ a thread per pass. A walk's <code>color</code> field is <code>"walk"</code> for 
 <code>"progress"</code> to shade it start to end, or <code>"pass"</code> to colour each trip it
 makes round nodes it steps again, with <code>scale = list(scheme = )</code> naming
 the colour family. Its <code>passes</code>, a data frame, names the passes core
-finds by <code>pass</code>, counted from 0 as the lane rows' <code>pass</code> column counts
+finds by <code>pass</code>, counted from 0 as the lanes' <code>pass</code> column counts
 them, with a <code>name</code> each, or states them by <code>start</code> and <code>end</code> in bp from
 the walk's first base, for a walk that steps no node twice.
 <code><a href="bandage_pass_bar.html">bandage_pass_bar()</a></code> draws the passes along the walk</p></dd>
@@ -168,14 +168,14 @@ the panel is drawn at: a node's length and a gene's name are written in
 room for them. In a graph with no reference, <code>width</code> decides which links
 have room for an arrowhead. On a graph with a reference, the force layout
 shapes only what is large enough at that size and hangs each smaller
-variant on the reference, so a new size can change the drawing's shape. Under
-<code>layout = list(engine = "stress")</code> the layout keeps what lies beside the
-reference clear of it at <code>width</code> by <code>height</code>, and a compressing <code>spread</code>
-sizes its shortest nodes for <code>width</code>. With no <code>height</code>, the pane is as
-tall as the drawing needs at <code>width</code>, from 160 px to 800, as
-<code>bandage-figure</code> sizes it: a row layout's rows (<code>"anchored"</code>,
-<code>"samplerows"</code> or <code>"ordered"</code>), which core lays a fixed px apart, or
-another layout's own shape. A faceted layout's panes are 800 px tall</p></dd>
+variant on the reference, so a new size can change the drawing's shape. The
+layout keeps what lies beside a level reference clear of it at <code>width</code> by
+<code>height</code>, and a compressing <code>spread</code> sizes its shortest nodes for <code>width</code>.
+With no <code>height</code>, the pane is as tall as the drawing needs at <code>width</code>,
+from 160 px to 800, as <code>bandage-figure</code> sizes it: a row layout's rows
+(<code>"anchored"</code>, <code>"samplerows"</code> or <code>"ordered"</code>), which core lays a fixed px
+apart, or another layout's own shape. A faceted layout's panes are 800 px
+tall</p></dd>
 
 
 <dt id="arg-region">region<a class="anchor" aria-label="anchor" href="#arg-region"></a></dt>

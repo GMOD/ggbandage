@@ -90,7 +90,7 @@
 </div>
 <ul>
 <li>
-<code><a href="reference/bandage_layout.html">bandage_layout()</a></code> lays the graph out as Bandage does and returns its nodes, edges and walks as data frames, which <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws</li>
+<code><a href="reference/bandage_layout.html">bandage_layout()</a></code> lays the graph out and returns its nodes, edges and walks as data frames, which <code><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot()</a></code> draws</li>
 <li>
 <code>walks</code> draws each named walk along its path, shaded from start to end</li>
 <li>
@@ -111,7 +111,7 @@
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <div class="float">
-<img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png" alt="The complement C4 region as a force-directed graph, GRCh38 coloured by position with the exons of C4A and C4B outlined in gold and its genes named from C2 to TNXB: a black edge runs from C4A to C4B past the sequence between them"><div class="figcaption">The complement C4 region as a force-directed graph, GRCh38 coloured by position with the exons of C4A and C4B outlined in gold and its genes named from C2 to TNXB: a black edge runs from C4A to C4B past the sequence between them</div>
+<img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/c4_genes.png" alt="The complement C4 region as a force-directed graph, GRCh38 coloured by position with the exons of C4A and C4B outlined in gold and its genes named from C2 to TNXB: a dotted black edge runs from C4A to C4B past the sequence between them"><div class="figcaption">The complement C4 region as a force-directed graph, GRCh38 coloured by position with the exons of C4A and C4B outlined in gold and its genes named from C2 to TNXB: a dotted black edge runs from C4A to C4B past the sequence between them</div>
 </div>
 <p><a href="https://gmod.org/ggbandage/articles/genes.html">Genes</a> covers the file, contig names, choosing and restyling genes, and the limitations.</p>
 </div>
@@ -131,7 +131,7 @@
 <a href="https://gmod.org/ggbandage/articles/gallery.html#amylase-haplotypes-with-one-to-seven-copies-of-amy1"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/amylase_rows.png" alt="Six rows at the amylase genes, all at one scale, each gene a named arrow on the haplotype's own sequence. AMY1 has 3 copies in GRCh38, 7 in HG00329#1, 2 in HG00097#1, 1 in HG00639#2, 2 in HG02668#2 and 3 in HG02145#1. HG02668#2 and HG02145#1 repeat AMY2B, AMY2A and AMY1 together, two and three times over, and HG00097#1 has no whole AMY2A. Some copies of AMY1 in GRCh38, HG00329#1 and HG00097#1 point left. Ribbons join each row to the row above: pink where two stretches match each other best, lavender where another place matches as well, and crossed where one row has the stretch reversed" width="100%"></a><br>Amylase haplotypes with one to seven copies of AMY1
 </td>
 <td width="25%">
-<a href="https://gmod.org/ggbandage/articles/gallery.html#cyp2d6-deletion-as-a-black-edge-past-the-gene"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/cyp2d6_deletion.png" alt="Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the upper left to magenta at CYP2D7, exons outlined in gold: GRCh38 runs down the left past NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a black edge labelled 12.2 kb arches from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter black edge before NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops, one below the reference at the left and several off it at the right" width="100%"></a><br>CYP2D6 deletion as a black edge past the gene
+<a href="https://gmod.org/ggbandage/articles/gallery.html#cyp2d6-deletion-as-a-black-edge-past-the-gene"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/cyp2d6_deletion.png" alt="Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the left to magenta at CYP2D7 at the right, exons outlined in gold: GRCh38 runs level past NDUFA6-DT and through CYP2D6 to CYP2D7, and a dotted black edge labelled skips 12.2 kb arches over it from before NDUFA6-DT to past CYP2D6, the route of haplotypes that skip the gene. A shorter one before NDUFA6-DT skips 2.8 kb of GRCh38, and non-reference sequence hangs below in charcoal loops, one under NDUFA6-DT and two at the right" width="100%"></a><br>CYP2D6 deletion as a black edge past the gene
 </td>
 </tr>
 <tr>
