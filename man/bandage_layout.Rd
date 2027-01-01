@@ -45,7 +45,7 @@ a thread per pass. A walk's \code{color} field is \code{"walk"} for one flat col
 \code{"progress"} to shade it start to end, or \code{"pass"} to colour each trip it
 makes round nodes it steps again, with \code{scale = list(scheme = )} naming
 the colour family. Its \code{passes}, a data frame, names the passes core
-finds by \code{pass}, counted from 0 as the lane rows' \code{pass} column counts
+finds by \code{pass}, counted from 0 as the lanes' \code{pass} column counts
 them, with a \code{name} each, or states them by \code{start} and \code{end} in bp from
 the walk's first base, for a walk that steps no node twice.
 \code{\link[=bandage_pass_bar]{bandage_pass_bar()}} draws the passes along the walk}
@@ -64,14 +64,14 @@ the panel is drawn at: a node's length and a gene's name are written in
 room for them. In a graph with no reference, \code{width} decides which links
 have room for an arrowhead. On a graph with a reference, the force layout
 shapes only what is large enough at that size and hangs each smaller
-variant on the reference, so a new size can change the drawing's shape. Under
-\code{layout = list(engine = "stress")} the layout keeps what lies beside the
-reference clear of it at \code{width} by \code{height}, and a compressing \code{spread}
-sizes its shortest nodes for \code{width}. With no \code{height}, the pane is as
-tall as the drawing needs at \code{width}, from 160 px to 800, as
-\code{bandage-figure} sizes it: a row layout's rows (\code{"anchored"},
-\code{"samplerows"} or \code{"ordered"}), which core lays a fixed px apart, or
-another layout's own shape. A faceted layout's panes are 800 px tall}
+variant on the reference, so a new size can change the drawing's shape. The
+layout keeps what lies beside a level reference clear of it at \code{width} by
+\code{height}, and a compressing \code{spread} sizes its shortest nodes for \code{width}.
+With no \code{height}, the pane is as tall as the drawing needs at \code{width},
+from 160 px to 800, as \code{bandage-figure} sizes it: a row layout's rows
+(\code{"anchored"}, \code{"samplerows"} or \code{"ordered"}), which core lays a fixed px
+apart, or another layout's own shape. A faceted layout's panes are 800 px
+tall}
 
 \item{region}{a 1-based locus, as a genome browser writes it, such as
 \code{"GRCh38#0#chr6:31,000,001-31,100,000"}, \code{"chr6:31000001..31100000"} or

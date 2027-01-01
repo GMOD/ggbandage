@@ -189,7 +189,7 @@ walk_base <- function(walk) sub(walk_range, "", walk)
 #'   `"progress"` to shade it start to end, or `"pass"` to colour each trip it
 #'   makes round nodes it steps again, with `scale = list(scheme = )` naming
 #'   the colour family. Its `passes`, a data frame, names the passes core
-#'   finds by `pass`, counted from 0 as the lane rows' `pass` column counts
+#'   finds by `pass`, counted from 0 as the lanes' `pass` column counts
 #'   them, with a `name` each, or states them by `start` and `end` in bp from
 #'   the walk's first base, for a walk that steps no node twice.
 #'   [bandage_pass_bar()] draws the passes along the walk
@@ -205,14 +205,14 @@ walk_base <- function(walk) sub(walk_range, "", walk)
 #'   room for them. In a graph with no reference, `width` decides which links
 #'   have room for an arrowhead. On a graph with a reference, the force layout
 #'   shapes only what is large enough at that size and hangs each smaller
-#'   variant on the reference, so a new size can change the drawing's shape. Under
-#'   `layout = list(engine = "stress")` the layout keeps what lies beside the
-#'   reference clear of it at `width` by `height`, and a compressing `spread`
-#'   sizes its shortest nodes for `width`. With no `height`, the pane is as
-#'   tall as the drawing needs at `width`, from 160 px to 800, as
-#'   `bandage-figure` sizes it: a row layout's rows (`"anchored"`,
-#'   `"samplerows"` or `"ordered"`), which core lays a fixed px apart, or
-#'   another layout's own shape. A faceted layout's panes are 800 px tall
+#'   variant on the reference, so a new size can change the drawing's shape. The
+#'   layout keeps what lies beside a level reference clear of it at `width` by
+#'   `height`, and a compressing `spread` sizes its shortest nodes for `width`.
+#'   With no `height`, the pane is as tall as the drawing needs at `width`,
+#'   from 160 px to 800, as `bandage-figure` sizes it: a row layout's rows
+#'   (`"anchored"`, `"samplerows"` or `"ordered"`), which core lays a fixed px
+#'   apart, or another layout's own shape. A faceted layout's panes are 800 px
+#'   tall
 #' @param region a 1-based locus, as a genome browser writes it, such as
 #'   `"GRCh38#0#chr6:31,000,001-31,100,000"`, `"chr6:31000001..31100000"` or
 #'   one base, `"chr6:31,000,001"`. On an index or walk file, the

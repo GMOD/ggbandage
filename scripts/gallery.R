@@ -83,7 +83,7 @@ autoplot(g))",
   ),
   figure(
     "cyp2d6_deletion", "CYP2D6 deletion as a black edge past the gene", "chr22:42,118,000-42,136,000",
-    "Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the upper left to magenta at CYP2D7, exons outlined in gold: GRCh38 runs down the left past NDUFA6-DT, through CYP2D6 along the bottom and up to CYP2D7 at the top, and a black edge labelled 12.2 kb arches from before CYP2D6 to after it, the route of haplotypes that skip the gene. A shorter black edge before NDUFA6-DT skips a short stretch of GRCh38, and non-reference sequence hangs in charcoal loops, one below the reference at the left and several off it at the right",
+    "Force-directed layout of CYP2D6 from the hosted index, GRCh38 coloured by position from red at the left to magenta at CYP2D7 at the right, exons outlined in gold: GRCh38 runs level past NDUFA6-DT and through CYP2D6 to CYP2D7, and a dotted black edge labelled skips 12.2 kb arches over it from before NDUFA6-DT to past CYP2D6, the route of haplotypes that skip the gene. A shorter one before NDUFA6-DT skips 2.8 kb of GRCh38, and non-reference sequence hangs below in charcoal loops, one under NDUFA6-DT and two at the right",
     r"(g <- bandage_layout(index, region = "chr22:42,118,000-42,136,000", genes = genes, width = 840, height = 400)
 autoplot(g))",
     width = 9, height = 5, readme = TRUE
@@ -254,12 +254,12 @@ graph / split + plot_layout(heights = c(5, 1)))",
   ),
   figure(
     "yeast_loops", "Loops in six yeast strains, each in its strain's colour", "S. cerevisiae chrI, CKB 140-172 kb",
-    "Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain's colour, and the rest are grey. On the left two loops leave CKB's path at one point, ASB's 12.5 kb in yellow and ALI's 5.6 kb in red, with a 333 bp CLL insertion there. On the right CNT's 5.7 kb loop is magenta, and CKB's path splits into an upper arc, with ASB's 2.7 kb loop on it in yellow, and a lower arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN 12.2 kb, with its one 6.1 kb node labelled by its length, and CMF +1 similar, 12.1 to 13.5 kb. Each label is in its strain's colour",
+    "Force-directed Minigraph-Cactus graph of 32 kb of yeast chromosome I in CKB and six other strains, drawn to scale along CKB. Nodes only one strain steps on take that strain's colour, and the rest are grey. On the left two loops leave CKB's path at one point, ASB's in yellow, labelled adds 12.5 kb, and ALI's in red, adds 5.6 kb. On the right CNT's loop is magenta, adds 5.7 kb, and CKB's path splits into an upper arc, with a small loop of ASB's on it in yellow, and a lower arc that ASN, CLL and CMF take in its place, green where only ASN steps on it, labelled ASN, 6.7 kb replaced by 12.2 kb, and CMF +1 similar, 6.7 to 9 kb replaced by 12.1 to 13.5 kb. Two long nodes of the lower arc have their lengths, 6.1 and 3.1 kb. Each strain's label is in its colour",
     r"(yeast <- system.file("extdata", "yeast-chr1-insertions.gfa.gz", package = "ggbandage")
 strains <- c("ALI", "ASB", "ASN", "CLL", "CMF", "CNT")
 by_strain <- list(field = "sample", scale = list(domain = strains, unknown = "#a3a3a3"))
 g <- bandage_layout(
-  yeast, data = list(reference = "CKB"),
+  yeast, data = list(reference = "CKB"), layout = list(mode = "force", engine = "fmmm"),
   nodes = list(encoding = list(color = by_strain, strokeWidth = list(value = 4))),
   labels = list(loops = list(field = "sample")), width = 800, height = 460
 )
@@ -335,7 +335,7 @@ autoplot(g))",
   ),
   figure(
     "own_colours", "Your own colours: GSTM1 and the edge most haplotypes take past it", "chr1:109,665,000-109,715,000",
-    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in orange, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 hangs off them as a thin pale loop labelled 16%, beside a second pale loop of non-reference sequence labelled 19%, and most haplotypes take the solid light grey edge, narrower than the black strands, that skips GSTM1's loop and lands where the second loop hangs. A caption says that edge skips GRCh38's GSTM1 loop and that the 19% loop holds GSTM1 too.",
+    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed and drawn with plain ggplot2 layers: light grey edges, exons outlined in gold, and each node coloured and sized by the share of haplotypes through it. GSTM4, GSTM2 and GSTM5 run as thick black strands that nearly every haplotype walks. GSTM1 lies between them as a thin pale strand labelled 16%, a pale loop of non-reference sequence labelled 19% hangs after it with a smaller, paler one beside it, and most haplotypes take the dotted light grey edge that arches over GSTM1 and lands where the loop hangs. A caption says that edge skips GRCh38's GSTM1 and that the 19% loop holds GSTM1 too.",
     r"(gstm1 <- "chr1:109,665,000-109,715,000"
 g <- bandage_layout(walks, region = gstm1, genes = genes, width = 670, height = 380)
 loops <- g$nodes[g$nodes$frequency > 0.05 & g$nodes$frequency < 0.5 & g$nodes$length > 400, ]
@@ -350,7 +350,7 @@ ggplot(g) +
   scale_colour_viridis_c(share, option = "mako", direction = -1, end = 0.9, labels = scales::label_percent()) +
   scale_linewidth(share, range = c(0.4, 3.5), labels = scales::label_percent()) +
   guides(colour = guide_legend(order = 1), linewidth = guide_legend(order = 1)) +
-  labs(caption = "The light grey edge across the middle skips GRCh38's GSTM1 loop. The 19% loop holds GSTM1 too") +
+  labs(caption = "The dotted grey edge over the middle skips GRCh38's GSTM1. The 19% loop holds GSTM1 too") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
   theme(legend.position = "bottom", legend.title = element_text(size = 9), plot.caption = element_text(hjust = 0.5)))",
@@ -358,12 +358,12 @@ ggplot(g) +
     note = c(
       "- Colour and width both show `frequency`, the share of the cut's haplotypes",
       "  through a node: `depth` over the haplotype count.",
-      "- Of 465 walks, 71 run GRCh38's GSTM1 loop, 84 the non-reference loop beside it",
-      "  and 2 both. The 84 reach the second loop by the grey edge past GSTM1's loop,",
-      "  and the other 308 take that edge and walk neither loop.",
-      "- The second loop is GSTM1 too, a copy the graph did not align to GRCh38's: every",
+      "- Of 465 walks, 71 run GRCh38's GSTM1, 84 the non-reference loop after it",
+      "  and 2 both. The 84 reach the loop by the grey edge past GRCh38's GSTM1,",
+      "  and the other 308 take that edge and walk neither.",
+      "- The loop is GSTM1 too, a copy the graph did not align to GRCh38's: every",
       "  haplotype on it has the gene by alignment of its GenBank sequence, and is 18 kb",
-      "  longer across the region than one that walks neither loop.",
+      "  longer across the region than one that walks neither.",
       "- The snippet draws the edges that skip GRCh38 sequence after the nodes, as",
       "  `autoplot()` does, so none hides under the nodes it skips."
     )
@@ -382,14 +382,14 @@ autoplot(g))",
   ),
   figure(
     "kiv2_exons", "KIV-2 from the segment index, with LPA's exons", "chr6:160,616,004-160,646,753",
-    "Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the right, LPA's exons outlined in gold: GRCh38's nodes run in short coloured stretches joined by links, and non-reference nodes hang off them in charcoal loops, the longest, 68.4 kb, hanging far below the rest. Two black edges skip reference sequence, one from the orange stretch across to the blue ones, 22.2 kb, and a shorter one on to the purple ones",
+    "Force-directed layout of the KIV-2 array from the hosted index, GRCh38 coloured by position from red at the left to magenta at the right, LPA's exons outlined in gold: GRCh38 runs level in short coloured stretches, and non-reference nodes hang below in charcoal loops of 11.1, 22.2 and 68.4 kb, the longest with a second 11.1 kb loop on its side. Thin links join the longest loop to GRCh38 at several places, and a dotted black edge labelled skips 22.2 kb arches from the orange stretch to the blue",
     r"(g <- bandage_layout(index, region = kiv2, genes = genes, width = 840, height = 400)
 autoplot(g))",
     width = 9, height = 5
   ),
   figure(
     "c4_genes", "C4A and C4B force-directed, with their genes", "chr6:31,978,000-32,040,000",
-    "Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the upper right: GRCh38 runs right to C4A, down through CYP21A1P and TNXA and up through C4B to CYP21A2, a black edge from inside C4A to inside C4B skips one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one below the approach to C4A and one beside C4B",
+    "Force-directed layout of the complement C4 genes in the MHC from the hosted index, GRCh38 coloured by position, the exons of C4A and C4B outlined in gold and the genes named from C2 at the left to TNXB at the right: GRCh38 runs level through C4A, CYP21A1P, TNXA and C4B to CYP21A2, a dotted black edge labelled skips 32.7 kb arches from inside C4A to inside C4B, over one module of C4, CYP21A1P and TNXA, and non-reference sequence hangs in two charcoal loops, one before C4A and one before C4B, each under a short dotted edge of its own",
     r"(g <- bandage_layout(
   index,
   region = "chr6:31,978,000-32,040,000", genes = genes, width = 840, height = 400
@@ -400,19 +400,19 @@ autoplot(g))",
   ),
   figure(
     "ugt2b17_frequency", "UGT2B17's deletion, each node as wide as its frequency", "chr4:68,500,000-68,680,000",
-    "Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the loop through UGT2B17 half width, and a solid grey edge about half as wide as the loop runs under it, labelled 117 kb, from the red stretch where the loop starts to the blue where the flank begins, skipping the loop. The key's last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking the loop and 49% taking the grey edge, and a key gives node widths from 10% to 100% of haplotypes and link widths from 1 to 464 walks",
+    "Force-directed UGT2B17 locus cut from the walk file with all 464 haplotypes, GRCh38 coloured by position and each node drawn as wide as the share of haplotypes that pass it: the flank through UGT2B15 at the right draws full width, the stretch through UGT2B17 half width, and a dotted grey edge arches over it, labelled skips 117 kb, from the red where the stretch starts to the blue where the flank begins, skipping it. The key's last line counts the smaller sites left out. A caption under the graph gives 51% of haplotypes walking through UGT2B17 and 49% taking the grey edge, and the key gives node widths from 10% to 100% of haplotypes",
     r"(ugt2b17 <- "chr4:68,500,000-68,680,000"
 by_share <- list(strokeWidth = list(field = "frequency", scale = list(range = c(0.5, 30))))
 g <- bandage_layout(walks, region = ugt2b17, genes = genes, nodes = list(encoding = by_share), width = 740, height = 340)
 share <- median(g$nodes$frequency[g$nodes$node %in% g$exons$node[g$exons$gene == "UGT2B17"]])
 autoplot(g) +
-  labs(caption = sprintf("%s of haplotypes walk the UGT2B17 loop, and %s take the grey edge past it", scales::percent(share), scales::percent(1 - share))) +
+  labs(caption = sprintf("%s of haplotypes walk through UGT2B17, and %s take the grey edge past it", scales::percent(share), scales::percent(1 - share))) +
   theme(plot.caption = element_text(size = 10, hjust = 0.5)))",
     width = 8, height = 5,
     note = c(
-      "- Nearly every haplotype walks the flanks, which draw full width. Half the haplotypes",
-      "  lack UGT2B17, so its loop draws half as wide, and the grey edge past the loop,",
-      "  as wide as the loop, is the other half's route.",
+      "- Nearly every haplotype walks the flanks, which draw full width. Half the",
+      "  haplotypes lack UGT2B17, so it draws half as wide, and the dotted grey edge",
+      "  past it is the other half's route. A link is 1 px wide, however many take it.",
       "- `vcf_frequencies()` reads the same widths from a VCF's `AT` allele paths:",
       "  HPRC's own `hprc-v2.1-mc-grch38.raw.vcf.gz`, or a cohort genotyped with",
       "  `vg call`. Pass its table to `bandage_layout(frequencies = )`."
