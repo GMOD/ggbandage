@@ -21,7 +21,7 @@ the outlines, the names' leaders and the names, and the outline's
 legend entry
 }
 \description{
-Outlines each exon with a ring round the stretch of node that carries it,
+Outlines each exon with a box round the stretch of node that carries it,
 clear of the node's ink and of the lifted lanes on it, as bandage-core
 outlines it, on the nodes the drawing strokes, and names each gene where the
 Bandage view places its name, with a leader to its pin, on a pale backing

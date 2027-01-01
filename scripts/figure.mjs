@@ -65,8 +65,9 @@ import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
 import { openIndexed } from './tabix-cut.mjs'
-import { walkCut } from './walks-cut.mjs'
+import { foldedCut, walkCut } from './walks-cut.mjs'
 
+export { SKIP_DOT_GAP_PX } from '@jbrowse/bandage-core/grammar/channels'
 export { walkRowInks } from '@jbrowse/bandage-core/figureData'
 export {
   EXON_COLOR,
@@ -90,6 +91,13 @@ async function held(source, spec) {
             ? parseRegion(spec.data.region)
             : undefined,
       }
+}
+
+// A source as `held` gives it, or a walk file's region folded as it is read,
+// where the spec draws nothing a fold lacks
+async function heldFolded(source, spec) {
+  const folded = source.walks ? await foldedCut(source.walks, spec) : undefined
+  return folded ?? held(source, spec)
 }
 
 function withRegion(spec, region) {
@@ -260,7 +268,12 @@ const tableOf = nodes =>
 
 export async function figure(source, name, given, genes, nodes, ownGenes) {
   const stated = graphSpecOf(given)
-  const { graph: read, region, abridged, message } = await held(source, stated)
+  const {
+    graph: read,
+    region,
+    abridged,
+    message,
+  } = await heldFolded(source, stated)
   const placed = withRegion(stated, region)
   const { graph, layout } = await laidOutGraph(
     read,

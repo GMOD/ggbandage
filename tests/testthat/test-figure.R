@@ -49,7 +49,7 @@ test_that("the key is bandage-core's graph key: each lifted walk, what the lift 
   k <- drawn_keys(ggplot2::autoplot(g), 8)
   expect_equal(k$labels, key_words(g))
   expect_equal(utils::head(k$labels, 3), c("K12", "IAI39", "other haplotypes"))
-  expect_true(all(c("Thickness", "skips part of K12 chr") %in% k$labels))
+  expect_true(all(c("Node thickness", "skips part of K12 chr") %in% k$labels))
 })
 
 test_that("a skip's swatch is core's motif: its arch alone, as wide as core draws it", {
@@ -65,7 +65,7 @@ test_that("a skip's swatch is core's motif: its arch alone, as wide as core draw
   drawn <- swatch_grob(skip, 6, grid::unit(0.5, "npc"))$children
   expect_equal(
     unname(vapply(drawn, function(grob) class(grob)[1], "")),
-    "beziergrob"
+    "bandage_dots"
   )
 })
 
@@ -140,7 +140,11 @@ test_that("nothing is drawn on a folded site: no node, link, arrowhead, label or
   expect_false(any(lanes_only(g) %in% outlined(g)))
   expect_true("28+" %in% outlined(g))
   drawn <- thumbnail(walks = lifted, genes = bed, sites = list(small = list(show = TRUE)))
-  expect_true(all(c("29+", "30+") %in% outlined(drawn)))
+  # one box runs on over the nodes beside 28+, and is listed under it
+  box <- range(exons_of(drawn, 2)$x[exons_of(drawn, 2)$node == "28+"])
+  over <- drawn$nodes$x[drawn$nodes$node %in% c("29+", "30+") & drawn$nodes$mark == "node"]
+  expect_gt(length(over), 0)
+  expect_true(all(over >= box[1] & over <= box[2]))
 })
 
 test_that("an exon outline clears the lifted lanes on its node by bandage-core's inner width, drawn over the nodes", {
@@ -1515,21 +1519,43 @@ test_that("a key entry draws the motif core gives it, whatever its kind, and a k
   expect_error(draw(key_entry(swatch = "a kind core adds")), "no mark for a `a kind core adds` entry")
 })
 
-test_that("the key's skip rows are bandage-core's, a graph with walks keying its skips by an arch and no dashes", {
+test_that("the key's skip rows are bandage-core's, a graph with walks keying its skips by an arch of round dots", {
   g <- bandage_layout(pggb, width = 4000, sites = list(small = list(show = TRUE)))
   skips <- g$graph_key[g$graph_key$section == "skips", ]
   expect_gt(nrow(skips), 0)
   marks <- g$graph_key_marks[g$graph_key_marks$key %in% skips$key, ]
   expect_true(any(marks$shape == "curve"))
-  expect_null(marks$dash)
+  expect_equal(unique(marks$dash), "0 5")
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
   grobs <- key_grobs(key_rows(g), TRUE, 2000)$grobs
   parts <- unlist(lapply(grobs, function(x) if (inherits(x, "gTree")) x$children else list(x)), recursive = FALSE)
-  arches <- Filter(function(x) inherits(x, "beziergrob"), parts)
-  dashes <- Filter(function(x) !identical(x$gp$lty, "solid") && !is.null(x$gp$lty), parts)
+  arches <- Filter(function(x) inherits(x, "bandage_dots"), parts)
   expect_length(arches, nrow(skips))
-  expect_length(dashes, 0)
+  dots <- grid::makeContent(arches[[1]])$children[[1]]
+  expect_equal(grid::convertX(dots$r, "inches", valueOnly = TRUE) * 96, rep(1, length(dots$x)))
+})
+
+test_that("a skip is a line of round dots, one on each foot, and a link and a lifted walk's lane are unbroken", {
+  g <- bandage_layout(pggb, walks = lifted, sites = list(small = list(show = TRUE)))
+  expect_true(all(g$edges$deletion[g$edges$dotted]))
+  expect_true(any(g$edges$dotted))
+  expect_false(any(g$edges$dotted[g$edges$mark == "lane"]))
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  grid::pushViewport(grid::viewport(width = px(100), height = px(50)))
+  x <- grid::unit(c(0, 0.5, 1), "npc")
+  line <- dots_grob(x, grid::unit(c(0, 0, 0), "npc"), c(1, 1, 1), 2, "#777777", gap = 3)
+  dots <- grid::makeContent(line)$children[[1]]
+  expect_equal(grid::convertX(dots$x, "inches", valueOnly = TRUE) * 96, seq(0, 100, 5))
+  # a line too short for two dots and a gap has its two feet, and a point one dot
+  expect_equal(dots_along(c(0, 1), c(0, 0), 5)$x, c(0, 1))
+  expect_equal(dots_along(c(2, 2), c(0, 0), 5)$x, 2)
+  layers <- ggplot2::ggplot_build(ggplot2::ggplot(g) + geom_bandage_edges())
+  panel <- GeomBandageEdges$draw_panel(layers$data[[1]], layers$layout$panel_params[[1]], layers$layout$coord)
+  kinds <- vapply(panel$children, function(child) inherits(child, "bandage_dots"), TRUE)
+  expect_true(any(kinds))
+  expect_true(any(!kinds))
 })
 
 test_that("autoplot draws plain links, then nodes, then the links that skip reference sequence, then arrowheads", {
@@ -1568,7 +1594,7 @@ test_that("the rainbow scale runs core's reference ramp, red to magenta at the v
   expect_equal(random$map(c("a", "b", "a"))[1], random$map("a"))
 })
 
-test_that("autoplot maps the spec's node colour and width with aes() and core's scales, drawing what core drew", {
+test_that("autoplot maps the spec's node colour and width, and a link's where it has one, with aes() and core's scales, drawing what core drew", {
   g <- bandage_layout(pggb)
   spec <- g$meta$spec$nodes$encoding
   expect_equal(spec$color$field, "position")
@@ -1586,7 +1612,15 @@ test_that("autoplot maps the spec's node colour and width with aes() and core's 
   expect_gt(nrow(core), 0)
   expect_equal(toupper(drawn$colour), toupper(core$color))
   expect_equal(drawn$linewidth * ggplot2::.pt, core$width)
-  links <- Filter(function(l) inherits(l$geom, "GeomBandageEdges") && isTRUE(l$bandage_rows$encoded), p$layers)
+  mapped_links <- function(p) {
+    Filter(function(l) inherits(l$geom, "GeomBandageEdges") && isTRUE(l$bandage_rows$encoded), p$layers)
+  }
+  # every link is one width unless the spec states a field for it
+  expect_length(mapped_links(p), 0)
+  links <- mapped_links(ggplot2::autoplot(bandage_layout(
+    pggb,
+    links = list(encoding = list(strokeWidth = list(field = "depth")))
+  )))
   expect_gt(length(links), 0)
   expect_equal(rlang::as_label(links[[1]]$mapping$linewidth), "depth")
 })
@@ -1670,7 +1704,7 @@ test_that("a scale + replaces takes its key entry out of the graph's key, and it
   expect_match(keyed(ggplot2::autoplot(g))[1], "^position on ")
   replaced <- ggplot2::autoplot(g) + ggplot2::scale_colour_viridis_c("where")
   expect_false(any(grepl("^position on ", keyed(replaced))))
-  expect_true("Thickness" %in% keyed(replaced))
+  expect_true("Node thickness" %in% keyed(replaced))
   by_depth <- bandage_layout(pggb, nodes = list(encoding = list(color = list(field = "depth"))))
   expect_true("node-color" %in% by_depth$graph_key$section)
   expect_match(keyed(ggplot2::autoplot(by_depth))[1], "^nodes by depth")
@@ -2088,7 +2122,7 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
   expect_message(g <- own_layout(), "^4 of 8 haplotypes are drawn as length only over c:1-30")
   expect_equal(
     g$graph_key$under[g$graph_key$text == LENGTH_ONLY],
-    "4 of 8 haplotypes · 4 unlabelled, 40 bp or less each"
+    "4 of 8 haplotypes"
   )
 })
 
@@ -2100,7 +2134,7 @@ test_that("a haplotype left length only to make room for those read in full is t
   expect_no_message(only <- own_layout(unabridged = list(only = "Y#1")))
   expect_equal(
     only$graph_key$under[only$graph_key$text == LENGTH_ONLY],
-    "4 of 8 haplotypes · 4 unlabelled, 30 bp or less each"
+    "4 of 8 haplotypes"
   )
   expect_error(
     own_rows(unabridged = c("X#1", "Y#1")),
@@ -2142,7 +2176,8 @@ test_that("list(only = ) reads the haplotypes it names and no others, and says n
   expect_equal(w$abridged$count, "3 of 8 haplotypes")
   expect_equal(w$rows$unloadedBp[w$rows$label %in% c("S#1", "X#1")], c(0, 0))
   expect_true(all(w$rows$unloadedBp[w$rows$label %in% c("Y#1", "Z#1")] > 0))
-  expect_no_message(g <- own_layout(unabridged = list(only = "S#1")))
+  # beside S#1's 70 kb the rest are too small to draw unless asked for
+  expect_no_message(g <- own_layout(unabridged = list(only = "S#1"), sites = list(small = list(show = TRUE))))
   expect_match(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "^4 of 8 haplotypes")
   expect_identical(g$spec$data$unabridged, list(only = list("S#1")))
   expect_identical(bandage_spec(autoplot(g))$data$unabridged, list(only = list("S#1")))
@@ -2477,6 +2512,46 @@ test_that("a walk file whose directory states another file is refused by its siz
 # 4 kb of it against GRCh38; HG00099#1's contig is stored back to front
 orient <- test_path("testdata", "orient.GRCh38.walks.gz")
 
+test_that("a region folded as its walks are read is the figure its cut gives", {
+  figures <- function(file, region, ...) {
+    file <- test_path("testdata", file)
+    spec <- graph_spec(
+      file, "force", NULL, NULL, NULL, 1000, NULL, region, NULL, NULL, "auto",
+      NULL, NULL, list(...)
+    )
+    walks <- graph_source(file, region, NULL, "auto", NULL)$source$walks
+    drawn <- function(walks) {
+      engine()$call(
+        "(source, spec) => bandage.figure(source, 'n', spec).then(JSON.stringify)",
+        list(walks = walks), spec,
+        await = TRUE
+      )
+    }
+    list(
+      folds = engine()$call(
+        "(walks, spec) => bandage.foldedCut(walks, spec).then(cut => cut !== undefined)",
+        walks, spec,
+        await = TRUE
+      ),
+      # a request with limits is always cut
+      same = identical(drawn(walks), drawn(c(walks, list(limits = list(nodeLimit = 1e6)))))
+    )
+  }
+  fold <- list(list(type = "fold", threshold = 100))
+  both <- list(folds = TRUE, same = TRUE)
+  expect_equal(figures("orient.GRCh38.walks.gz", "chr1:1-10000", transform = fold), both)
+  expect_equal(figures("records.GRCh38.walks.gz", "chr1:1-10000", transform = fold), both)
+  expect_equal(figures("stepless.REF.walks.gz", "chr1:1-9000", transform = fold), both)
+  expect_equal(
+    figures("ecoli_pggb_abridged.K12.walks.gz", "chr:1004500-1004961", transform = fold), both
+  )
+  expect_false(figures("orient.GRCh38.walks.gz", "chr1:1-10000")$folds)
+  expect_error(
+    bandage_layout(orient, region = "chr1:1-10000", unabridged = "HG9", transform = fold),
+    "HG9"
+  )
+})
+
 test_that("walk rows title their axis by what it is, sum each row's breaks in its line and draw keyed chevrons", {
   w <- bandage_walk_rows(orient, "chr1:2001-8000", context = 1000)
   p <- ggplot2::autoplot(w)
@@ -2585,21 +2660,24 @@ drawn_rings <- function(grob) {
   if (inherits(found, "grob")) list(found) else found
 }
 
-test_that("an exon outline is drawn as a gold ring, a ring for a stretch with no length too", {
+test_that("an exon outline is drawn as a gold box, its line outside the stretch at the ends as at the sides", {
   bed <- tempfile(fileext = ".bed")
   on.exit(unlink(bed))
   writeLines("chr\t1004670\t1004700\tgeneB\t0\t+", bed)
   rings <- drawn_rings(ggplot2::ggplotGrob(ggplot2::autoplot(thumbnail(walks = lifted, genes = bed))))
   expect_gt(length(rings), 0)
   expect_true(all(vapply(rings, function(r) r$gp$fill == "#daa520" && length(r$x) > 0, TRUE)))
-  point <- grid::gTree(
-    d = data.frame(x = c(0.5, 0.5), y = c(0.5, 0.5), group = 1, width = 20, colour = "gold"),
+  # a png is 480 px wide, so the stretch is 48 px
+  level <- grid::gTree(
+    d = data.frame(x = c(0.5, 0.6), y = c(0.5, 0.5), group = 1, width = 20, colour = "gold"),
     line = 2, cl = "bandage_exon_rings"
   )
-  ring <- drawn_rings(point)[[1]]
-  across <- diff(range(grid::convertX(ring$x, "inches", valueOnly = TRUE))) * 96
-  expect_equal(across, 20, tolerance = 0.05)
+  ring <- drawn_rings(level)[[1]]
+  across <- function(v, convert) diff(range(convert(v, "inches", valueOnly = TRUE)))
+  tall <- across(ring$y, grid::convertY)
+  expect_equal(across(ring$x, grid::convertX) / tall, (480 / 10 * 96 / 72 + 4) / 20, tolerance = 0.01)
   expect_equal(length(unique(ring$id)), 2)
+  expect_length(ring$x, 8)
 })
 
 test_that("a node table column of numbers is a number in the node table, coloured over its range, with NA as no value", {
@@ -2664,7 +2742,8 @@ test_that("a node or link with an alpha under 1 is stroked opaque in its colour 
   for (geom in list(geom_bandage_nodes, geom_bandage_edges)) {
     p <- ggplot2::ggplot(g) + geom(alpha = 0.4, background = "#202020")
     d <- ggplot2::layer_data(p)
-    col <- ggplot2::layer_grob(p)[[1]]$gp$col
+    strokes <- ggplot2::layer_grob(p)[[1]]$children
+    col <- unlist(lapply(strokes, function(x) if (inherits(x, "bandage_dots")) x$ink else x$gp$col), use.names = FALSE)
     expect_gt(length(col), 1)
     expect_true(all(opacity(col) == 255))
     first <- d[order(d$group), ]
@@ -2706,7 +2785,11 @@ test_that("an inversion's heads are open chevrons, six corners each, and a link'
   own <- bandage_layout(gfa, layout = "force")
   expect_gt(nrow(own$arrows), 0)
   expect_true(all(own$arrows$edge %in% own$edges$edge[own$edges$turn]))
-  expect_equal(nrow(bandage_layout(gfa, layout = "force", links = list(arrows = list(show = FALSE)))$arrows), 0)
+  none <- list(arrows = list(show = FALSE))
+  expect_equal(nrow(bandage_layout(gfa, layout = list(engine = "fmmm"), links = none)$arrows), 0)
+  # the rail over an inversion of a level drawing keeps its own
+  rail <- bandage_layout(gfa, layout = "force", links = none)
+  expect_true(all(rail$arrows$edge %in% rail$edges$edge[rail$edges$turn]))
   g <- bandage_layout(gfa, layout = "ordered", links = list(arrows = list(every = TRUE)))
   turned <- g$arrows$edge %in% g$edges$edge[g$edges$turn]
   expect_gt(sum(turned), 1)

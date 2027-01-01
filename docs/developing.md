@@ -79,6 +79,12 @@ every byte it reads.
   `"walked"`, the default, walked by the haplotypes shown, or `"between"`, taken
   by any haplotype between the nodes shown. `bandage_walk_rows()` and
   `bandage_walk_steps()` read walks alone, so their cuts stay on `"walked"`
+- Where the spec folds a walk file to threads, `bandage.figure` reads the region
+  through `foldedCut`, core's `foldedWalks`: runs in place of steps, as
+  `bandage-figure` reads it. It gives nothing for a spec that draws what runs
+  lack, and `walkCut` reads that. HPRC 2.1 with every haplotype, over the
+  network on 2026-12-31: chr1:109,655,000-109,745,000 in 2.0 s for 12.1 s cut,
+  and chr1:25,260,000-25,420,000 in 2.4 s for 19.9 s
 - The cut takes gfa-tabix's `CUT_PRESETS.figure`: the browser readers'
   `context`, `contained` and `attachBp`, so a region draws the graph panbandage,
   the JBrowse graph plugin and sequenceTubeMap draw, with the step, byte and

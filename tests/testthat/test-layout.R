@@ -178,7 +178,9 @@ test_that("with no height a layout's pane is as tall as its drawing needs at the
   expect_equal(diff(flat$pane$y) * flat$meta$scaleY, 160)
   # 2 * 28 px of padding round the drawing at the scale the width fits it to
   rgfa <- test_path("testdata", "ecoli_rgfa_slice.gfa.gz")
-  g <- bandage_layout(rgfa)
+  # the pane has room for the small variants whether or not it draws them
+  g <- bandage_layout(rgfa, sites = list(small = list(show = TRUE)))
+  expect_equal(bandage_layout(rgfa)$meta$spec$height, g$meta$spec$height)
   drawn <- diff(range(g$nodes$y)) * g$meta$scaleY
   expect_gt(g$meta$spec$height, drawn)
   expect_lt(g$meta$spec$height, drawn + 2 * 28 + 30)

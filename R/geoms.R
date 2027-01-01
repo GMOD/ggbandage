@@ -145,7 +145,7 @@ GeomBandagePath <- ggplot2::ggproto("GeomBandagePath", ggplot2::Geom,
   required_aes = c("x", "y"),
   default_aes = ggplot2::aes(
     colour = "grey30", linewidth = 1, alpha = NA, linetype = 1,
-    slide_x = 0, slide_y = 0, fade = 1
+    slide_x = 0, slide_y = 0, fade = 1, dotted = FALSE
   ),
   draw_key = ggplot2::draw_key_path,
   draw_panel = function(data, panel_params, coord, background = "white") {
@@ -154,19 +154,70 @@ GeomBandagePath <- ggplot2::ggproto("GeomBandagePath", ggplot2::Geom,
     }
     d <- coord$transform(data[order(data$group), ], panel_params)
     first <- d[!duplicated(d$group), ]
-    grid::polylineGrob(
-      grid::unit(d$x, "native") + px(d$slide_x),
-      grid::unit(d$y, "native") + px(d$slide_y),
-      id = d$group,
-      gp = grid::gpar(
-        col = drawn_ink(first$colour, first$alpha, first$fade, background),
-        lwd = first$linewidth * ggplot2::.pt,
-        lty = first$linetype,
-        lineend = "round", linejoin = "round"
-      )
-    )
+    # solid and dotted strokes alternate in the order they lie over each other
+    run <- cumsum(c(TRUE, diff(first$dotted) != 0))
+    grid::gTree(children = do.call(grid::gList, lapply(split(seq_len(nrow(first)), run), function(at) {
+      rows <- d[d$group %in% first$group[at], ]
+      look <- first[at, ]
+      x <- grid::unit(rows$x, "native") + px(rows$slide_x)
+      y <- grid::unit(rows$y, "native") + px(rows$slide_y)
+      col <- drawn_ink(look$colour, look$alpha, look$fade, background)
+      lwd <- look$linewidth * ggplot2::.pt
+      if (look$dotted[1]) {
+        dots_grob(x, y, match(rows$group, look$group), lwd, col)
+      } else {
+        grid::polylineGrob(
+          x, y,
+          id = rows$group,
+          gp = grid::gpar(
+            col = col, lwd = lwd, lty = look$linetype,
+            lineend = "round", linejoin = "round"
+          )
+        )
+      }
+    })))
   }
 )
+
+skip_dot_gap <- function() engine()$get("bandage.SKIP_DOT_GAP_PX")
+
+# Lines as round dots, as bandage-core draws a skip: line `id[i]` has dots
+# `width[id]` px wide, one on each of its ends and the rest evenly between, as
+# near `gap` px from edge to edge as that leaves. They are laid out when the
+# panel is drawn, since their spacing is in px whatever its scale
+dots_grob <- function(x, y, id, width, ink, gap = skip_dot_gap()) {
+  grid::gTree(x = x, y = y, id = id, width = width, ink = ink, gap = gap, cl = "bandage_dots")
+}
+
+#' @exportS3Method grid::makeContent
+makeContent.bandage_dots <- function(x) {
+  across <- grid::convertX(x$x, "inches", valueOnly = TRUE) * 96
+  up <- grid::convertY(x$y, "inches", valueOnly = TRUE) * 96
+  lines <- lapply(split(seq_along(x$id), x$id), function(at) {
+    id <- x$id[at[1]]
+    data.frame(dots_along(across[at], up[at], x$width[id] + x$gap), id = id)
+  })
+  dots <- do.call(rbind, lines)
+  grid::setChildren(x, grid::gList(grid::circleGrob(
+    px(dots$x), px(dots$y), px(x$width[dots$id] / 2),
+    gp = grid::gpar(col = NA, fill = x$ink[dots$id])
+  )))
+}
+
+# Points from one end of a line to the other, evenly apart, near `step`
+dots_along <- function(x, y, step) {
+  along <- c(0, cumsum(sqrt(diff(x)^2 + diff(y)^2)))
+  long <- along[length(along)]
+  if (long == 0) {
+    return(list(x = x[1], y = y[1]))
+  }
+  at <- seq(0, long, length.out = max(1, round(long / step)) + 1)
+  turns <- !duplicated(along)
+  list(
+    x = stats::approx(along[turns], x[turns], at, rule = 2)$y,
+    y = stats::approx(along[turns], y[turns], at, rule = 2)$y
+  )
+}
 
 GeomBandageNodes <- ggplot2::ggproto("GeomBandageNodes", GeomBandagePath)
 GeomBandageEdges <- ggplot2::ggproto("GeomBandageEdges", GeomBandagePath)
@@ -218,7 +269,7 @@ geom_bandage_nodes <- function(mapping = NULL, data = NULL, background = "white"
 
 #' Graph edges as their Bezier curves
 #'
-#' A link that skips reference sequence, an arch or short and solid, or that
+#' A link that skips reference sequence, an arch of round dots or short, or that
 #' reads one reference node as the reference does and the next against it, is
 #' the only mark of what it joins, and a plain link whose ends the layout lays
 #' apart along the nodes would be hidden under them, so draw these over the
@@ -252,7 +303,7 @@ path_layer <- function(geom, mapping, data, pick, background, rows, ...) {
   mapping <- with_defaults(mapping, ggplot2::aes(
     x = x, y = y, group = draw, slide_x = slide_x, slide_y = slide_y,
     colour = I(color), linewidth = I(px_linewidth(width)), alpha = I(alpha),
-    fade = fade
+    fade = fade, dotted = dotted
   ))
   asis <- vapply(mapping, function(q) rlang::is_call(rlang::quo_get_expr(rlang::as_quosure(q)), "I"), TRUE)
   l <- ggplot2::layer(
@@ -627,7 +678,7 @@ exons_of <- function(model, line) {
 
 #' Genes pinned on the backbone
 #'
-#' Outlines each exon with a ring round the stretch of node that carries it,
+#' Outlines each exon with a box round the stretch of node that carries it,
 #' clear of the node's ink and of the lifted lanes on it, as bandage-core
 #' outlines it, on the nodes the drawing strokes, and names each gene where the
 #' Bandage view places its name, with a leader to its pin, on a pale backing
@@ -688,10 +739,10 @@ GeomBandageExons <- ggplot2::ggproto("GeomBandageExons", ggplot2::Geom,
   }
 )
 
-# The outlines as bandage-core's exonOutlineTree draws them: every stretch's
-# outer band, its inner width and the line each side, less every stretch's
-# inner band, so outlines that touch join into one and none crosses the ink
-# inside. The bands are cut in inches when the panel is drawn, since a band's
+# The outlines as bandage-core's exonOutlineTree draws them, boxes flat at their
+# ends: every stretch's outer band, its inner width and the line each side and
+# past each end, less every stretch's inner band, so outlines that touch join
+# into one and none crosses the ink inside. The bands are cut in inches when the panel is drawn, since a band's
 # width is in px whatever the panel's scale
 #' @exportS3Method grid::makeContent
 makeContent.bandage_exon_rings <- function(x) {
@@ -700,19 +751,19 @@ makeContent.bandage_exon_rings <- function(x) {
   d$y <- grid::convertY(grid::unit(d$y, "npc"), "inches", valueOnly = TRUE)
   paths <- lapply(split(d, d$group), function(s) list(x = s$x, y = s$y))
   width <- vapply(split(d$width, d$group), `[`, 0, 1)
-  point <- vapply(paths, function(p) all(p$x == p$x[1] & p$y == p$y[1]), TRUE)
-  band <- function(inset) {
-    radius <- (width - inset * 2) / 2 / 96
-    lines <- lapply(split(which(!point), radius[!point]), function(i) {
+  band <- function(paths, width) {
+    lines <- lapply(split(seq_along(paths), width), function(i) {
       polyclip::polylineoffset(
-        unname(paths[i]), radius[i[1]],
-        jointype = "round", endtype = "openround", arctol = abs(radius[i[1]]) / ROUND_STEPS
+        unname(paths[i]), width[i[1]] / 2 / 96,
+        jointype = "round", endtype = "openbutt", arctol = width[i[1]] / 2 / 96 / ROUND_STEPS
       )
     })
-    discs <- lapply(which(point), function(i) disc(paths[[i]]$x[1], paths[[i]]$y[1], radius[i]))
-    polyclip::polysimplify(c(unlist(unname(lines), recursive = FALSE), discs), filltype = "nonzero")
+    polyclip::polysimplify(unlist(unname(lines), recursive = FALSE), filltype = "nonzero")
   }
-  ring <- polyclip::polyclip(band(0), band(x$line), op = "minus")
+  ring <- polyclip::polyclip(
+    band(lapply(paths, run_on, by = x$line / 96), width), band(paths, width - 2 * x$line),
+    op = "minus"
+  )
   grid::setChildren(x, grid::gList(if (length(ring)) {
     grid::pathGrob(
       unlist(lapply(ring, `[[`, "x")), unlist(lapply(ring, `[[`, "y")),
@@ -724,13 +775,20 @@ makeContent.bandage_exon_rings <- function(x) {
 }
 
 # polyclip's arcs deviate from a true circle by at most radius / ROUND_STEPS,
-# so a round end reads as a curve in a zoomed PDF, as the SVG figure's does
+# so a bend reads as a curve in a zoomed PDF, as the SVG figure's does
 ROUND_STEPS <- 2000
 
-# A round cap's circle, anticlockwise as polyclip's outer polygons run
-disc <- function(x, y, r, n = 200) {
-  a <- seq(0, 2 * pi, length.out = n + 1)[-1]
-  list(x = x + r * cos(a), y = y + r * sin(a))
+# A line with each end run on `by` the way it was going
+run_on <- function(line, by) {
+  n <- length(line$x)
+  ends <- function(v) {
+    far <- function(i, j) {
+      long <- sqrt((line$x[i] - line$x[j])^2 + (line$y[i] - line$y[j])^2)
+      if (long == 0) 0 else (v[i] - v[j]) / long * by
+    }
+    c(v[1] + far(1, 2), v[-c(1, n)], v[n] + far(n, n - 1))
+  }
+  list(x = ends(line$x), y = ends(line$y))
 }
 
 exon_key <- function(colour, label) {
@@ -738,9 +796,9 @@ exon_key <- function(colour, label) {
     label,
     x = px(23), just = "left", gp = grid::gpar(fontsize = 9, col = "grey15")
   )
-  outline <- grid::roundrectGrob(
-    x = px(1), width = px(16), height = px(10), just = "left", r = grid::unit(4 / 16, "snpc"),
-    gp = grid::gpar(col = colour, fill = NA, lwd = px_linewidth(2) * ggplot2::.pt)
+  outline <- grid::rectGrob(
+    x = px(1), width = px(16), height = px(10), just = "left",
+    gp = grid::gpar(col = colour, fill = NA, lwd = px_linewidth(2) * ggplot2::.pt, linejoin = "mitre")
   )
   ggplot2::guide_custom(
     grid::grobTree(outline, text),
@@ -868,7 +926,8 @@ motifs_of <- function(marks, keys) {
 }
 
 # A motif's parts at `at` px along the line whose middle is `mid`: a node's
-# corners filled, a stroke's points joined by lines or as one Bezier curve
+# corners filled, a stroke's points joined by lines or as one Bezier curve, in
+# round dots where core states a dash
 motif_grob <- function(motif, at, mid) {
   grid::gTree(children = do.call(grid::gList, lapply(split(motif, motif$part), function(p) {
     x <- px(at + p$x)
@@ -878,6 +937,14 @@ motif_grob <- function(motif, at, mid) {
       grid::polygonGrob(x, y, gp = grid::gpar(col = NA, fill = ink))
     } else {
       lwd <- p$lineWidth[1]
+      if (nzchar(p$dash[1])) {
+        line <- if (p$shape[1] == "curve") curve_points(p$x, p$y) else p
+        step <- as.numeric(strsplit(p$dash[1], " ", fixed = TRUE)[[1]][2])
+        return(dots_grob(
+          px(at + line$x), mid - px(line$y), rep(1, length(line$x)), lwd, ink,
+          gap = step - lwd
+        ))
+      }
       round <- isTRUE(p$round[1])
       gp <- grid::gpar(
         col = ink, lwd = lwd, lty = "solid",
@@ -886,6 +953,13 @@ motif_grob <- function(motif, at, mid) {
       if (p$shape[1] == "curve") grid::bezierGrob(x, y, gp = gp) else grid::linesGrob(x, y, gp = gp)
     }
   })))
+}
+
+# Points along the one Bezier curve of four points
+curve_points <- function(x, y) {
+  t <- seq(0, 1, length.out = 33)
+  b <- cbind((1 - t)^3, 3 * (1 - t)^2 * t, 3 * (1 - t) * t^2, t^3)
+  list(x = as.vector(b %*% x), y = as.vector(b %*% y))
 }
 
 # One entry's swatch at `at` px along the line whose middle is `mid`: its motif
@@ -921,9 +995,9 @@ swatch_grob <- function(k, at, mid) {
       gp = grid::gpar(col = k$rim, fill = ink(), lwd = lwd(k$rim_px))
     ),
     line = grid::segmentsGrob(x(5), mid, x(13), mid, gp = grid::gpar(col = ink(), lwd = lwd(1.5), lineend = "butt")),
-    outline = grid::roundrectGrob(
-      x(1), mid, px(16), px(10), just = "left", r = grid::unit(0.4, "snpc"),
-      gp = grid::gpar(col = ink(), fill = NA, lwd = lwd(2))
+    outline = grid::rectGrob(
+      x(1), mid, px(16), px(10), just = "left",
+      gp = grid::gpar(col = ink(), fill = NA, lwd = lwd(2), linejoin = "mitre")
     ),
     halo = grid::segmentsGrob(x(5), mid, x(13), mid, gp = grid::gpar(col = ink(alpha = 0.35), lwd = lwd(8), lineend = "round")),
     threads = grid::segmentsGrob(

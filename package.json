@@ -10,9 +10,9 @@
     "format:check": "oxfmt --check"
   },
   "devDependencies": {
-    "@gmod/gfa-tabix": "^14.9.0",
+    "@gmod/gfa-tabix": "^14.10.0",
     "@gmod/tabix": "3.13.4",
-    "@jbrowse/bandage-core": "^42.1.0",
+    "@jbrowse/bandage-core": "^45.0.0",
     "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "oxfmt": "^0.85.0",
