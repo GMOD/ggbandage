@@ -972,6 +972,33 @@ test_that("a GTF file's genes are read as a GFF3 file's are, grouped by gene_id 
   expect_equal(stated$spec$genes$data$format$type, "gtf")
 })
 
+test_that("the key draws a band's pale stretch as a bar half in the band's ink and half in the pale one", {
+  # one site, 1,000 bp in two haplotypes and 2,000 bp in a third
+  site <- tempfile(fileext = ".gfa")
+  on.exit(unlink(site))
+  writeLines(c(
+    "S\ta\t*\tLN:i:5000", "S\tb\t*\tLN:i:5000", "S\tx\t*\tLN:i:1000", "S\ty\t*\tLN:i:2000",
+    "L\ta\t+\tb\t+\t0M", "L\ta\t+\tx\t+\t0M", "L\tx\t+\tb\t+\t0M", "L\ta\t+\ty\t+\t0M", "L\ty\t+\tb\t+\t0M",
+    "W\tref\t0\tchr\t0\t10000\t>a>b", "W\th1\t1\tchr\t0\t11000\t>a>x>b",
+    "W\th2\t1\tchr\t0\t11000\t>a>x>b", "W\th3\t1\tchr\t0\t12000\t>a>y>b"
+  ), site)
+  g <- bandage_layout(site, data = list(reference = "ref#0#chr"), transform = list(list(type = "fold", threshold = 500)))
+  key <- key_rows(g)
+  pale <- key[grepl("^pale: ", key$text), ]
+  expect_equal(nrow(pale), 1)
+  expect_false(pale$solid == pale$colour)
+  bar <- swatch_grob(pale, 0, grid::unit(0.5, "npc"))
+  expect_equal(bar$gp$fill, ggplot2::alpha(c(pale$solid, pale$colour), pale$alpha))
+  expect_equal(as.numeric(bar$x), as.numeric(px(c(0, 24))))
+  expect_equal(as.numeric(bar$width), as.numeric(px(24)))
+  # the other bars are one ink, end to end
+  plain <- pale
+  plain$solid <- ""
+  one <- swatch_grob(plain, 0, grid::unit(0.5, "npc"))
+  expect_length(one$gp$fill, 1)
+  expect_equal(as.numeric(one$width), as.numeric(px(48)))
+})
+
 test_that("a layout coloured by position keys its ramp by the reference's name and span, and no ramp while walks are lifted", {
   p <- ggplot2::autoplot(bandage_layout(pggb))
   k <- drawn_keys(p, 8)$labels

@@ -24,10 +24,15 @@
 - `bandage_layout()` draws a wide region of a walk file under
   `transform = list(list(type = "fold", threshold = "auto"))` several times
   faster, and the same figure: it folds the walks as it reads them, where it cut
-  the whole graph first. Names on nodes, walk rows, a second transform and the
-  tube map still take the cut
+  the whole graph first. Names on nodes, a second transform and the tube map
+  still take the cut
+- The key shows where fewer haplotypes reach a loop's full length by a bar half
+  dark and half pale, as the loop is drawn, and says
+  `pale: fewer haplotypes this long`. Its bar was all pale, which read as a
+  thick link. `lengths not to scale` appears only where a length is not to scale
+  (bandage-core 46.0.0)
 - The bundle is built from `@gmod/gfa-tabix` 14.10.0 and `@jbrowse/bandage-core`
-  45.0.0
+  46.0.0
 
 # ggbandage 0.5.0
 
