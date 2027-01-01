@@ -309,6 +309,4 @@ test_that("the engine loads and lays out, labels and keys a graph in a V8 with n
     await = TRUE
   )
   expect_gt(labelled, 0)
-  rows <- ctx$call("(text) => bandage.walkRows({ text }, 'pggb', {}).then(r => r.rows.name.length)", read_text(pggb), await = TRUE)
-  expect_gt(rows, 1)
 })

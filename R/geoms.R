@@ -806,8 +806,6 @@ exon_key <- function(colour, label) {
   )
 }
 
-CHARCOAL <- "#3c4148"
-
 # The graph's key as bandage-core's graphKey states it, an entry a row, each
 # thickness group's entries after its name, less the exon outline's where the
 # layout's exons have been dropped

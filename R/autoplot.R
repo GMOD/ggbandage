@@ -445,3 +445,14 @@ joined_runs <- function(runs, gap) {
     start = runs$start[first], end = as.vector(tapply(runs$end, stretch, max))
   )
 }
+
+# The unit an axis `span` bp long counts in
+axis_unit <- function(span) {
+  if (span < 2000) {
+    list(name = "bp", bp = 1)
+  } else if (span < 2e6) {
+    list(name = "kb", bp = 1000)
+  } else {
+    list(name = "Mb", bp = 1e6)
+  }
+}

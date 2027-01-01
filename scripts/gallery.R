@@ -47,15 +47,14 @@ haplotype_rows <- function(id, title, locus, haplotypes, alt, options, note) {
 figures <- list(
   figure(
     "cfh_overlay", "CFHR3 and CFHR1 deleted in one haplotype", "chr1:196,640,001-196,900,000",
-    "Force-directed CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. GRCh38 and HG00097 run the loop through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, its lane narrowing to a thin arc along that edge, which the key gives as skipping part of GRCh38 chr1. Walk rows below, each on its walk's ramp, give the lengths, GRCh38 and HG00097 260 kb and HG02055 175 kb, and the ribbons from HG00097 down to HG02055 break across the 85 kb HG02055 lacks",
+    "The CFH locus with GRCh38, HG00097 and HG02055 lifted together, each shaded along its own length: GRCh38 grey, HG00097 cyan to blue and HG02055 pink to plum. The three run level side by side, GRCh38 and HG00097 straight on through CFHR3 and CFHR1, and HG02055 alone takes the edge that skips both genes, a thin arc over them, which the key gives as skipping part of GRCh38 chr1. The key gives each walk's length, GRCh38 and HG00097 260 kb and HG02055 175 kb",
     r"(cfh <- "chr1:196,640,001-196,900,000"
 haps <- c("HG00097#1", "HG02055#1")
 schemes <- c(GRCh38 = "grey", "HG00097#1" = "blue", "HG02055#1" = "purple")
 progress <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "progress", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(walks, region = cfh, haplotypes = haps, walks = progress, genes = genes, width = 770, height = 190)
-rows <- bandage_walk_rows(walks, cfh, haplotypes = haps)
-autoplot(g) / autoplot(rows, hues = "walk", layout = g) + plot_layout(heights = c(2.2, 1)))",
-    width = 9, height = 5, readme = TRUE
+autoplot(g))",
+    width = 9, height = 3.4, readme = TRUE
   ),
   haplotype_rows(
     "kiv2_rows", "KIV-2 repeats, from 6 to 31", "chr6:160,600,001-160,665,000",
@@ -91,31 +90,28 @@ autoplot(g))",
   ),
   figure(
     "kiv2_overlay", "KIV-2 expansions as loops off GRCh38", "chr6:160,616,004-160,646,753",
-    "Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs right and then turns up, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one small round loop at the turn, with a boxed letter A on it, the nodes of block A. Of the three walks shown, only HG00133 runs the long loop at the lower right and the tiny loop half way along the first stretch, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length and in the rows below, not in the number of loops. Walk rows below, each on its walk's ramp under a grey strip where it runs on the GRCh38 path, give the lengths: GRCh38 31 kb, HG00133 164 kb and HG00097 53 kb, with block A outlined in both",
+    "Force-directed KIV-2 array with GRCh38, HG00133 and HG00097 lifted together, each shaded along its own length from light to mid-tone: GRCh38 grey, HG00133 cyan to blue and HG00097 yellow to red-orange. GRCh38 runs right and then turns up, and where walks share nodes their lanes run side by side. HG00133 and HG00097 share one small round loop at the turn. Of the three walks shown, only HG00133 runs the long loop at the lower right and the tiny loop half way along the first stretch, sequence GRCh38 and HG00097 lack. Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as extra turns round one copy, so the expansion shows in the loops' length, not in the number of loops. The key gives each walk's length: GRCh38 30.8 kb, HG00133 164 kb and HG00097 52.9 kb",
     r"(haps <- c("HG00133#2", "HG00097#1")
 progress <- lapply(c("GRCh38", haps), function(w) list(name = w, encoding = list(color = list(field = "progress"))))
-g <- bandage_layout(walks, region = kiv2, haplotypes = haps, walks = progress, context = 15000, width = 580, height = 330)
-rows <- bandage_walk_rows(walks, kiv2, haplotypes = haps)
-steps <- bandage_walk_steps(walks, kiv2, haplotypes = haps)
-(autoplot(g) + geom_bandage_blocks(rows, steps)) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(2.3, 1)))",
-    width = 7, height = 7.5, readme = TRUE,
+g <- bandage_layout(walks, region = kiv2, haplotypes = haps, walks = progress, layout = list(mode = "force", engine = "fmmm"), context = 15000, width = 580, height = 330)
+autoplot(g))",
+    width = 7, height = 5, readme = TRUE,
     note = c(
-      "- `geom_bandage_blocks()` letters each block of the walk rows on the graph, at",
-      "  the block's node furthest from the middle, so block A in the rows is the",
-      "  loop HG00133 and HG00097 share. It finds the block's nodes from",
-      "  `bandage_walk_steps()`",
       "- `context = 15000` keeps 15 kb of GRCh38 past each end of the region, so the",
       "  reference runs in straight before it reaches the array",
       "- Minigraph-Cactus stores copies beyond GRCh38's as new sequence rather than as",
-      "  extra turns round one copy, so read an expansion from a loop's length and the",
-      "  rows below, not from the number of loops",
-      "- A loop is longer where the walk carries more sequence, but not to scale with",
-      "  GRCh38's line, so read lengths off the rows"
+      "  extra turns round one copy, so read an expansion from the lengths in the key,",
+      "  not from the number of loops",
+      "- A loop is longer where the walk has more sequence, but not to scale with",
+      "  GRCh38's line",
+      "- The loops are more copies of the repeat that GRCh38 has, and align to it at",
+      "  95% identity or more. [KIV-2 repeats](#kiv-2-repeats-from-6-to-31) has each",
+      "  haplotype's repeats, found on its own sequence"
     )
   ),
   figure(
     "syng_rhd", "RHD deletion and duplication in an impg syng graph", "chr1:25,250,000-25,450,000",
-    "Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Walk rows below give grch38 202 kb, HG01106#1 272 kb (+69 kb) and HG01258#2 132 kb (−70 kb)",
+    "Force-directed syng graph of RHD with RHD, TMEM50A and RHCE labelled and three walks lifted: grch38 in dark grey, HG01106#1 in blue and HG01258#2 in purple. Round the loop at the top, labelled RHD, run one grey grch38 thread and two blue HG01106#1 threads side by side, since HG01106#1 goes round that loop twice. HG01258#2 skips the RHD loop and runs down past TMEM50A and round to RHCE. Across the region grch38 has 202 kb, HG01106#1 272 kb and HG01258#2 132 kb",
     r"(rhd_syng <- system.file("extdata", "rhd.syng.gfa.gz", package = "ggbandage")
 dup <- "HG01106#1"
 del <- "HG01258#2"
@@ -124,9 +120,8 @@ lifted <- list(flat("grch38", "grey"), flat(dup, "blue"), flat(del, "purple"))
 named <- list(data = list(url = genes, names = c("RHD", "TMEM50A", "RHCE")))
 g <- bandage_layout(rhd_syng, walks = lifted, genes = named, width = 650, height = 330)
 g$exons <- g$exons[0, ]
-rows <- bandage_walk_rows(rhd_syng, haplotypes = c(dup, del))
-autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(4, 1.2)))",
-    width = 8, height = 6.6, readme = TRUE,
+autoplot(g))",
+    width = 8, height = 5, readme = TRUE,
     note = c(
       "The RHD syng graph is a region-specific pangenome.",
       "`scripts/build-syng-region.sh` cuts the region from the HPRC walk file to find",
@@ -194,23 +189,20 @@ graphs <- drawn(mc, "Minigraph-Cactus lays the three copies out in a line") | dr
   ),
   figure(
     "gstm1_core", "Core, shell and cloud at GSTM1", "chr1:109,665,000-109,715,000",
-    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes' exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A solid light grey edge off the green band, a little narrower than the charcoal strands, skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes on each route, that the 19% loop holds GSTM1 too, unaligned to GRCh38's, and that the grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb",
+    "The GSTM1 locus cut from the walk file with all HPRC haplotypes, force-directed, each node coloured by the share of haplotypes through it: core, 95% or more, charcoal; shell, 5 to 95%, blue; cloud, under 5%, orange. A pale green band under the nodes marks GRCh38's path, from GSTM4 and GSTM2 round the GSTM1 loop to GSTM5. Gold rings mark the genes' exons along it, and GSTM4 and GSTM5 run on past the window. GSTM4, GSTM2 and GSTM5 run as thick charcoal strands. GSTM1's loop, labelled 16%, and the non-reference loop beside it, labelled 19%, are blue shell, and a small orange loop hangs off the second. A dotted light grey edge off the green band skips GSTM1's loop, lands where the second loop hangs, and is labelled 84%. The caption says the percentages are shares of HPRC haplotypes on each route, that the 19% loop holds GSTM1 too, unaligned to GRCh38's, and that the dotted grey edge skips part of GRCh38's path, and a bar below splits the graph's bp into 43% core, 34 kb, 47% shell, 37 kb, and 9% cloud, 7 kb",
     r"(gstm1 <- "chr1:109,665,000-109,715,000"
-g <- bandage_layout(walks, region = gstm1, genes = genes, sites = list(small = list(show = TRUE)), width = 730, height = 340)
+g <- bandage_layout(walks, region = gstm1, genes = genes, layout = list(mode = "force", engine = "fmmm"), sites = list(small = list(show = TRUE)), width = 730, height = 340)
 classes <- c("cloud, under 5%" = "#e8a33d", "shell, 5 to 95%" = "#3b8bc2", "core, 95% or more" = "grey25")
 share <- function(frequency) cut(frequency, c(-Inf, 0.05, 0.95, Inf), labels = names(classes))
 nodes <- g$nodes[!duplicated(g$nodes$name), ]
 bp <- aggregate(length ~ class, transform(nodes, class = share(frequency)), sum)
 loops <- g$nodes[g$nodes$frequency > 0.05 & g$nodes$frequency < 0.5 & g$nodes$length > 400, ]
 loops <- loops[!duplicated(loops$depth), ]
-runs <- bandage_walk_rows(walks, gstm1)$runs
-on <- runs[runs$onReference, ]
-jump <- c(on$referenceStart[-1] - on$referenceStart[-nrow(on)] - on$bp[-nrow(on)], 0) * c(on$row[-1] == on$row[-nrow(on)], FALSE)
 skip <- g$edges[g$edges$deletion, ]
 reach <- tapply(abs(skip$x1 - skip$x0) + abs(skip$y1 - skip$y0), skip$edge, sum)
 gap <- skip[skip$edge == names(which.max(reach)), ]
 gap <- gap[ceiling(nrow(gap) / 2), ]
-gap$share <- length(unique(on$row[jump == max(jump)])) / (length(unique(runs$row)) - 1)
+gap$share <- gap$haplotypes / max(g$nodes$haplotypes)
 graph <- ggplot(g) +
   geom_path(aes(x, y, group = interaction(node, stroke)), data = g$nodes[g$nodes$backbone, ], colour = "#cfe8c6", linewidth = 6, lineend = "round") +
   geom_bandage_edges(aes(colour = I("grey80")), over_nodes = FALSE) +
@@ -220,7 +212,7 @@ graph <- ggplot(g) +
   geom_label(aes(x, y, label = scales::percent(frequency, 1)), data = loops, size = 3.2, fill = "white", linewidth = 0) +
   geom_label(aes(x0, y0, label = scales::percent(share, 1)), data = gap, size = 3.2, fill = "white", linewidth = 0, vjust = 1.4) +
   scale_colour_manual("share of HPRC haplotypes", values = classes, guide = guide_legend(order = 1)) +
-  labs(caption = "Percentages are shares of HPRC haplotypes on each route. The 19% loop holds GSTM1 too, unaligned to GRCh38's.\nThe pale green band is GRCh38's path, and the grey edge skips part of it") +
+  labs(caption = "Percentages are shares of HPRC haplotypes on each route. The 19% loop holds GSTM1 too, unaligned to GRCh38's.\nThe pale green band is GRCh38's path, and the dotted grey edge skips part of it") +
   coord_fixed(xlim = g$pane$x, ylim = g$pane$y, expand = FALSE) +
   theme_void() +
   theme(legend.position = "top", plot.caption = element_text(hjust = 0.5, size = 10))
@@ -252,9 +244,8 @@ graph / split + plot_layout(heights = c(5, 1)))",
       "  minimap2 finds GSTM1 at 97% identity or more in the GenBank sequence of 155 of",
       "  458 haplotypes, 34%. The graph draws 71 of them on GRCh38's loop and 84 on the",
       "  second, because Minigraph-Cactus did not align those copies to GRCh38's",
-      "- The snippet counts the grey edge's haplotypes from their walk rows: a row",
-      "  takes it where one stretch on GRCh38's path jumps straight to the next across",
-      "  the most GRCh38 sequence any row skips",
+      "- The grey edge's share is its `haplotypes` in `g$edges` over the most",
+      "  haplotypes through any node, all 464",
       "- An edge skips when it jumps over part of the reference's path, so which edges",
       "  skip depends on the reference. GRCh38 walks the GSTM1 loop, which most haplotypes",
       "  skip by the grey edge, and against a reference without GSTM1 the grey edge",
@@ -298,14 +289,13 @@ autoplot(g))",
   ),
   figure(
     "syng_overlay", "C4 copies as threads round an impg syng graph", "chr6:31,972,047-32,055,647",
-    "The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. Walk rows below, each on its walk's ramp under a grey strip where it runs on the grch38 path, give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb and HG01952#1 71 kb",
+    "The syng graph of C4 with three walks lifted together, each shaded light to dark along its own length, grch38#chr6 grey, HG01978#2 cyan to blue and HG01952#1 peach to rust, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two threads, HG01978#2 three, its extra C4 copy, and HG01952#1 two, each pass darker than the one before. Grey and blue threads run round the HERV-K loop at the left, and the orange ones cut across it. The key gives each walk's length: grch38#chr6 83.6 kb, HG01978#2 116 kb and HG01952#1 70.9 kb",
     r"(haps <- c("HG01978#2", "HG01952#1")
 schemes <- c(grch38 = "grey", "HG01978#2" = "blue", "HG01952#1" = "orange")
 progress <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "progress", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(syng, walks = progress, width = 750, height = 550)
-rows <- bandage_walk_rows(syng, haplotypes = haps)
-autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1)))",
-    width = 9, height = 10,
+autoplot(g))",
+    width = 9, height = 7.8,
     note = c(
       "[impg](https://github.com/pangenome/impg) builds a",
       "[syng](https://github.com/richarddurbin/syng) graph of C4 from 90 haplotypes",
@@ -316,32 +306,31 @@ autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_
       "- The ring holds every C4 copy's sequence once, so a walk with more copies goes",
       "  round it more often. The layout draws a thread for each pass, two for grch38",
       "  and three for HG01978, whose third pass is its extra copy",
-      "- HG01978's row is 33 kb longer than grch38's, the length of that copy",
-      "- The layout shades each walk light to dark along its length, in the drawing",
-      "  and in its row, so a darker thread is a later pass round the ring",
+      "- HG01978 is 33 kb longer than grch38 in the key, the length of that copy",
+      "- The layout shades each walk light to dark along its length, so a darker",
+      "  thread is a later pass round the ring",
       "- The loop at the left is the HERV-K in C4's intron 9, which makes a C4 long.",
       "  GRCh38's C4A and C4B both contain it, and both of HG01952#1's copies lack it"
     )
   ),
   figure(
     "syng_copies", "C4 copy number as counts of threads", "chr6:31,972,047-32,055,647",
-    "The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey innermost, then all three blue, one purple and the green outermost. The other two purple threads and both orange ones pass the loop by. Walk rows below give the lengths: grch38#chr6 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb",
+    "The syng graph of C4 with five walks lifted, each in one colour, and a thread for every pass through a node: round the ring, inside out, grch38#chr6 draws two grey threads, HG01978#2 three blue, HG02622#1 three purple, HG00438#2 one green and HG01952#1 two orange, eleven in all. Seven of them go round the HERV-K loop at the left: both grey innermost, then all three blue, one purple and the green outermost. The other two purple threads and both orange ones pass the loop by. Across the region grch38#chr6 has 84 kb, HG01978#2 116 kb, HG02622#1 104 kb, HG01952#1 71 kb and HG00438#2 51 kb",
     r"(haps <- c("HG01978#2", "HG02622#1", "HG00438#2", "HG01952#1")
 schemes <- c(grch38 = "grey", setNames(c("blue", "purple", "green", "orange"), haps))
 lifted <- lapply(names(schemes), function(w) list(name = w, encoding = list(color = list(field = "walk", scale = list(scheme = schemes[[w]])))))
 g <- bandage_layout(syng, walks = lifted, width = 750, height = 550)
-rows <- bandage_walk_rows(syng, haplotypes = haps)
-autoplot(g) / autoplot(rows, ribbons = FALSE, hues = "walk", layout = g) + plot_layout(heights = c(3, 1.3)))",
-    width = 9, height = 10.5,
+autoplot(g))",
+    width = 9, height = 7.8,
     note = c(
       "- A walk's count of threads round the ring is its count of C4 copies: one for",
       "  HG00438#2, two for grch38 and HG01952#1, and three for HG01978#2 and HG02622#1",
-      "- A thread that goes round the loop at the left is a long C4, one that carries",
+      "- A thread that goes round the loop at the left is a long C4, one with",
       "  the HERV-K insertion. All three of HG01978#2's copies are long, and one of",
-      "  HG02622#1's three, so HG02622#1's row is 13 kb shorter than HG01978#2's with",
-      "  the same count of threads",
-      "- Both of HG01952#1's copies are short, so its row is 13 kb shorter than",
-      "  grch38's, whose two copies are long. Each 13 kb gap is two HERV-K insertions"
+      "  HG02622#1's three, so HG02622#1 is 13 kb shorter across the region than",
+      "  HG01978#2, with the same count of threads",
+      "- Both of HG01952#1's copies are short, so it is 13 kb shorter than grch38,",
+      "  whose two copies are long. Each 13 kb difference is two HERV-K insertions"
     )
   ),
   figure(

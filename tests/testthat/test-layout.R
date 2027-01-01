@@ -69,7 +69,7 @@ test_that("a stated key the drawing is made without warns, once, and a key left 
   )
 })
 
-test_that("walks over overlapping links warn that their lengths count the shared bp twice, as a layout, folded or not, and as walk rows", {
+test_that("walks over overlapping links warn that their lengths count the shared bp twice, as a layout, folded or not", {
   overlapping <- function(...) {
     gfa <- tempfile(fileext = ".gfa")
     writeLines(c(
@@ -83,7 +83,6 @@ test_that("walks over overlapping links warn that their lengths count the shared
   said <- "2 walks cross links whose segments overlap by up to 500 bp, so lengths and positions along them count the shared sequence twice"
   expect_warning(bandage_layout(walked), said, fixed = TRUE)
   expect_warning(bandage_layout(walked, "anchored", transform = list(list(type = "fold", threshold = 100))), said, fixed = TRUE)
-  expect_warning(bandage_walk_rows(walked), said, fixed = TRUE)
   expect_no_warning(bandage_layout(overlapping()))
 })
 

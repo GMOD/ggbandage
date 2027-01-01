@@ -151,11 +151,6 @@ walk_range <- "(:([0-9]+)-[0-9]+|\\[([0-9]+)-[0-9]+\\])$"
 
 walk_base <- function(walk) sub(walk_range, "", walk)
 
-walk_origin <- function(walk) {
-  found <- regmatches(walk, regexec(walk_range, walk))
-  vapply(found, function(m) if (length(m)) as.numeric(paste0(m[3], m[4])) else 0, 0)
-}
-
 #' Lay out a GFA graph with the Bandage engine
 #'
 #' Builds a graph spec in bandage-core's grammar from the arguments, the spec

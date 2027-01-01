@@ -27,10 +27,10 @@ nodes, edges, walks and labels as tables, which R turns into data frames for the
 
 ## Reading gfa-to-tabix files
 
-`bandage_layout()`, `bandage_walk_rows()` and `bandage_gfa()` read the part of a
-[gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) walk file or segment index
-under a `region`. JavaScript in V8 cuts the graph to GFA text, and R fetches
-every byte it reads.
+`bandage_layout()`, `bandage_gfa()` and `bandage_walk_steps()` read the part of
+a [gfa-to-tabix](https://github.com/GMOD/gfa-to-tabix) walk file or segment
+index under a `region`. JavaScript in V8 cuts the graph to GFA text, and R
+fetches every byte it reads.
 
 ### Walk files
 
@@ -47,11 +47,11 @@ every byte it reads.
   each a handle over the R byte-range callback below: one for the file and one
   for its `.idx`, named from the file's location, before any query string. It
   then calls `getGraphForRange`, as panbandage does
-- `bandage_layout()` and `bandage_walk_rows()` send the cut's request, not its
-  text: `bandage.figure` and `bandage.walkRows` cut in V8 and hand the tables to
-  bandage-core's `loadGraph`. GFA has no line for a departure or for the bp a
-  cut trimmed off a walk, which walk rows and the layout's walk keys read.
-  `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`, which drops both
+- `bandage_layout()` sends the cut's request, not its text: `bandage.figure`
+  cuts in V8 and hands the tables to bandage-core. GFA has no line for a
+  departure or for the bp a cut trimmed off a walk, which the layout's walk keys
+  read. `bandage_gfa()` writes the cut as GFA with `graphTablesGFA`, which drops
+  both
 - `bandage.figure` reads the spec R built through bandage-core's `graphSpecOf`,
   which refuses a key the grammar does not have, sets `data.region` to the
   region the cut anchored to, and hands the text or the tables to
@@ -66,10 +66,6 @@ every byte it reads.
   `walk-unmatched` names under `walks` together with the walks the graph has; a
   `default`, what the graph chose for a key left unset, is not said. The bundle
   adds the resolved spec as JSON, so its lists stay lists in R
-- `bandage.walkRows` reads a gene file as `bandage.figure` does, through
-  `backboneGenes`, and places the genes on the reference's row with core's
-  `shownGenes`, `genesOnRow` and `placeRowGenes`, as core's `bandage-figure`
-  does for its walk rows
 - `bandage.scaledColors` and `bandage.scaledWidths` run core's compiled scales
   over values R sends, which the `scale_*_bandage_*()` scales map with, and
   `bandage.statedSpec` reads a spec and writes only what differs from core's
@@ -77,8 +73,8 @@ every byte it reads.
 - `bandage_layout()`'s `data = list(links = )` and `bandage_gfa()`'s `links`
   reach the cut as gfa-tabix's option of the same name and values. Links drawn:
   `"walked"`, the default, walked by the haplotypes shown, or `"between"`, taken
-  by any haplotype between the nodes shown. `bandage_walk_rows()` and
-  `bandage_walk_steps()` read walks alone, so their cuts stay on `"walked"`
+  by any haplotype between the nodes shown. `bandage_walk_steps()` reads walks
+  alone, so its cut stays on `"walked"`
 - Where the spec folds a walk file to threads, `bandage.figure` reads the region
   through `foldedCut`, core's `foldedWalks`: runs in place of steps, as
   `bandage-figure` reads it. It gives nothing for a spec that draws what runs
@@ -115,10 +111,6 @@ every byte it reads.
   `hollowMessageText` over the region as R wrote it, then a sentence for each
   haplotype whose `status` is `failed`. The message is empty under `"all"`,
   `"none"` and `{ only }`, which name what is read
-- A walk row's stretch with its length only has the `kind` `abridged` in `runs`.
-  The object's `abridged` holds bandage-core's `abridgedKeyText` for print as
-  `label`, its `abridgedCountText` as `count`, the hollow mark's inks, and
-  `marks`, each stretch with gfa-tabix's `hollowMarkText`
 - A cut at KIV-2 with five HPRC haplotypes took about 3 s from the hosted format
   5 file
 

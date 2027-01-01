@@ -252,16 +252,6 @@ test_that("a walk passing a node twice draws two threads there, and the key says
 
 by_pass <- function(...) list("ref#0#chr", list(name = "dup#1#chr", encoding = list(color = list(field = "pass")), ...))
 
-# The fills a walk-hued row draws between two offsets along its bar
-row_fill <- function(rows, layout, label) {
-  p <- ggplot2::autoplot(rows, hues = "walk", layout = layout)
-  at <- which(vapply(p$layers, function(l) "ink" %in% names(l$data), TRUE))[1]
-  bar <- p$layers[[at]]$data
-  bar <- bar[rows$rows$label[bar$row + 1] == label, ]
-  middle <- (bar$xmin + bar$xmax) / 2
-  function(from, to) unique(toupper(bar$fill[middle > from & middle < to]))
-}
-
 test_that("a walk lifted by pass has each pass named on the graph in its colour, keyed, and its heads keyed", {
   gfa <- tempfile(fileext = ".gfa")
   on.exit(unlink(gfa))
@@ -414,40 +404,6 @@ test_that("the pass bar marks each pass's own stretches, dots the gaps between t
   expect_equal(pass_marks(runs[1, ], passes[1, ], 600, "w", 1)$names$x, 20 * PASS_NAME_CHAR_PX / 2 + 2)
 })
 
-test_that("a walk-hued row of a walk lifted by pass takes each pass's colour where the threads do", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(repeat_gfa, gfa)
-  g <- bandage_layout(gfa, walks = by_pass(), layout = list(engine = "stress"))
-  fill <- row_fill(bandage_walk_rows(gfa), g, "dup#1")
-  expect_equal(fill(0, 6), toupper(g$passes$color[1]))
-  expect_equal(fill(6, 12), toupper(g$passes$color[2]))
-  expect_equal(fill(12, 15), toupper(g$keys$stops[g$keys$field == "pass"]))
-})
-
-test_that("a row of a contig stored back to front finds its walk's passes by contig position", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    "S\ts1\t*\tLN:i:1000", "S\ts2\t*\tLN:i:500", "S\tr\t*\tLN:i:200",
-    "S\tu\t*\tLN:i:3000", "S\ts5\t*\tLN:i:1000",
-    "L\ts1\t+\ts2\t+\t0M", "L\ts2\t+\tr\t+\t0M", "L\tr\t+\tr\t+\t0M",
-    "L\tr\t+\tu\t+\t0M", "L\tu\t+\ts5\t+\t0M",
-    "P\tref#0#chr1\ts1+,s2+,r+,u+,s5+\t*", "P\thap#1#ctg\ts5-,u-,r-,r-,s2-,s1-\t*"
-  ), gfa)
-  g <- bandage_layout(gfa, walks = list(list(name = "hap#1", encoding = list(color = list(field = "pass")))))
-  rows <- bandage_walk_rows(gfa, region = "chr1:1200-4500")
-  # the bar reads hap's contig as stored, from contig 1000 up, so the
-  # repeat's passes, contig 4000-4200 and 4200-4400, lie 3000-3400 along it
-  expect_equal(rows$rows$contigStart[rows$rows$label == "hap"], 1000)
-  fill <- row_fill(rows, g, "hap")
-  own <- toupper(g$keys$stops[g$keys$field == "pass"])
-  expect_equal(fill(10, 2990), own)
-  expect_equal(fill(3010, 3190), toupper(g$passes$color[1]))
-  expect_equal(fill(3210, 3390), toupper(g$passes$color[2]))
-  expect_equal(fill(3410, 3890), own)
-})
-
 test_that("pass stretches a hairline apart join, and those of another pass or further apart do not", {
   runs <- data.frame(
     walk = "w", pass = c(0, 0, 0, 1, 1), color = c("a", "a", "a", "b", "b"),
@@ -570,15 +526,6 @@ test_that("only a plot with a key fills its cell of a patchwork, and one without
   expect_true(isTRUE(bare$respect))
 })
 
-test_that("a walk row lifted in one flat colour gets a swatch of it", {
-  g <- bandage_layout(pggb, walks = lifted)
-  rows <- bandage_walk_rows(pggb)
-  s <- row_swatches(rows$rows, g)
-  expect_equal(s$colour, g$keys$color[match(rows$rows$name[s$row + 1], g$keys$name)])
-  expect_length(s$row, 2)
-  expect_equal(nrow(row_swatches(rows$rows, NULL)), 0)
-})
-
 # The edges autoplot() paints over the nodes, or under them, which its layers
 # over or under them draw between them
 painted_edges <- function(g, over) {
@@ -686,170 +633,6 @@ test_that("a lane's link draws in its walk's colour, offset like its lane", {
   expect_true(any(abs(d$slide_x[lane]) + abs(d$slide_y[lane]) > 0))
 })
 
-test_that("walk-hued rows take their walk's flat colour, and need a layout", {
-  g <- bandage_layout(pggb, walks = lifted)
-  rows <- bandage_walk_rows(pggb)
-  b <- ggplot2::ggplot_build(ggplot2::autoplot(rows, hues = "walk", layout = g))
-  fills <- unique(unlist(lapply(b$data, function(d) d$fill)))
-  expect_true(all(toupper(row_swatches(rows$rows, g)$colour) %in% toupper(fills)))
-  expect_error(ggplot2::autoplot(rows, hues = "walk"), "layout")
-})
-
-test_that("walk-hued rows run a walk's progress ramp from the bar's start to its end", {
-  progress <- lapply(lifted, function(w) list(name = w, encoding = list(color = list(field = "progress"))))
-  g <- bandage_layout(pggb, walks = progress)
-  rows <- bandage_walk_rows(pggb)
-  key <- row_inks(rows$rows, g)$key
-  expect_equal(sum(!is.na(key)), 2)
-  expect_equal(nrow(row_swatches(rows$rows, g)), 0)
-  p <- ggplot2::autoplot(rows, hues = "walk", layout = g)
-  at <- which(vapply(p$layers, function(l) "position" %in% names(l$data), TRUE))
-  bar <- p$layers[[at]]$data
-  bar <- bar[bar$row == 0, ]
-  stops <- strsplit(g$keys$stops[key[1]], ",")[[1]]
-  near <- function(a, b) max(abs(grDevices::col2rgb(a) - grDevices::col2rgb(b))) < 8
-  expect_true(near(bar$fill[1], stops[1]))
-  expect_true(near(bar$fill[nrow(bar)], stops[length(stops)]))
-})
-
-test_that("bandage-core runs a row's ramp over the stretch of contig its walk is lifted on, past the bar's flanks", {
-  layout <- list(keys = data.frame(
-    name = "a#1#c", walk = "a", color = "", stops = "#000000,#ffffff", field = "progress",
-    contig = "c", start = 100, end = 300
-  ))
-  rows <- data.frame(name = "a#1#c", bp = 100, contig = "c", contigStart = 150)
-  forward <- row_inks(rows, layout, c(0L, 0L), c(0, 100))$colour
-  rows$contig <- "elsewhere"
-  expect_equal(row_inks(rows, layout, c(0L, 0L), c(0, 100))$colour, c("#000000", "#ffffff"))
-  rows$contig <- NA
-  rows$contigStart <- NA
-  expect_equal(row_inks(rows, layout, c(0L, 0L), c(0, 100))$colour, c("#000000", "#ffffff"))
-  lightness <- function(colour) sum(grDevices::col2rgb(colour))
-  expect_gt(lightness(forward[1]), 0)
-  expect_lt(lightness(forward[2]), 3 * 255)
-  expect_lt(lightness(forward[1]), lightness(forward[2]))
-})
-
-test_that("a walk file cut with context starts each row's ramp where the drawing's reaches its flank", {
-  region <- "chr:1004650-1004800"
-  g <- bandage_layout(walk_file, region = region, context = 100, walks = list(
-    list(name = "K12", encoding = list(color = list(field = "progress")))
-  ))
-  rows <- bandage_walk_rows(walk_file, region, context = 100)
-  key <- row_inks(rows$rows, g)$key
-  r <- which(!is.na(key))[1]
-  stops <- strsplit(g$keys$stops[key[r]], ",")[[1]]
-  ends <- row_inks(rows$rows, g, rows$rows$row[c(r, r)], c(0, rows$rows$bp[r]))$colour
-  lightness <- function(colour) sum(grDevices::col2rgb(colour))
-  expect_lt(lightness(ends[1]), lightness(stops[1]) - 10)
-  expect_gt(lightness(ends[2]), lightness(stops[length(stops)]) + 10)
-})
-
-test_that("blocks past the three filled ones are keyed", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  ref <- paste0("r", 0:4)
-  writeLines(c(
-    paste0("S\t", ref, "\t", strrep("A", 1000)),
-    paste0("S\ts", 1:4, "\t", strrep("C", 10)),
-    paste0("S\tt", 1:4, "\t", strrep("G", 200)),
-    paste0("L\tr", 0:3, "\t+\ts", 1:4, "\t+\t0M"), paste0("L\ts", 1:4, "\t+\tr", 1:4, "\t+\t0M"),
-    paste0("L\tr", 0:3, "\t+\tt", 1:4, "\t+\t0M"), paste0("L\tt", 1:4, "\t+\tr", 1:4, "\t+\t0M"),
-    paste0("P\tref#0#chr\t", paste0(c(rbind(ref[1:4], paste0("s", 1:4))), "+", collapse = ","), ",r4+\t*"),
-    paste0("P\t", c("a#1#c", "b#1#c"), "\t", paste0(c(rbind(ref[1:4], paste0("t", 1:4))), "+", collapse = ","), ",r4+\t*")
-  ), gfa)
-  rows <- bandage_walk_rows(gfa)
-  expect_equal(sort(unique(rows$blocks$letter)), LETTERS[1:4])
-  colours <- ggplot2::ggplot_build(ggplot2::autoplot(rows))$plot$scales$get_scales("colour")
-  expect_true(any(startsWith(colours$get_breaks(), "more shared blocks")))
-})
-
-test_that("bandage-core finds a row's key by the walk's name without the cut's range", {
-  rows <- data.frame(
-    name = c("a#1#c:0-10", "b#1#c"), bp = 10, contig = "c", contigStart = 0
-  )
-  keys <- data.frame(
-    name = "a#1#c:5-9", walk = "a", color = "#123456", stops = "#123456", field = "walk",
-    contig = "c", start = 5, end = 9
-  )
-  expect_equal(row_inks(rows, list(keys = keys))$key, c(1L, NA))
-  expect_equal(row_inks(rows, NULL)$key, c(NA_integer_, NA_integer_))
-})
-
-ramp_rows <- function(walk) {
-  gfa <- tempfile(fileext = ".gfa")
-  writeLines(c(
-    paste0("S\t", 1:4, "\t", strrep(c("A", "C", "G", "T"), c(10, 500, 500, 10))),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t4\t+\t0M", "L\t1\t+\t4\t+\t0M",
-    "P\tref#0#chr\t1+,2+,3+,4+\t*", paste0("P\ta#1#c\t", walk, "\t*")
-  ), gfa)
-  progress <- lapply(c("ref#0#chr", "a#1#c"), function(w) list(name = w, encoding = list(color = list(field = "progress"))))
-  g <- bandage_layout(gfa, walks = progress, layout = list(engine = "stress"))
-  rows <- bandage_walk_rows(gfa, region = "chr:20-1000")
-  unlink(gfa)
-  list(rows = rows, plot = ggplot2::autoplot(rows, hues = "walk", layout = g))
-}
-
-test_that("walk-hued rows run the ramp along a contig stored back to front as they read it, from its start", {
-  ends <- function(walk) {
-    r <- ramp_rows(walk)
-    at <- which(vapply(r$plot$layers, function(l) "position" %in% names(l$data), TRUE))
-    bar <- r$plot$layers[[at]]$data
-    bar <- bar[bar$row == r$rows$rows$row[r$rows$rows$name == "a#1#c"], ]
-    vapply(bar$fill[c(1, nrow(bar))], function(colour) sum(grDevices::col2rgb(colour)), 0)
-  }
-  back <- ends("4-,3-,2-,1-")
-  expect_false(diff(back) == 0)
-  expect_equal(sign(diff(ends("1+,2+,3+,4+"))), sign(diff(back)))
-})
-
-test_that("walk-hued rows draw a progress ramp for a walk with no bp in the region", {
-  r <- ramp_rows("1+,4+")
-  expect_equal(r$rows$rows$bp[r$rows$rows$name == "a#1#c"], 0)
-  expect_no_error(ggplot2::ggplot_build(r$plot))
-})
-
-test_that("walk-hued rows outline blocks and leave their fill to the walk", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    paste0("S\t", 1:4, "\t", strrep(c("A", "A", "A", "C"), c(1000, 10, 1000, 200))),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t1\t+\t4\t+\t0M", "L\t4\t+\t3\t+\t0M",
-    "P\tref#0#chr\t1+,2+,3+\t*", "P\ta#1#c\t1+,4+,3+\t*", "P\tb#1#c\t1+,4+,3+\t*"
-  ), gfa)
-  g <- bandage_layout(gfa, walks = c("ref#0#chr", "a#1#c", "b#1#c"), layout = list(engine = "stress"))
-  rows <- bandage_walk_rows(gfa)
-  expect_gt(nrow(rows$blocks), 0)
-  b <- expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(rows, hues = "walk", layout = g)))
-  fills <- toupper(unlist(lapply(b$data, function(d) as.character(d$fill))))
-  expect_false(any(fills %in% c("#D4785F", "#D9A94E", "#C98AA3", "#E8E8E8")))
-})
-
-test_that("walk-hued rows keep each bar unbroken, and strip it grey where it runs on the reference", {
-  g <- bandage_layout(pggb, walks = lifted)
-  rows <- bandage_walk_rows(pggb)
-  p <- ggplot2::autoplot(rows, hues = "walk", layout = g)
-  at <- which(vapply(p$layers, function(l) all(c("key", "kind", "xmin") %in% names(l$data)), TRUE))
-  plain <- p$layers[[at]]$data
-  drawn <- ggplot2::layer_data(p, at)
-  swatch <- row_swatches(rows$rows, g)
-  off <- startsWith(plain$key, "grey above") & plain$row %in% swatch$row
-  expect_true(any(off))
-  expect_true(all(is.na(drawn$colour[off])))
-  bar <- p$layers[[which(vapply(p$layers, function(l) "position" %in% names(l$data), TRUE))]]$data
-  hued <- bar$row %in% swatch$row
-  expect_true(any(hued & bar$kind == "off the reference's path"))
-  expect_equal(
-    toupper(bar$fill[hued]),
-    toupper(swatch$colour[match(bar$row[hued], swatch$row)])
-  )
-  strips <- p$layers[[which(vapply(p$layers, function(l) identical(l$aes_params$fill, STRIP_FILL), TRUE))]]$data
-  on <- bar[bar$kind == "on the reference's path" & bar$row > 0, ]
-  expect_equal(paste(strips$row, strips$xmin), paste(on$row, on$xmin))
-  legend <- p$scales$get_scales("colour")$guide$params$override.aes$fill
-  expect_equal(legend[1], STRIP_FILL)
-})
-
 test_that("faceted, each panel draws its own walk's bar", {
   g <- bandage_layout(pggb, walks = lifted, facet = "walk")
   expect_equal(levels(keys_of(g)$panel), c("K12", "IAI39"))
@@ -919,85 +702,6 @@ unloaded_gfa <- paste(
   "W\tR\t0\tchr\t0\t75000\t>r1>r2>r3", "W\tA\t1\tchr\t0\t120000\t>r1>p1>r3",
   sep = "\n"
 )
-
-test_that("walk rows draw a stretch the cut did not load hollow, key it as the graph does and say its row is not compared", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(unloaded_gfa, gfa)
-  w <- bandage_walk_rows(gfa)
-  expect_equal(as.character(w$runs$kind[w$runs$row == 1]), c("on the reference's path", "abridged", "on the reference's path"))
-  expect_equal(w$rows$readout, c("75 kb", "120 kb (+45 kb) \u00b7 not compared"))
-  expect_equal(w$rows$line, c("75 kb", "120 kb (+45 kb) \u00b7 not compared"))
-  g <- bandage_layout(gfa, walks = c("R", "A"))
-  expect_equal(c(w$abridged$fill, w$abridged$rim), c(g$meta$inks$placeholderFill, g$meta$inks$placeholderRim))
-  built <- ggplot2::ggplot_build(autoplot(w))
-  boxed <- Filter(function(d) nrow(d) == 1 && !is.na(d$colour[1]) && "xmin" %in% names(d), built$data)
-  hollow <- Filter(function(d) "fill" %in% names(d), boxed)
-  expect_length(hollow, 1)
-  expect_equal(c(hollow[[1]]$xmin, hollow[[1]]$xmax), c(20000, 95000), tolerance = 0.01)
-  expect_equal(as.character(hollow[[1]]$fill), w$abridged$fill)
-  expect_equal(hollow[[1]]$colour, w$abridged$rim)
-  outline <- built$plot$scales$get_scales("colour")
-  expect_equal(as.vector(outline$get_breaks()), "abridged")
-  expect_equal(outline$get_labels(), "length only: sequence not read")
-  expect_equal(w$abridged$label, "length only: sequence not read")
-  expect_false(w$abridged$label %in% levels(w$runs$kind))
-  inside <- Filter(function(d) "label" %in% names(d), boxed)
-  expect_length(inside, 1)
-  expect_equal(inside[[1]]$label, "75 kb \u00b7 length only")
-  expect_equal(c(inside[[1]]$xmin, inside[[1]]$xmax), c(20000, 95000))
-})
-
-test_that("a stretch with its length only has a solid rim heavier than a gap's hairline, over a pale fill where a gap is white", {
-  key <- rows_key("R", c(away = "a", outside = "o", missing = "m", departure = "d", own = "w", mixed = "x", unread = "u"),
-    list(label = "length only: sequence not read", count = "2 of 4 haplotypes", fill = "#f4f4f4", rim = "#808080"),
-    walk_hued = FALSE, off_text = "off R's path"
-  )
-  gaps <- c("a", "o", "m", "d", "w", "x", "u")
-  expect_equal(key$dash[["abridged"]], "solid")
-  expect_gt(key$linewidth[["abridged"]], 2 * max(key$linewidth[gaps]))
-  expect_setequal(key$fill[gaps], "white")
-  expect_false(key$fill[["abridged"]] == "white")
-  expect_equal(key$text[["abridged"]], "length only: sequence not read\n2 of 4 haplotypes")
-  expect_equal(key$text[[key$off]], "off R's path")
-})
-
-test_that("the words inside a box are whole where they fit, shrunk to fit down to 5.5 pt, then the short form, then nothing", {
-  fit <- function(room, high) fit_box_text("70 kb \u00b7 length only", "70 kb", wide = 80, short_wide = 20, room, high, size = 7)
-  expect_equal(fit(100, 10), data.frame(text = "70 kb \u00b7 length only", size = 7))
-  expect_equal(fit(100, 6), data.frame(text = "70 kb \u00b7 length only", size = 6))
-  expect_equal(fit(72, 10), data.frame(text = "70 kb \u00b7 length only", size = 6.3))
-  expect_equal(fit(80 * 5.5 / 7, 5.5), data.frame(text = "70 kb \u00b7 length only", size = 5.5))
-  expect_equal(fit(60, 10), data.frame(text = "70 kb", size = 7))
-  expect_equal(fit(18, 10), data.frame(text = "70 kb", size = 6.3))
-  expect_true(is.na(fit(15, 10)$text))
-  expect_true(is.na(fit(100, 5.4)$text))
-  expect_equal(fit(c(100, 60, 15), 10)$text, c("70 kb \u00b7 length only", "70 kb", NA))
-})
-
-test_that("a box's words are drawn in the box at the size that fits it, a box too small for its short form empty", {
-  boxes <- data.frame(
-    xmin = c(0.1, 0.5), xmax = c(0.102, 0.9), ymin = 0.4, ymax = 0.6,
-    label = "70 kb \u00b7 length only", short = "70 kb", colour = "grey20", size = 2.5
-  )
-  grDevices::pdf(NULL, width = 6, height = 2)
-  on.exit(grDevices::dev.off())
-  text <- function(boxes) grid::makeContent(grid::gTree(boxes = boxes, pad = 3, cl = "bandage_box_text"))$children[[1]]
-  full <- 2.5 * ggplot2::.pt
-  whole <- text(boxes)
-  expect_equal(whole$label, "70 kb \u00b7 length only")
-  expect_equal(as.numeric(whole$x), 0.7)
-  expect_equal(whole$gp$fontsize, full)
-  shrunk <- text(transform(boxes, ymin = 0.5 - 3 / 144, ymax = 0.5 + 3 / 144))
-  expect_equal(shrunk$label, "70 kb \u00b7 length only")
-  expect_equal(shrunk$gp$fontsize, 6, tolerance = 0.01)
-  narrow <- text(transform(boxes, xmax = c(0.102, 0.57)))
-  expect_equal(narrow$label, "70 kb")
-  expect_equal(narrow$gp$fontsize, full)
-  dropped <- transform(boxes, ymin = 0.49, ymax = 0.51)
-  expect_length(grid::makeContent(grid::gTree(boxes = dropped, pad = 3, cl = "bandage_box_text"))$children, 0)
-  expect_equal(text(boxes[setdiff(names(boxes), "short")])$label, "70 kb \u00b7 length only")
-})
 
 test_that("a placeholder's length is labelled as the Bandage view labels it, and with labels.lengths every node's but the reference's", {
   gfa <- tempfile(fileext = ".gfa")
@@ -1266,235 +970,6 @@ test_that("a GTF file's genes are read as a GFF3 file's are, grouped by gene_id 
   stated <- bandage_layout(pggb, genes = list(data = list(url = unnamed, format = list(type = "gtf"))))
   expect_equal(stated$genes$gene, "geneB")
   expect_equal(stated$spec$genes$data$format$type, "gtf")
-})
-
-test_that("walk rows box the reference's genes on its row alone, name those the graph names, and key them", {
-  bed <- tempfile(fileext = ".bed")
-  on.exit(unlink(bed))
-  writeLines(c("chr\t1004520\t1004560\tgeneB\t0\t+", "chr\t1004600\t1004650\tLOC105378878\t0\t+"), bed)
-  expect_equal(NROW(bandage_walk_rows(pggb)$genes), 0)
-  w <- bandage_walk_rows(pggb, genes = bed)
-  expect_equal(w$genes$gene, c("geneB", "LOC105378878"))
-  expect_equal(w$genes$label, c("geneB", NA))
-  expect_setequal(w$genes$row, 0)
-  expect_equal(w$genes$xmax - w$genes$xmin, c(40, 50))
-  reference <- w$runs[w$runs$row == 0, ]
-  at <- reference$xmin[1] + 1004520 - reference$referenceStart[1]
-  expect_equal(w$genes$xmin[1], at)
-  built <- ggplot2::ggplot_build(autoplot(w))
-  written <- vapply(built$plot$layers, function(l) inherits(l$geom, "GeomBandageGeneNames"), NA)
-  expect_equal(built$data[[which(written)]]$label, "geneB")
-  outline <- built$plot$scales$get_scales("colour")
-  expect_equal(outline$get_labels()[as.vector(outline$get_breaks()) == "gene"], "gene on K12")
-  plain <- ggplot2::ggplot_build(autoplot(bandage_walk_rows(pggb)))$plot$scales$get_scales("colour")
-  expect_false("gene" %in% as.vector(plain$get_breaks()))
-})
-
-test_that("a gene's name with no room over its box takes a higher lane, or is counted", {
-  expect_equal(gene_name_lanes(c(50, 200), c(40, 40), 1), c(0, 0))
-  # 80 is under the first name, so no line could reach a name over it
-  expect_equal(gene_name_lanes(c(50, 80), c(80, 80), 3), c(0, NA))
-  expect_equal(gene_name_lanes(c(50, 100), c(80, 80), 3), c(0, 1))
-  expect_equal(gene_name_lanes(c(50, 100), c(80, 80), 1), c(0, NA))
-  # 100's line passes lane 0, so a name there may not cover it
-  expect_equal(gene_name_lanes(c(50, 100, 130), c(80, 80, 80), 2), c(0, 1, NA))
-  expect_equal(gene_name_lanes(c(50, 300), c(40, 40), 1, taken = c(290, Inf)), c(0, NA))
-})
-
-test_that("walk rows name each gene or say how many they leave unnamed", {
-  bed <- tempfile(fileext = ".bed")
-  on.exit(unlink(bed))
-  starts <- seq(1004500, 1004900, by = 10)
-  writeLines(sprintf("chr\t%d\t%d\tgene%02d\t0\t+", starts, starts + 8, seq_along(starts)), bed)
-  drawn <- function(w, ...) {
-    p <- autoplot(w)
-    at <- which(vapply(p$layers, function(l) inherits(l$geom, "GeomBandageGeneNames"), NA))
-    grDevices::pdf(NULL, ...)
-    on.exit(grDevices::dev.off())
-    grid::pushViewport(grid::viewport())
-    tree <- grid::makeContent(ggplot2::layer_grob(p, at)[[1]])
-    unlist(lapply(tree$children, function(g) g$label))
-  }
-  w <- bandage_walk_rows(pggb, genes = bed)
-  written <- drawn(w, width = 6, height = 4)
-  names <- grep("^gene", written, value = TRUE)
-  left <- setdiff(written, names)
-  expect_gt(length(names), 5)
-  expect_equal(left, unnamed_genes(NROW(w$genes) - length(names)))
-  few <- bandage_walk_rows(pggb, genes = list(data = list(url = bed, names = c("gene01", "gene20"))))
-  expect_equal(gene_name_room(few$genes, max(few$rows$xmax)), 0.8)
-  expect_gt(gene_name_room(w$genes, max(w$rows$xmax)), 0.8)
-  expect_setequal(drawn(few, width = 6, height = 4), c("gene01", "gene20"))
-})
-
-test_that("walk rows take the genes' names, show and contigs as a layout does, and warn of a file that names the reference otherwise", {
-  bed <- tempfile(fileext = ".bed")
-  on.exit(unlink(bed))
-  writeLines(c("chr\t1004520\t1004560\tgeneB\t0\t+", "chr\t1004600\t1004650\tgeneC\t0\t+"), bed)
-  expect_equal(bandage_walk_rows(pggb, genes = list(data = list(url = bed, names = "geneC")))$genes$gene, "geneC")
-  expect_equal(NROW(bandage_walk_rows(pggb, genes = list(show = FALSE, data = list(url = bed)))$genes), 0)
-  writeLines("NC_000913.3\t1004520\t1004560\tgeneB\t0\t+", bed)
-  expect_warning(w <- bandage_walk_rows(pggb, genes = bed), 'names chr; it has NC_000913.3')
-  expect_equal(NROW(w$genes), 0)
-  bound <- expect_no_warning(
-    bandage_walk_rows(pggb, genes = list(data = list(url = bed, contigs = c(chr = "NC_000913.3"))))
-  )
-  expect_equal(bound$genes$gene, "geneB")
-})
-
-test_that("walk rows measure each walk on its own bp", {
-  w <- bandage_walk_rows(pggb)
-  expect_s3_class(w, "bandage_walk_rows")
-  expect_equal(w$rows$label[1], "K12")
-  bars <- tapply(w$runs$bp, w$runs$row, sum)
-  expect_equal(as.vector(bars), w$rows$bp)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(w)))
-})
-
-test_that("haplotypes picks a GFA's rows by sample or sample#haplotype", {
-  w <- bandage_walk_rows(pggb, haplotypes = c("IAI39", "Sakai#1"))
-  expect_setequal(w$rows$label, c("K12", "IAI39", "Sakai"))
-  expect_equal(w$rows$label[1], "K12")
-  expect_true(all(w$links$row < 2))
-})
-
-test_that("haplotypes picks a walk named without its range, as walks does, and warns on one matching none", {
-  expect_warning(
-    w <- bandage_walk_rows(pggb, haplotypes = c("IAI39#1#chr", "nope")),
-    "no walk named nope; the graph has K12#1#chr"
-  )
-  expect_equal(w$rows$label, c("K12", "IAI39"))
-})
-
-test_that("ribbons join neighbouring rows inside both bars", {
-  w <- bandage_walk_rows(pggb)
-  l <- w$links
-  expect_gt(nrow(l), 0)
-  expect_true(all(l$a0 >= 0 & l$a1 <= w$rows$bp[l$row + 1]))
-  expect_true(all(pmin(l$b0, l$b1) >= 0))
-  expect_true(all(pmax(l$b0, l$b1) <= w$rows$bp[l$row + 2] + 1e-6))
-  expect_equal(w$rows$bp[-1], sort(w$rows$bp[-1], decreasing = TRUE))
-  shared <- bandage_walk_rows(pggb, sort = "shared")
-  expect_setequal(shared$rows$label, w$rows$label)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(shared, ribbons = FALSE)))
-})
-
-test_that("a walk measured from one flank says it gets no ribbons", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    "H\tVN:Z:1.1",
-    paste0("S\t", 1:6, "\t", strrep("A", 10)),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t4\t+\t0M", "L\t4\t+\t5\t+\t0M",
-    "L\t2\t+\t6\t+\t0M", "L\t6\t+\t4\t+\t0M",
-    "W\tref\t0\tchr\t0\t50\t>1>2>3>4>5",
-    "W\thap\t1\tc1\t0\t50\t>1>2>6>4>5",
-    "W\tcut\t1\tc2\t0\t25\t>1>2>6"
-  ), gfa)
-  w <- bandage_walk_rows(gfa, region = "ref#0#chr:21-30")
-  partial <- w$rows[w$rows$label == "cut#1", ]
-  expect_false(partial$linked)
-  expect_match(partial$readout, "no ribbons$")
-  expect_match(partial$line, "no ribbons$")
-  expect_false(any(grepl("no ribbons", w$rows$readout[w$rows$linked])))
-  expect_false(any(grepl("the cut", w$rows$readout)))
-  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(w)))
-})
-
-test_that("walk rows with no ribbons or blocks keep their tables' columns", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    "H\tVN:Z:1.1",
-    paste0("S\t", 1:6, "\t", strrep("A", 10)),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t4\t+\t0M", "L\t4\t+\t5\t+\t0M",
-    "L\t2\t+\t6\t+\t0M",
-    "W\tref\t0\tchr\t0\t50\t>1>2>3>4>5",
-    "W\tcut\t1\tc2\t0\t25\t>1>2>6"
-  ), gfa)
-  w <- bandage_walk_rows(gfa, region = "ref#0#chr:21-30")
-  expect_equal(nrow(w$links), 0)
-  expect_named(w$links, c("row", "a0", "a1", "b0", "b1"))
-  expect_equal(nrow(w$blocks), 0)
-  expect_true(all(c("row", "start", "bp", "block", "letter") %in% names(w$blocks)))
-  expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(ggplot2::autoplot(w))))
-})
-
-test_that("a reference filed in pieces out of order flanks its rows as the core does", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    paste0("S\t", 1:4, "\t", strrep("A", 10)),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t1\t+\t0M", "L\t1\t+\t4\t+\t0M",
-    "W\tref\t0\tchr\t20\t50\t>3>1>4",
-    "W\tref\t0\tchr\t0\t20\t>1>2",
-    "W\thap\t1\tc\t0\t50\t>1>2>3>1>4"
-  ), gfa)
-  w <- bandage_walk_rows(gfa, region = "ref#0#chr:21-30")
-  expect_true(all(w$rows$linked))
-  expect_gt(nrow(w$links), 0)
-})
-
-test_that("a node the graph does not declare leaves the other blocks lettered", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  writeLines(c(
-    paste0("S\t", 1:5, "\t", strrep("A", 10)),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t2\t+\t4\t+\t0M", "L\t4\t+\t3\t+\t0M",
-    "L\t3\t+\t5\t+\t0M",
-    "W\tref\t0\tchr\t0\t40\t>1>2>3>5",
-    "W\ta\t1\tc\t0\t50\t>1>2>4>3>5",
-    "W\tb\t1\tc\t0\t50\t>1>2>4>3>5",
-    "W\tc\t1\tc\t0\t60\t>1>2>4>9>3>5"
-  ), gfa)
-  w <- bandage_walk_rows(gfa)
-  expect_setequal(w$rows$label[w$blocks$row + 1], c("a#1", "b#1", "c#1"))
-  expect_equal(unique(w$blocks$letter), "A")
-})
-
-test_that("a block too narrow to draw gets no letter", {
-  gfa <- tempfile(fileext = ".gfa")
-  on.exit(unlink(gfa))
-  block <- function(n) {
-    writeLines(c(
-      paste0("S\t", 1:4, "\t", strrep(c("A", "A", "A", "C"), c(1000, 10, 1000, n))),
-      "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t1\t+\t4\t+\t0M", "L\t4\t+\t3\t+\t0M",
-      "P\tref#0#chr\t1+,2+,3+\t*",
-      "P\ta#1#c\t1+,4+,3+\t*",
-      "P\tb#1#c\t1+,4+,3+\t*"
-    ), gfa)
-    bandage_walk_rows(gfa)$blocks
-  }
-  expect_equal(nrow(block(10)), 0)
-  expect_equal(unique(block(200)$letter), "A")
-})
-
-# GRCh38's C4A and C4B as syng folds them: the reference walks 2 and 3 twice
-collapsed_repeat <- function() {
-  gfa <- tempfile(fileext = ".gfa")
-  writeLines(c(
-    paste0("S\t", 1:4, "\t", strrep("A", c(100, 10, 20, 100))),
-    "L\t1\t+\t2\t+\t0M", "L\t2\t+\t3\t+\t0M", "L\t3\t+\t2\t+\t0M", "L\t3\t+\t4\t+\t0M",
-    "P\tref#0#chr\t1+,2+,3+,2+,3+,4+\t*",
-    "P\ta#1#c\t1+,2+,3+,2+,3+,2+,3+,4+\t*"
-  ), gfa)
-  gfa
-}
-
-test_that("a reference walking a collapsed repeat twice keeps one smooth row", {
-  gfa <- collapsed_repeat()
-  on.exit(unlink(gfa))
-  w <- bandage_walk_rows(gfa)
-  on <- w$runs[w$runs$row == 0 & w$runs$onReference, ]
-  expect_equal(nrow(on), 1)
-  expect_no_error(ggplot2::ggplot_build(ggplot2::autoplot(w, hues = "rainbow")))
-})
-
-test_that("rows with nothing off the reference's path and no ribbons draw without a warning", {
-  gfa <- collapsed_repeat()
-  on.exit(unlink(gfa))
-  w <- bandage_walk_rows(gfa)
-  expect_no_warning(ggplot2::ggplot_build(ggplot2::autoplot(w, ribbons = FALSE, hues = "rainbow")))
 })
 
 test_that("a layout coloured by position keys its ramp by the reference's name and span, and no ramp while walks are lifted", {
@@ -1801,33 +1276,6 @@ test_that("a key the grammar lacks, such as a retired flat field, is refused", {
   expect_error(bandage_layout(pggb, layout = list(mode = "force", bubbleSpread = "open")), "layout.bubbleSpread is no key here")
 })
 
-test_that("a block letter marks the same off-reference nodes in every row, whatever the order", {
-  w <- bandage_walk_rows(pggb)
-  b <- w$blocks
-  expect_true(all(tapply(b$row, b$letter, function(r) length(unique(r))) >= 2))
-  expect_true(all(b$xmin >= 0 & b$xmax <= w$rows$bp[b$row + 1]))
-  key <- function(x) {
-    k <- paste(x$rows$label[x$blocks$row + 1], x$blocks$start, x$blocks$letter)
-    sort(k)
-  }
-  expect_equal(key(bandage_walk_rows(pggb, sort = "shared")), key(w))
-})
-
-test_that("a bar on the reference's path is coloured by the reference position it covers", {
-  w <- bandage_walk_rows(pggb)
-  on <- w$runs[w$runs$kind == "on the reference's path", ]
-  expect_false(anyNA(on$referenceStart))
-  tiles <- bar_tiles(w$runs, max(w$rows$bp) / 600)
-  expect_equal(tapply(tiles$xmax, tiles$row, max), tapply(w$runs$xmax, w$runs$row, max))
-  expect_false(anyNA(tiles$position[tiles$kind == "on the reference's path"]))
-
-  backwards <- data.frame(
-    row = 0, xmin = 0, xmax = 100, bp = 100, kind = factor("on the reference's path"),
-    referenceStart = 1000, reversed = TRUE
-  )
-  expect_true(all(diff(bar_tiles(backwards, 10)$position) < 0))
-})
-
 test_that("walk steps cover each walk end to end, a row per pass", {
   s <- bandage_walk_steps(test_path("testdata", "records.GRCh38.gfa"))
   expect_equal(max(s$end[s$walk == "GRCh38#0#chr1:0-10000"]), 10000)
@@ -1850,68 +1298,12 @@ test_that("walk steps cover each walk end to end, a row per pass", {
   expect_equal(pieces$pass, c(0, 0, 0, 1))
 })
 
-test_that("a block's nodes are those off the reference under its stretch of the first row that walks it", {
-  rows <- list(
-    reference = "ref#0#c",
-    rows = data.frame(
-      row = 0:2, name = c("ref#0#c", "h1#1#c", "h2#1#c"), contigStart = c(0, 100, 0),
-      linked = TRUE
-    ),
-    blocks = data.frame(row = c(2, 1), xmin = c(0, 10), xmax = c(5, 30), letter = "A")
-  )
-  steps <- data.frame(
-    walk = c(rep("ref#0#c:0-20", 2), rep("h1#1#c:100-140", 4)),
-    node = c("r1", "r2", "r1", "b1", "b2", "r2"),
-    start = c(0, 10, 0, 10, 20, 30), end = c(10, 20, 10, 20, 30, 40)
-  )
-  expect_equal(block_nodes(rows, steps), data.frame(letter = "A", node = c("b1", "b2")))
-
-  split <- list(
-    reference = "ref[0-30]",
-    rows = data.frame(row = 0:1, name = c("ref[0-30]", "h1[100-120]"), contigStart = c(0, 100), linked = TRUE),
-    blocks = data.frame(row = 1, xmin = c(0, 30), xmax = c(10, 40), letter = "A")
-  )
-  pieces <- data.frame(
-    walk = c("ref[0-30]", "h1[100-120]", "h1[100-120]", "h1[120-140]", "h1[120-140]"),
-    node = c("r1", "b1", "r1", "x", "b2"),
-    start = c(0, 0, 10, 0, 10), end = c(30, 10, 20, 10, 20)
-  )
-  expect_equal(block_nodes(split, pieces)$node, c("b1", "b2"))
-
-  # and one whose bar holds 50 bp away from the window, drawn 5 wide, before
-  # the block: the block's stretch is where the bar draws it
-  broken <- rows
-  broken$breaks <- data.frame(row = 1, at = 0, bp = 50, drawn = 5)
-  steps_past <- steps
-  steps_past$start[steps_past$walk == "h1#1#c:100-140"] <- steps_past$start[steps_past$walk == "h1#1#c:100-140"] + 50
-  steps_past$end[steps_past$walk == "h1#1#c:100-140"] <- steps_past$end[steps_past$walk == "h1#1#c:100-140"] + 50
-  expect_equal(block_nodes(broken, steps_past), data.frame(letter = "A", node = c("b1", "b2")))
-})
-
-test_that("a row keeps its breaks where its walk's stated span, which its steps do not fill, gives it no contig", {
-  segment <- function(id, bp) paste0("S\t", id, "\t", strrep("A", bp))
-  gfa <- tempfile(fileext = ".gfa")
-  writeLines(c(
-    segment("f0", 50), segment("a", 100), segment("b", 100), segment("f1", 50), segment("far", 5000), segment("g", 50),
-    "W\tREF\t0\tchr1\t0\t5350\t>f0>a>b>f1>far>g",
-    "W\tH\t1\tctg\t0\t9999\t>f0>a>f1>far>g>a>b>f1"
-  ), gfa)
-  rows <- bandage_walk_rows(gfa, region = "chr1:51-250")
-  expect_true(is.na(rows$rows$contig[2]))
-  expect_equal(rows$breaks, data.frame(row = 1L, at = 100L, bp = 5100L, drawn = 3L))
-})
-
-test_that("a row's contig positions are drawn past its breaks, and inside one in proportion", {
-  breaks <- data.frame(row = 0, at = c(10, 100), bp = c(40, 20), drawn = c(4, 4))
-  expect_equal(drawn_along(c(5, 10, 30, 50, 90, 110, 130), breaks), c(5, 10, 12, 14, 54, 66, 78))
-})
-
 test_that("a walk file cuts the walks under a region", {
   region <- "chr:1004500-1004961"
   gfa <- bandage_gfa(walk_file, region, context = 0)
   expect_match(gfa, "\nW\t")
-  w <- bandage_walk_rows(walk_file, region, context = 0)
-  expect_setequal(w$rows$sample, bandage_walk_rows(pggb)$rows$sample)
+  walked <- function(...) unique(walk_base(bandage_walk_steps(...)$walk))
+  expect_setequal(walked(walk_file, region, context = 0), walked(pggb))
   expect_s3_class(bandage_layout(walk_file, region = region), "bandage_layout")
 })
 
@@ -1923,8 +1315,8 @@ test_that("a walk file cut keeps the browser readers' context unless given one",
 })
 
 test_that("a walk file cut keeps the haplotypes asked for, and names its sequences for one it lacks", {
-  w <- bandage_walk_rows(walk_file, "chr:1004500-1004961", haplotypes = "IAI39", context = 0)
-  expect_setequal(w$rows$sample, c("K12", "IAI39"))
+  steps <- bandage_walk_steps(walk_file, "chr:1004500-1004961", haplotypes = "IAI39", context = 0)
+  expect_setequal(sub("#.*", "", steps$walk), c("K12", "IAI39"))
   expect_error(
     bandage_layout(walk_file, region = "chrZ:1-100"),
     "no sequence chrZ on K12; it holds K12#1#chr"
@@ -1934,7 +1326,7 @@ test_that("a walk file cut keeps the haplotypes asked for, and names its sequenc
 test_that("a walk file of format 7 asks for a rebuild", {
   old <- test_path("testdata", "ecoli_pggb_format7.K12.walks.gz")
   expect_error(
-    bandage_walk_rows(old, "chr:1004500-1004961"),
+    bandage_gfa(old, "chr:1004500-1004961"),
     "format 7; .* rebuild it with gfa-to-tabix 5.0 or later"
   )
 })
@@ -1942,59 +1334,61 @@ test_that("a walk file of format 7 asks for a rebuild", {
 test_that("a walk the file abridged cuts in full, as from a file that did not", {
   abridged <- test_path("testdata", "ecoli_pggb_abridged.K12.walks.gz")
   expect_match(readLines(gzfile(abridged)), "\tabridged\t", all = FALSE)
-  rows <- function(file) {
-    w <- bandage_walk_rows(file, "chr:1004500-1004961", context = 0)$rows
-    w[order(w$name), c("name", "bp", "linked")]
+  bp <- function(file) {
+    steps <- bandage_walk_steps(file, "chr:1004500-1004961", context = 0)
+    tapply(steps$end - steps$start, steps$walk, sum)
   }
-  expect_equal(rows(abridged), rows(walk_file), ignore_attr = TRUE)
+  expect_equal(bp(abridged), bp(walk_file))
 })
 
 abridged_file <- test_path("testdata", "ecoli_pggb_abridged.K12.walks.gz")
 abridged_region <- "chr:1004500-1004961"
-abridged_rows <- function(...) bandage_walk_rows(abridged_file, abridged_region, ..., context = 0)
-abridged_bp <- function(w) stats::setNames(w$rows$unloadedBp, w$rows$sample)[c("IAI39", "Sakai")]
+abridged_cut <- function(...) bandage_gfa(abridged_file, abridged_region, ..., context = 0)
+
+# The bp each haplotype of a cut has as a length only: its steps on the nodes
+# tagged nl:i:1, which stand for sequence the cut did not read
+length_only_bp <- function(gfa) {
+  lines <- strsplit(strsplit(gfa, "\n", fixed = TRUE)[[1]], "\t", fixed = TRUE)
+  of <- function(type) Filter(function(l) l[1] == type, lines)
+  unread <- Filter(function(l) "nl:i:1" %in% l, of("S"))
+  bp <- stats::setNames(
+    vapply(unread, function(l) as.numeric(sub("LN:i:", "", grep("^LN:i:", l, value = TRUE))), 0),
+    vapply(unread, `[`, "", 2)
+  )
+  walks <- of("W")[-1]
+  steps <- lapply(walks, function(l) strsplit(substring(l[7], 2), "[<>]")[[1]])
+  name <- vapply(walks, function(l) paste0(l[2], "#", l[3]), "")
+  tapply(vapply(steps, function(n) sum(bp[intersect(n, names(bp))]), 0), name, sum)
+}
+abridged_bp <- function(gfa) c(length_only_bp(gfa)[c("IAI39#1", "Sakai#1")])
 
 LENGTH_ONLY <- "length only: sequence not read"
 
 test_that('unabridged = "auto", the default, reads every haplotype in full where the cut fits, and says nothing', {
-  expect_no_message(w <- abridged_rows())
-  expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
-  expect_false("abridged" %in% w$runs$kind)
-  expect_equal(nrow(w$abridged$marks), 0)
-  expect_equal(w$abridged$count, "")
-  expect_equal(w$runs, abridged_rows(unabridged = "auto")$runs)
-  expect_equal(w$runs, abridged_rows(unabridged = "AUTO")$runs)
+  expect_no_message(w <- abridged_cut())
+  expect_equal(abridged_bp(w), c("IAI39#1" = 0, "Sakai#1" = 0))
+  expect_identical(w, abridged_cut(unabridged = "auto"))
+  expect_identical(w, abridged_cut(unabridged = "AUTO"))
 })
 
 test_that("unabridged = TRUE reads every haplotype in full", {
-  expect_no_message(w <- abridged_rows(unabridged = TRUE))
-  expect_equal(w$runs, abridged_rows()$runs)
+  expect_no_message(w <- abridged_cut(unabridged = TRUE))
+  expect_identical(w, abridged_cut())
 })
 
-test_that("unabridged = FALSE reads none, their stretches off the reference the kind abridged, counted in the key and worded inside the mark, and says nothing", {
-  expect_no_message(w <- abridged_rows(unabridged = FALSE))
-  expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
-  expect_true("abridged" %in% w$runs$kind)
-  expect_false(any(grepl("length only", levels(w$runs$kind))))
-  expect_equal(w$abridged$label, LENGTH_ONLY)
-  expect_equal(w$abridged$count, "2 of 4 haplotypes")
-  expect_equal(sum(w$abridged$marks$bp), 17)
-  expect_equal(w$abridged$marks$text, paste(w$abridged$marks$bp, "bp \u00b7 length only"))
-  expect_equal(w$abridged$marks$short, paste(w$abridged$marks$bp, "bp"))
-  outline <- ggplot2::ggplot_build(autoplot(w))$plot$scales$get_scales("colour")
-  expect_equal(
-    outline$get_labels()[as.vector(outline$get_breaks()) == "abridged"],
-    paste0(LENGTH_ONLY, "\n2 of 4 haplotypes")
-  )
+test_that("unabridged = FALSE reads none, their stretches off the reference as lengths only, and says nothing", {
+  expect_no_message(w <- abridged_cut(unabridged = FALSE))
+  expect_equal(abridged_bp(w), c("IAI39#1" = 11, "Sakai#1" = 6))
+  expect_equal(sum(length_only_bp(w) > 0), 2)
 })
 
 test_that("unabridged takes names by sample, haplotype or full walk name, reads them and then as many others as fit", {
   for (name in c("IAI39", "IAI39#1", "IAI39#1#chr")) {
-    expect_no_message(w <- abridged_rows(unabridged = name))
-    expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
+    expect_no_message(w <- abridged_cut(unabridged = name))
+    expect_equal(abridged_bp(w), c("IAI39#1" = 0, "Sakai#1" = 0))
   }
-  expect_no_message(w <- abridged_rows(unabridged = c("IAI39", "Sakai#1")))
-  expect_equal(abridged_bp(w), c(IAI39 = 0, Sakai = 0))
+  expect_no_message(w <- abridged_cut(unabridged = c("IAI39", "Sakai#1")))
+  expect_equal(abridged_bp(w), c("IAI39#1" = 0, "Sakai#1" = 0))
 })
 
 test_that("every function that cuts a walk file takes unabridged", {
@@ -2015,7 +1409,7 @@ without_bytes_read_only_in_full <- function(code) {
   seen <- character()
   recorded <- function(unabridged) {
     seen <<- character()
-    abridged_rows(unabridged = unabridged)
+    abridged_cut(unabridged = unabridged)
     seen
   }
   with_mocked_bindings(
@@ -2038,36 +1432,35 @@ without_bytes_read_only_in_full <- function(code) {
 test_that('under "auto" a haplotype whose sequence cannot be read stays length only, and a message says so', {
   without_bytes_read_only_in_full({
     expect_message(
-      w <- abridged_rows(),
+      w <- abridged_cut(),
       paste0(
         "^2 of 4 haplotypes are drawn as length only over chr:1004500-1004961: .*\n",
         "IAI39#1's sequence could not be read \\(network down\\)\\.\nSakai#1's sequence could not be read \\(network down\\)\\.\n$"
       )
     )
-    expect_equal(abridged_bp(w), c(IAI39 = 11, Sakai = 6))
-    expect_equal(w$abridged$count, "2 of 4 haplotypes")
-    expect_equal(w$abridged$label, LENGTH_ONLY)
+    expect_equal(abridged_bp(w), c("IAI39#1" = 11, "Sakai#1" = 6))
+    expect_equal(sum(length_only_bp(w) > 0), 2)
     expect_message(bandage_gfa(abridged_file, abridged_region, context = 0), "Sakai#1's sequence could not be read")
     expect_message(
       bandage_layout(abridged_file, region = abridged_region, context = 0),
       "Sakai#1's sequence could not be read"
     )
-    expect_no_message(abridged_rows(unabridged = FALSE))
+    expect_no_message(abridged_cut(unabridged = FALSE))
   })
 })
 
 test_that("a haplotype asked for whose sequence could not be read is an error in the reader's words", {
   without_bytes_read_only_in_full({
     expect_error(
-      abridged_rows(unabridged = "Sakai"),
+      abridged_cut(unabridged = "Sakai"),
       "^Sakai's sequence could not be read \\(network down\\), so it stays length only\\.$"
     )
     expect_error(
-      abridged_rows(unabridged = list(only = "Sakai")),
+      abridged_cut(unabridged = list(only = "Sakai")),
       "^Sakai's sequence could not be read \\(network down\\), so it stays length only\\.$"
     )
     expect_error(
-      abridged_rows(unabridged = TRUE),
+      abridged_cut(unabridged = TRUE),
       "^The sequence of IAI39#1 and Sakai#1 could not be read \\(network down\\), so they stay length only\\.$"
     )
     expect_error(
@@ -2079,8 +1472,14 @@ test_that("a haplotype asked for whose sequence could not be read is an error in
 })
 
 own_ends <- test_path("testdata", "ownends.R.walks.gz")
-own_rows <- function(...) bandage_walk_rows(own_ends, "c:1-30", ..., context = 0)
+own_cut <- function(...) bandage_gfa(own_ends, "c:1-30", ..., context = 0)
 own_layout <- function(...) bandage_layout(own_ends, region = "c:1-30", ..., context = 0)
+
+# How many haplotypes the drawing's key says it has as lengths only
+own_count <- function(...) {
+  key <- own_layout(..., sites = list(small = list(show = TRUE)))$graph_key
+  key$under[key$text == LENGTH_ONLY]
+}
 
 # The cut held to so many steps of haplotypes read in full, which a figure's
 # cut has no limit on: what a region too large to read whole returns
@@ -2093,10 +1492,10 @@ local_step_limit <- function(steps, env = parent.frame()) {
 }
 
 test_that("a haplotype read for certain that does not fit is the reader's error, and one auto or a list of names leaves is listed in a message", {
-  expect_no_message(own_rows())
+  expect_no_message(own_cut())
   local_step_limit(6)
   expect_error(
-    own_rows(unabridged = TRUE),
+    own_cut(unabridged = TRUE),
     "^Not every haplotype can be read in full here: 4 of 8 stay length only\\. Show fewer haplotypes\\.$"
   )
   expect_error(
@@ -2109,7 +1508,7 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
     fixed = TRUE
   )
   expect_message(
-    auto <- own_rows(),
+    own_cut(),
     paste(
       "4 of 8 haplotypes are drawn as length only over c:1-30: the sequence there was not read, to keep the cut small.",
       "- Y#1: 40 bp", "- S#1: 70 kb", "- Z#1: 10 bp", "- V#1: 20 bp",
@@ -2118,10 +1517,8 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
     ),
     fixed = TRUE
   )
-  expect_equal(auto$abridged$count, "4 of 8 haplotypes")
-  expect_equal(auto$abridged$label, LENGTH_ONLY)
-  expect_message(named <- own_rows(unabridged = "S#1"), "- Y#1: 40 bp\n- X#1: 30 bp\n- Z#1: 10 bp\n- V#1: 20 bp", fixed = TRUE)
-  expect_equal(named$rows$unloadedBp[named$rows$label == "S#1"], 0)
+  expect_message(named <- own_cut(unabridged = "S#1"), "- Y#1: 40 bp\n- X#1: 30 bp\n- Z#1: 10 bp\n- V#1: 20 bp", fixed = TRUE)
+  expect_equal(length_only_bp(named)[["S#1"]], 0)
   expect_message(g <- own_layout(), "^4 of 8 haplotypes are drawn as length only over c:1-30")
   expect_equal(
     g$graph_key$under[g$graph_key$text == LENGTH_ONLY],
@@ -2131,16 +1528,14 @@ test_that("a haplotype read for certain that does not fit is the reader's error,
 
 test_that("a haplotype left length only to make room for those read in full is the reader's error of its own where it was asked for", {
   local_step_limit(10)
-  expect_message(named <- own_rows(unabridged = "S#1"), "4 of 8 haplotypes are drawn as length only over c:1-30", fixed = TRUE)
-  expect_equal(named$abridged$label, LENGTH_ONLY)
-  expect_true("abridged" %in% named$runs$kind)
+  expect_message(own_cut(unabridged = "S#1"), "4 of 8 haplotypes are drawn as length only over c:1-30", fixed = TRUE)
   expect_no_message(only <- own_layout(unabridged = list(only = "Y#1")))
   expect_equal(
     only$graph_key$under[only$graph_key$text == LENGTH_ONLY],
     "4 of 8 haplotypes"
   )
   expect_error(
-    own_rows(unabridged = c("X#1", "Y#1")),
+    own_cut(unabridged = c("X#1", "Y#1")),
     "^Y#1 stays length only to make room for the haplotypes read in full\\. Read fewer haplotypes in full\\.$"
   )
   expect_error(
@@ -2160,7 +1555,7 @@ test_that("haplotypes asked for that are too large and those left to make room g
 
 test_that("a name in unabridged that matches no haplotype of the cut is an error that names it and how to name one", {
   expect_error(
-    own_rows(unabridged = c("Nope", "Y#2", "S")),
+    own_cut(unabridged = c("Nope", "Y#2", "S")),
     'No haplotype over c:1-30 matches "Nope" or "Y#2" in unabridged: name each by sample ("P"), haplotype ("P#1") or sequence ("P#1#c")',
     fixed = TRUE
   )
@@ -2171,14 +1566,14 @@ test_that("a name in unabridged that matches no haplotype of the cut is an error
     'matches "S#1" in unabridged',
     fixed = TRUE
   )
-  expect_error(own_rows(unabridged = c("S#1", "none")), 'matches "none" in unabridged', fixed = TRUE)
+  expect_error(own_cut(unabridged = c("S#1", "none")), 'matches "none" in unabridged', fixed = TRUE)
 })
 
 test_that("list(only = ) reads the haplotypes it names and no others, and says nothing of the rest", {
-  expect_no_message(w <- own_rows(unabridged = list(only = c("S#1", "X"))))
-  expect_equal(w$abridged$count, "3 of 8 haplotypes")
-  expect_equal(w$rows$unloadedBp[w$rows$label %in% c("S#1", "X#1")], c(0, 0))
-  expect_true(all(w$rows$unloadedBp[w$rows$label %in% c("Y#1", "Z#1")] > 0))
+  expect_no_message(w <- own_cut(unabridged = list(only = c("S#1", "X"))))
+  expect_match(own_count(unabridged = list(only = c("S#1", "X"))), "^3 of 8 haplotypes")
+  expect_equal(c(length_only_bp(w)[c("S#1", "X#1")]), c("S#1" = 0, "X#1" = 0))
+  expect_true(all(length_only_bp(w)[c("Y#1", "Z#1")] > 0))
   # beside S#1's 70 kb the rest are too small to draw unless asked for
   expect_no_message(g <- own_layout(unabridged = list(only = "S#1"), sites = list(small = list(show = TRUE))))
   expect_match(g$graph_key$under[g$graph_key$text == LENGTH_ONLY], "^4 of 8 haplotypes")
@@ -2186,18 +1581,18 @@ test_that("list(only = ) reads the haplotypes it names and no others, and says n
   expect_identical(bandage_spec(autoplot(g))$data$unabridged, list(only = list("S#1")))
   for (bad in list(list(only = character()), list(only = NA_character_), list(only = 1),
                    list(only = "S#1", others = "X#1"), list())) {
-    expect_error(own_rows(unabridged = bad), "or list(only = ) such a vector, to read no others", fixed = TRUE)
+    expect_error(own_cut(unabridged = bad), "or list(only = ) such a vector, to read no others", fixed = TRUE)
   }
 })
 
 test_that('a lone "all" or "none" in any case is TRUE or FALSE, and prints as they do', {
-  expect_no_message(none <- own_rows(unabridged = "None"))
-  expect_equal(none, own_rows(unabridged = FALSE))
-  expect_equal(none$abridged$count, "5 of 8 haplotypes")
-  expect_equal(own_rows(unabridged = "ALL"), own_rows(unabridged = TRUE))
+  expect_no_message(none <- own_cut(unabridged = "None"))
+  expect_equal(none, own_cut(unabridged = FALSE))
+  expect_match(own_count(unabridged = "None"), "^5 of 8 haplotypes")
+  expect_equal(own_cut(unabridged = "ALL"), own_cut(unabridged = TRUE))
   local_step_limit(6)
-  expect_error(own_rows(unabridged = "all"), "Not every haplotype can be read in full here")
-  expect_no_message(own_rows(unabridged = "none"))
+  expect_error(own_cut(unabridged = "all"), "Not every haplotype can be read in full here")
+  expect_no_message(own_cut(unabridged = "none"))
 })
 
 test_that("unabridged reaches the reader and the spec as their own values, never as a logical", {
@@ -2219,9 +1614,9 @@ test_that("unabridged reaches the reader and the spec as their own values, never
     sent <<- c(sent, list(real(...)$unabridged))
     real(...)
   })
-  abridged_rows()
-  abridged_rows(unabridged = TRUE)
-  abridged_rows(unabridged = FALSE)
+  abridged_cut()
+  abridged_cut(unabridged = TRUE)
+  abridged_cut(unabridged = FALSE)
   bandage_gfa(abridged_file, abridged_region, unabridged = "IAI39", context = 0)
   bandage_layout(abridged_file, region = abridged_region, unabridged = list(only = "IAI39"), context = 0)
   expect_identical(sent, list("auto", "all", "none", list("IAI39"), list(only = list("IAI39"))))
@@ -2285,14 +1680,14 @@ test_that("a layout's unabridged and its data's are one option, stated in the sp
 test_that("unabridged refuses what is not a word, a flag, names or list(only = ) names, naming each, and the strings for a flag", {
   for (bad in list(NA, 3, NULL, character(), c(TRUE, FALSE), NA_character_, "", list(1), list(only = list()))) {
     expect_error(
-      abridged_rows(unabridged = bad),
+      abridged_cut(unabridged = bad),
       '`unabridged` is "auto"; TRUE or "all"; FALSE or "none"; a character vector of haplotypes to read in full, each a sample, a sample#haplotype or a full walk name, such as c("HG002", "HG00097#1"); or list(only = ) such a vector, to read no others; it was',
       fixed = TRUE
     )
   }
   expect_error(bandage_gfa(pggb, unabridged = 3), "`unabridged` is")
-  expect_error(abridged_rows(unabridged = "true"), '`unabridged = "true"` is a string: write `unabridged = TRUE`', fixed = TRUE)
-  expect_error(abridged_rows(unabridged = "False"), '`unabridged = "False"` is a string: write `unabridged = FALSE`', fixed = TRUE)
+  expect_error(abridged_cut(unabridged = "true"), '`unabridged = "true"` is a string: write `unabridged = TRUE`', fixed = TRUE)
+  expect_error(abridged_cut(unabridged = "False"), '`unabridged = "False"` is a string: write `unabridged = FALSE`', fixed = TRUE)
   expect_error(
     bandage_layout(abridged_file, region = abridged_region, data = list(unabridged = "false")),
     "write `unabridged = FALSE`"
@@ -2315,27 +1710,6 @@ test_that("a region is a 1-based locus on a GFA and a walk file alike", {
 })
 
 records <- test_path("testdata", "records.GRCh38.walks.gz")
-
-test_that("a gap in a walk row says what the walk file's departures state of it", {
-  w <- bandage_walk_rows(records, "chr1:1001-5000", context = 0)
-  gaps <- w$runs[w$runs$gap, ]
-  expect_equal(as.character(gaps$kind[gaps$label == "HG003#1"]), "not drawn")
-  expect_match(w$rows$readout[w$rows$label == "HG003#1"], ", of which 1.0 kb not drawn$")
-  expect_no_match(w$rows$readout[w$rows$label == "HG003#1"], "near")
-  # HG002 leaves GRCh38 after 2 kb and rejoins it at 3 kb, with 2 kb of its
-  # own: 1.3 kb between its W lines, and 700 bp on a node the cut did not
-  # read, in an order the file does not state, so one gap holds both
-  expect_equal(
-    as.character(gaps$kind[gaps$label == "HG002#1"]),
-    "not drawn or left out of graph"
-  )
-  expect_equal(gaps$bp[gaps$label == "HG002#1"], 2000)
-  expect_equal(
-    w$rows$readout[w$rows$label == "HG002#1"],
-    "5.0 kb (+1.0 kb), of which 1.3 kb left out of graph, 700 bp own sequence not drawn"
-  )
-  expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(ggplot2::autoplot(w))))
-})
 
 test_that("a layout of a walk file keys a walk by what its departures state", {
   g <- bandage_layout(records, region = "chr1:1001-5000", walks = "HG002#1", context = 0)
@@ -2371,117 +1745,11 @@ test_that("data.links \"between\" adds the links another haplotype takes between
   expect_gt(length(unique(drawn("between")$edges$edge)), length(unique(drawn("walked")$edges$edge)))
 })
 
-test_that("links takes gfa-tabix's two words and no other, and walk rows and steps take none", {
+test_that("links takes gfa-tabix's two words and no other, and walk steps take none", {
   expect_error(bandage_gfa(records, "chr1:1-10000", links = "all"), "should be one of")
   expect_error(bandage_layout(records, region = "chr1:1-10000", data = list(links = "none")), "data.links")
   expect_error(bandage_layout(pggb, links = "walked"), "links")
-  expect_false("links" %in% names(formals(bandage_walk_rows)))
   expect_false("links" %in% names(formals(bandage_walk_steps)))
-})
-
-test_that("the rows' axis counts in bp, kb or Mb by the longest bar", {
-  axis <- function(w) ggplot2::autoplot(w)$scales$get_scales("x")
-  short <- axis(bandage_walk_rows(pggb))
-  expect_equal(short$name, "bp along the row")
-  expect_equal(short$labels(c(0, 200, 400)), c("0", "200", "400"))
-  long <- axis(bandage_walk_rows(records, "chr1:1001-5000", context = 0))
-  expect_equal(long$name, "kb along the row")
-  expect_equal(long$labels(c(0, 2000, 4000)), c("0", "2", "4"))
-  expect_equal(axis_unit(3e6), list(name = "Mb", bp = 1e6))
-})
-
-test_that("the room past the bars fits the line reaching furthest", {
-  rows <- data.frame(xmax = c(100, 50), line = c("1 kb", strrep("x", 80)))
-  expect_equal(readout_room(rows, 100), 0.3)
-  rows$xmax[2] <- 100
-  rows$line[2] <- strrep("x", 50)
-  expect_equal(readout_room(rows, 100), 0.01 + 50 * 0.007)
-  rows$line[2] <- strrep("x", 200)
-  expect_equal(readout_room(rows, 100), 0.5)
-})
-
-test_that("a line with too little room stays on one line, cut by whole parts, and says so", {
-  text <- "\u2265 7.0 kb \u00b7 // 1.3 kb \u00b7 no ribbons"
-  expect_equal(fit_readout(text, 200, nchar), text)
-  expect_equal(fit_readout(text, 25, nchar), "\u2265 7.0 kb \u00b7 // 1.3 kb \u00b7 \u2026")
-  expect_equal(fit_readout(text, 12, nchar), "\u2265 7.0 kb \u00b7 \u2026")
-  expect_equal(fit_readout(text, 0, nchar), "\u2265 7.0 kb \u00b7 \u2026")
-  expect_equal(fit_readout("31 kb", 3, nchar), "31 kb")
-  expect_equal(fit_readout("", 0, nchar), "")
-  expect_equal(fit_readout("120 kb (+45 kb) \u00b7 not compared", 5, nchar), "120 kb (+45 kb) \u00b7 \u2026")
-  expect_false(any(grepl("\n", vapply(c(200, 25, 12, 0), function(room) fit_readout(text, room, nchar), ""))))
-})
-
-test_that("no line is drawn past the plot's right edge, however narrow the plot", {
-  w <- bandage_walk_rows(test_path("testdata", "orient.GRCh38.walks.gz"), "chr1:2001-8000", context = 1000)
-  expect_true(any(grepl(PART, w$rows$line, fixed = TRUE)))
-  readouts <- function(inches) {
-    grDevices::pdf(NULL, width = inches, height = 4)
-    on.exit(grDevices::dev.off())
-    gt <- ggplot2::ggplotGrob(autoplot(w))
-    panel <- gt$grobs[[which(gt$layout$name == "panel")]]
-    key <- Filter(function(c) inherits(c, "bandage_readouts"), panel$children)[[1]]
-    wide <- inches - sum(grid::convertWidth(gt$widths[-unique(gt$layout$l[gt$layout$name == "panel"])], "inches", valueOnly = TRUE))
-    grid::pushViewport(grid::viewport(width = grid::unit(wide, "inches")))
-    text <- grid::makeContent(key)$children[[1]]
-    ends <- grid::convertWidth(text$x, "inches", valueOnly = TRUE) +
-      vapply(text$label, function(l) grid::convertWidth(grid::grobWidth(grid::textGrob(l, gp = text$gp)), "inches", valueOnly = TRUE), 0)
-    list(label = text$label, over = max(ends) - wide)
-  }
-  expect_equal(readouts(14)$label, w$rows$line)
-  narrow <- readouts(5)
-  expect_lte(narrow$over, 0)
-  expect_false(identical(narrow$label, w$rows$line))
-  expect_false(any(grepl("\n", narrow$label)))
-  expect_true(all(startsWith(w$rows$line, sub(paste0(PART, ELLIPSIS), "", narrow$label, fixed = TRUE))))
-})
-
-# REF walks seven 1 kb nodes, DEL >1>6>7, INS >1>8>6>7 through a 2 kb node of
-# its own, and SNP >1>2>3>5>6>7, so none steps on chr1:3000-4000
-stepless <- test_path("testdata", "stepless.REF.walks.gz")
-
-test_that("a haplotype with no step on the reference across the window draws as a stepless row", {
-  w <- bandage_walk_rows(stepless, "chr1:3201-3800", context = 0)
-  expect_equal(w$rows$label, c("REF#0", "DEL#1", "INS#1", "SNP#1"))
-  expect_equal(w$rows$stepless, c(FALSE, TRUE, TRUE, TRUE))
-  expect_equal(w$rows$offReferenceBp, c(0, 0, 2000, 0))
-  gaps <- w$runs[w$runs$row > 0, ]
-  expect_equal(as.character(gaps$kind), rep("no step on the reference", 3))
-  expect_equal(gaps$xmax - gaps$xmin, rep(w$rows$bp[1], 3))
-  expect_equal(w$rows$xmax, rep(w$rows$bp[1], 4))
-  expect_equal(w$rows$readout[-1], c(
-    "no step on REF across 4.0 kb",
-    "no step on REF across 4.0 kb · 2.0 kb of its own",
-    "no step on REF across 1.0 kb"
-  ))
-  expect_equal(bandage_walk_rows(stepless, "chr1:3201-3800", "DEL", context = 0)$rows$label, c("REF#0", "DEL#1"))
-  expect_no_error(ggplot2::ggplot_gtable(ggplot2::ggplot_build(ggplot2::autoplot(w))))
-})
-
-test_that("a gap in a GFA's walk is not drawn, whatever its W lines' tags", {
-  gfa <- function(...) {
-    f <- tempfile(fileext = ".gfa")
-    writeLines(c(
-      paste0("S\t", 1:5, "\t*\tLN:i:1000"),
-      paste0("L\t", 1:4, "\t+\t", 2:5, "\t+\t0M"),
-      "W\tGRCh38\t0\tchr1\t0\t5000\t>1>2>3>4>5", ...
-    ), f)
-    f
-  }
-  plain <- bandage_walk_rows(gfa(
-    "W\tHG002\t1\tchr1\t0\t2000\t>1>2",
-    "W\tHG002\t1\tchr1\t3000\t5000\t>4>5"
-  ), reference = "GRCh38#0#chr1")
-  expect_equal(
-    as.character(plain$runs$kind[plain$runs$gap]),
-    "not drawn"
-  )
-  expect_match(plain$rows$readout[2], "1.0 kb not drawn$")
-  tagged <- bandage_walk_rows(gfa(
-    "W\tHG002\t1\tchr1\t0\t2000\t>1>2\tws:Z:end\twe:Z:break,bp=1000",
-    "W\tHG002\t1\tchr1\t3000\t5000\t>4>5\tws:Z:break,bp=1000\twe:Z:end"
-  ), reference = "GRCh38#0#chr1")
-  expect_equal(tagged$runs, plain$runs)
 })
 
 test_that("a walk the graph lacks warns, naming the ones it has", {
@@ -2504,10 +1772,10 @@ test_that("a walk file whose directory states another file is refused by its siz
   writeBin(as.raw(0), con)
   close(con)
   expect_error(
-    bandage_walk_rows(copy, "chr:1004500-1004961"),
+    bandage_gfa(copy, "chr:1004500-1004961"),
     sprintf("directory states %d bytes, the data holds %d", file.size(walk_file), file.size(copy))
   )
-  expect_error(bandage_walk_rows(file.path(dir, "nowhere.K12.walks.gz"), "chr:1-100"), "nowhere.K12.walks.gz.idx does not exist")
+  expect_error(bandage_gfa(file.path(dir, "nowhere.K12.walks.gz"), "chr:1-100"), "nowhere.K12.walks.gz.idx does not exist")
 })
 
 # orient.GRCh38.gfa, bandage-core's fixture: HG01960#1 leaves chr1:2001-8000
@@ -2553,36 +1821,6 @@ test_that("a region folded as its walks are read is the figure its cut gives", {
     bandage_layout(orient, region = "chr1:1-10000", unabridged = "HG9", transform = fold),
     "HG9"
   )
-})
-
-test_that("walk rows title their axis by what it is, sum each row's breaks in its line and draw keyed chevrons", {
-  w <- bandage_walk_rows(orient, "chr1:2001-8000", context = 1000)
-  p <- ggplot2::autoplot(w)
-  built <- ggplot2::ggplot_build(p)
-  expect_equal(p$scales$get_scales("x")$name, "kb along the row, breaks shortened")
-  held <- w$runs[!is.na(w$runs$heldBp), ]
-  expect_true(all(held$heldBp > held$bp))
-  away <- tapply(held$heldBp, held$label, sum)
-  lines <- stats::setNames(w$rows$line, w$rows$label)[names(away)]
-  expect_equal(unname(sub(".*// (\\S+ \\S+).*", "\\1", lines)), unname(vapply(away, function(bp) sprintf("%.1f kb", bp / 1000), "")))
-  expect_null(built$plot$scales$get_scales("linewidth"))
-  readouts <- Filter(function(l) inherits(l$geom, "GeomBandageReadout"), p$layers)
-  expect_equal(readouts[[1]]$data$label, w$rows$line)
-  expect_equal(
-    as.vector(built$plot$scales$get_scales("linetype")$get_breaks()),
-    "walked against GRCh38 chr1's direction"
-  )
-  expect_equal(as.character(unique(held$kind)), "away from the window")
-  # the chevron layers map their key to a linetype; the breaks' segments keep the default
-  chevrons <- Filter(function(d) all(c("xend", "yend") %in% names(d)) && is.character(d$linetype), built$data)
-  rows_with <- unique(round(unlist(lapply(chevrons, function(d) d$y))))
-  reversed <- w$rows$row[w$rows$label %in% c("HG01960#1", "HG00099#1")]
-  expect_true(all((nrow(w$rows) - reversed) %in% rows_with))
-  # and a row walked along GRCh38 throughout has none
-  forward <- setdiff(w$rows$row, w$runs$row[w$runs$reversed %in% TRUE])
-  expect_gt(length(forward), 0)
-  expect_length(intersect(nrow(w$rows) - forward, rows_with), 0)
-  expect_no_error(ggplot2::ggplot_gtable(built))
 })
 
 test_that("a line end's tip has its apex on the line's tip and its arms back along the line, one each side", {
@@ -2754,22 +1992,6 @@ test_that("a node or link with an alpha under 1 is stroked opaque in its colour 
     expect_equal(col, ink(first$colour, 0.4, "#202020"))
   }
   expect_equal(drawn_ink(c("red", NA), c(1, 0.5), c(1, 1), "white"), c("#FF0000", NA))
-})
-
-test_that("walk rows drawn against another walk than `reference` names warn, on a GFA and on a walk file", {
-  walks <- test_path("testdata", "ecoli_pggb.K12.walks.gz")
-  region <- "K12#1#chr:1004500-1004961"
-  expect_warning(
-    r <- bandage_walk_rows(walks, region, reference = "NCTC86"),
-    "reference = \"NCTC86\" is not the reference the graph is stored along: the rows are drawn against K12#1#chr",
-    fixed = TRUE
-  )
-  expect_equal(r$reference, "K12#1#chr")
-  expect_warning(bandage_walk_rows(walks, region, reference = "nope"), "names no walk in the graph: the rows are drawn against K12", fixed = TRUE)
-  expect_warning(bandage_walk_rows(pggb, reference = "nope"), "names no walk in the graph: the rows are drawn against K12", fixed = TRUE)
-  expect_no_warning(bandage_walk_rows(walks, region, reference = "K12"))
-  expect_no_warning(r <- bandage_walk_rows(pggb, reference = "NCTC86"))
-  expect_match(r$reference, "^NCTC86#1#chr")
 })
 
 test_that("an inversion's heads are open chevrons, six corners each, and a link's head is solid", {

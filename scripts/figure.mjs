@@ -1,66 +1,23 @@
-import {
-  abridgedCountText,
-  abridgedKeyText,
-  bpReadout,
-  hollowMarkText,
-} from '@jbrowse/bandage-core/abridgedKey'
 import { figureData, laidOutGraph } from '@jbrowse/bandage-core/figureData'
 import { parseRegion } from '@jbrowse/bandage-core/gbzCut'
-import { figureScene, shownGenes } from '@jbrowse/bandage-core/figureScene'
+import { figureScene } from '@jbrowse/bandage-core/figureScene'
 import { backboneGenes } from '@jbrowse/bandage-core/genes/backboneGenes'
 import { genesFromText } from '@jbrowse/bandage-core/genes/geneFiles'
-import { nameable } from '@jbrowse/bandage-core/genes/geneNames'
-import {
-  GAP_CAUSE_TEXT,
-  offPathText,
-} from '@jbrowse/bandage-core/gfa/departures'
 import { nodeTableFromText } from '@jbrowse/bandage-core/nodeTable'
 import {
   GRAPH_DEFAULTS,
   statedSpec as onlyStated,
 } from '@jbrowse/bandage-core/grammar/defaults'
 import { graphSpecOf } from '@jbrowse/bandage-core/grammar/read'
-import { walkOverlapsText } from '@jbrowse/bandage-core/graphLabels'
 import {
   UNIFORM_COLOR,
   compileColorScale,
   compileWidthScale,
 } from '@jbrowse/bandage-core/grammar/scale'
 import { SCHEMES } from '@jbrowse/bandage-core/grammar/spec'
-import {
-  NOT_COMPARED_TEXT,
-  barEnd,
-  gapStyle,
-  genesOnRow,
-  onPathStripText,
-  placeRowGenes,
-  reversedText,
-  walkRowLine,
-  walkRowReadout,
-} from '@jbrowse/bandage-core/layout/walkRowDraw'
-import {
-  ribbonJoin,
-  sharedRowOrder,
-  walkRowBlocks,
-  walkRowLinks,
-} from '@jbrowse/bandage-core/layout/walkRowLinks'
-import { walkRows as cutRows } from '@jbrowse/bandage-core/layout/walkRows'
-import {
-  drawingBounds,
-  fitTransform,
-  loadGraph,
-} from '@jbrowse/bandage-core/pipeline'
-import {
-  NOT_LOADED_COLOR,
-  NOT_LOADED_FILL_COLOR,
-  abgrHex,
-} from '@jbrowse/bandage-core/renderer/colorBits'
-import {
-  anchoredAlong,
-  isReferenceWalk,
-  pathWalk,
-} from '@jbrowse/bandage-core/pathAnchoring'
-import { keyReferenceName } from '@jbrowse/bandage-core/reference'
+import { drawingBounds, fitTransform } from '@jbrowse/bandage-core/pipeline'
+import { abgrHex } from '@jbrowse/bandage-core/renderer/colorBits'
+import { isReferenceWalk, pathWalk } from '@jbrowse/bandage-core/pathAnchoring'
 import { graphPaint } from '@jbrowse/bandage-core/renderer/graphPaint'
 import { axisScaleOf, viewportOf } from '@jbrowse/bandage-core/viewport'
 
@@ -68,7 +25,6 @@ import { openIndexed } from './tabix-cut.mjs'
 import { foldedCut, walkCut } from './walks-cut.mjs'
 
 export { SKIP_DOT_GAP_PX } from '@jbrowse/bandage-core/grammar/channels'
-export { walkRowInks } from '@jbrowse/bandage-core/figureData'
 export {
   EXON_COLOR,
   EXON_LINE_PX,
@@ -227,14 +183,6 @@ function pinnedHaplotypeGenes(graph, genes) {
   return { genes: pinned, onReference }
 }
 
-// A row named in full, or every row a prefix such as sample#haplotype begins
-function namesWalk(prefix, name) {
-  return (
-    name === prefix ||
-    [`${prefix}#`, `${prefix}:`].some(start => name.startsWith(start))
-  )
-}
-
 // The width by height px pane figureData fits the drawing and its labels to,
 // in layout units
 function paneOf(layout, spec) {
@@ -328,161 +276,3 @@ export const SCALE_INKS = { schemes: SCHEMES, uniform: UNIFORM_COLOR }
 // what differs from the defaults, as JSON
 export const statedSpec = given =>
   JSON.stringify(onlyStated(graphSpecOf(given)))
-
-function columns(records, keys) {
-  return Object.fromEntries(keys.map(k => [k, records.map(r => r[k])]))
-}
-
-// cutRows' rows and runs, with ribbons joining the nodes neighbouring rows
-// share and blocks lettering the stretches off the reference several rows walk
-export async function walkRows(source, name, given, join, genes) {
-  const spec = graphSpecOf(given)
-  const { graph: read, region, abridged, message } = await held(source, spec)
-  const graph = loadGraph(read, name, { referencePath: spec.data?.reference })
-  const cut = cutRows(graph, region, undefined, { visits: true })
-  const reference = keyReferenceName(graph, region)
-  if (!cut) {
-    throw new Error(
-      'walk rows need a reference walk and at least one other walk (P or W lines)',
-    )
-  }
-  const asked = spec.data?.reference
-  const anchor = asked === undefined ? undefined : anchoredAlong(graph, asked)
-  const kept = spec.rows?.kept
-  const picked = kept
-    ? cut.rows.filter(r => kept.some(h => namesWalk(h, r.name)))
-    : cut.rows
-  const cutAll = [cut.reference, ...picked]
-  const order =
-    spec.rows?.sort === 'shared'
-      ? sharedRowOrder(cutAll)
-      : cutAll.map((_, i) => i)
-  const all = order.map(i => cutAll[i])
-  // R sends NULL as {}
-  const joined = typeof join === 'number' ? join : ribbonJoin(all)
-
-  const runs = all.flatMap((row, i) =>
-    row.runs.map(run => ({
-      row: i,
-      start: run.start,
-      bp: run.bp,
-      onReference: run.onReference,
-      gap: !!run.gap,
-      cause: run.gap ? (run.cause ?? 'outside') : null,
-      referenceStart: run.referenceStart ?? null,
-      reversed: !!run.reversed,
-      unloaded: !!run.unloaded,
-      heldBp: run.heldBp ?? null,
-    })),
-  )
-  const hollowMarks = all.flatMap((row, i) =>
-    row.runs
-      .filter(run => run.unloaded)
-      .map(run => ({
-        row: i,
-        start: run.start,
-        bp: run.bp,
-        text: hollowMarkText(run.bp),
-        short: bpReadout(run.bp),
-      })),
-  )
-  const breaks = all.flatMap((row, i) =>
-    (row.along?.breaks ?? []).map(b => ({ row: i, ...b })),
-  )
-  const pins = geneSource(genes)
-  const pinned = pins ? await backboneGenes(graph, pins) : { genes: [] }
-  const shown = shownGenes(pinned.genes, spec)
-  const placed =
-    placeRowGenes(
-      [cut.reference],
-      new Map([[cut.reference.name, genesOnRow(cut.reference, shown)]]),
-    ).get(cut.reference.name) ?? []
-  const named = new Set(nameable(placed, g => g.name))
-  const referenceRow = order.indexOf(0)
-  const rowGenes = placed.map(g => ({
-    row: referenceRow,
-    gene: g.name,
-    start: g.start,
-    bp: g.end - g.start,
-    label: named.has(g) ? g.name : null,
-  }))
-  return {
-    origin: cut.origin,
-    reference: cut.reference.name,
-    // why the rows are not measured against the reference asked for
-    referenceMissed:
-      !anchor || anchor.alongIsAsked
-        ? null
-        : anchor.askedIsAWalk
-          ? 'is not the reference the graph is stored along'
-          : 'names no walk in the graph',
-    unmatched: (kept ?? []).filter(
-      h => !cut.rows.some(r => namesWalk(h, r.name)),
-    ),
-    walkNames: [cut.reference, ...cut.rows].map(r => r.name),
-    overlaps: graph.walkOverlaps ? walkOverlapsText(graph.walkOverlaps) : null,
-    // the key's words, as bandage-core's walk rows key gives them: a gap
-    // with no cause is a GFA's walk between two of its pieces
-    causes: {
-      ...GAP_CAUSE_TEXT,
-      outside: gapStyle(undefined).label,
-    },
-    marks: {
-      reversed: reversedText(reference),
-      offReference: offPathText(reference),
-      onPathStrip: onPathStripText(reference),
-    },
-    message,
-    abridgedKey: {
-      label: abridgedKeyText(abridged, 'print'),
-      count: abridgedCountText(abridged),
-      fill: abgrHex(NOT_LOADED_FILL_COLOR),
-      rim: abgrHex(NOT_LOADED_COLOR),
-      notCompared: NOT_COMPARED_TEXT,
-    },
-    rows: {
-      row: all.map((_, i) => i),
-      name: all.map(r => r.name),
-      label: all.map(r => r.label),
-      sample: all.map(r => r.sample),
-      bp: all.map(r => r.bp),
-      end: all.map(barEnd),
-      offReferenceBp: all.map(r => r.offReferenceBp),
-      unloadedBp: all.map(r => r.unloadedBp ?? 0),
-      linked: all.map(r => r.complete),
-      stepless: all.map(r => !!r.stepless),
-      placementChoice: all.map(r => !!r.placementChoice),
-      contig: all.map(r => r.axis?.contig ?? null),
-      contigStart: all.map(r => r.axis?.start ?? null),
-      readout: all.map((r, i) =>
-        walkRowReadout(r, order[i] === 0 ? undefined : cut.reference),
-      ),
-      line: all.map((r, i) =>
-        walkRowLine(r, order[i] === 0 ? undefined : cut.reference),
-      ),
-    },
-    runs: columns(runs, [
-      'row',
-      'start',
-      'bp',
-      'onReference',
-      'gap',
-      'cause',
-      'referenceStart',
-      'reversed',
-      'unloaded',
-      'heldBp',
-    ]),
-    hollowMarks: columns(hollowMarks, ['row', 'start', 'bp', 'text', 'short']),
-    genes: columns(rowGenes, ['row', 'gene', 'start', 'bp', 'label']),
-    unbound: pinned.unbound,
-    breaks: columns(breaks, ['row', 'at', 'bp', 'drawn']),
-    links: columns(walkRowLinks(all, joined), ['row', 'a0', 'a1', 'b0', 'b1']),
-    blocks: columns(walkRowBlocks(all, joined), [
-      'row',
-      'start',
-      'bp',
-      'block',
-    ]),
-  }
-}

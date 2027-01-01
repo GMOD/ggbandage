@@ -260,23 +260,3 @@ channel_scale <- function(aesthetic, channel, keyed) {
   sc$from_spec <- TRUE
   sc
 }
-
-position_scale <- function(scale, name, ...) {
-  scale(
-    name,
-    ...,
-    breaks = function(limits) seq(limits[1], limits[2], length.out = 3),
-    labels = mb_labels,
-    guide = ggplot2::guide_colourbar(
-      order = 1, barwidth = grid::unit(120, "pt"), barheight = grid::unit(8, "pt"),
-      title.position = "top", direction = "horizontal"
-    )
-  )
-}
-
-# Mb to as many decimals as tell the ends of the span apart
-mb_labels <- function(x) {
-  span <- diff(range(x, na.rm = TRUE)) / 1e6
-  digits <- if (span > 0) max(2, ceiling(-log10(span)) + 1) else 2
-  formatC(x / 1e6, format = "f", digits = digits)
-}

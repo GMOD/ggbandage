@@ -37,8 +37,3 @@ saved(
     theme_void() +
     theme(legend.position = "bottom")
 )
-
-amylase <- c("HG00128#1", "CHM13#0", "HG00097#2", "HG002#1", "HG00099#1", "HG00097#1", "HG00099#2")
-amy <- list(data = list(url = genes, names = c("AMY2B", "AMY2A", "AMY1A", "AMY1B", "AMY1C")))
-rows <- bandage_walk_rows(walks, "chr1:103,540,000-103,780,000", haplotypes = amylase, genes = amy)
-saved("amylase_rows", autoplot(rows))

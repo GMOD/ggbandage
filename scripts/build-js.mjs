@@ -58,7 +58,7 @@ const { outputFiles } = await build({
   stdin: {
     contents: [
       "import './scripts/v8-host.mjs'",
-      "export { EXON_COLOR, EXON_LINE_PX, SCALE_INKS, SKIP_DOT_GAP_PX, figure, scaledColors, scaledWidths, statedSpec, walkRowInks, walkRows } from './scripts/figure.mjs'",
+      "export { EXON_COLOR, EXON_LINE_PX, SCALE_INKS, SKIP_DOT_GAP_PX, figure, scaledColors, scaledWidths, statedSpec } from './scripts/figure.mjs'",
       "export { cutWalks, foldedCut, lengthOnlyMessage } from './scripts/walks-cut.mjs'",
       "export { cutTabix, indexedLines } from './scripts/tabix-cut.mjs'",
     ].join('\n'),
