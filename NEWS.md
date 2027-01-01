@@ -1,5 +1,11 @@
 # ggbandage (development version)
 
+- **Breaking:** `bandage_synteny_rows()` is removed. It joined rows where their
+  walks share a node, and at loci with copies or inversions minimap2 alignments
+  of the haplotypes match more of each row. Align each sequence to the one drawn
+  above it and give the PAF to [ggjbrowse](https://github.com/GMOD/ggjbrowse)'s
+  `jbrowse_multiway()`. `vignette("region-pangenomes")` has a script that does
+  this for HPRC haplotypes
 - **Breaking:** the key `labels$shares` is `labels$haplotypes`, and a length on
   a graph folded to threads says how many haplotypes have it, as
   `skips 70.3 kb, 86 hap.` (bandage-core 45.0.0)

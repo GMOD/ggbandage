@@ -333,17 +333,6 @@ function columns(records, keys) {
   return Object.fromEntries(keys.map(k => [k, records.map(r => r[k])]))
 }
 
-// A gene file's features as they lie on their sequences, as core reads them
-export function geneFeatures(text, format) {
-  return columns(genesFromText(text, format), [
-    'name',
-    'refName',
-    'start',
-    'end',
-    'strand',
-  ])
-}
-
 // cutRows' rows and runs, with ribbons joining the nodes neighbouring rows
 // share and blocks lettering the stretches off the reference several rows walk
 export async function walkRows(source, name, given, join, genes) {

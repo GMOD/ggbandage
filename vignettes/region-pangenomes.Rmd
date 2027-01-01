@@ -203,7 +203,8 @@ development version of [ggjbrowse](https://github.com/GMOD/ggjbrowse) from GitHu
 - It fetches the sequences from HPRC release 2 and GRCh38 from UCSC, and aligns
   each row to the row above with
   [minimap2](https://github.com/lh3/minimap2). The graph gives the stretches and
-  takes no part in the alignment
+  takes no part in the alignment, because it can have two haplotypes' different
+  copies of a gene on one node, and can lack a node for an inverted stretch
 - It finds each copy of GRCh38's genes on each row, by aligning the gene's RefSeq
   transcript to the row's own sequence, so a haplotype's extra copies and missing
   genes show. Set `GENES` to a bgzipped GFF3 on GRCh38 to use other genes

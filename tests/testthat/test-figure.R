@@ -1840,6 +1840,9 @@ test_that("walk steps cover each walk end to end, a row per pass", {
   expect_equal(loop$pass, c(0, 0, 1))
   expect_equal(loop$start, c(0, 10, 15))
 
+  writeLines(c("S\ta\t*\tLN:i:10", "S\tb\tACGTA", "P\tturns\ta+,b-,a-\t*"), gfa)
+  expect_equal(bandage_walk_steps(gfa)$strand, c("+", "-", "-"))
+
   writeLines(c("S\ta\t*", "S\tb\tACGT", "P\th:0-4\ta+,z+\t*", "P\th:4-8\tb+,a+\t*", "P\tq\t\t*"), gfa)
   pieces <- bandage_walk_steps(gfa)
   expect_equal(pieces$walk, c("h:0-4", "h:0-4", "h:4-8", "h:4-8"))
