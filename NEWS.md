@@ -31,7 +31,7 @@
   `pale: fewer haplotypes this long`. Its bar was all pale, which read as a
   thick link. `lengths not to scale` appears only where a length is not to scale
   (bandage-core 46.0.0)
-- The bundle is built from `@gmod/gfa-tabix` 14.10.0 and `@jbrowse/bandage-core`
+- The bundle is built from `@gmod/gfa-tabix` 14.11.1 and `@jbrowse/bandage-core`
   46.1.0
 
 # ggbandage 0.5.0
