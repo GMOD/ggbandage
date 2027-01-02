@@ -1,3 +1,5 @@
+# ggbandage (development version)
+
 # ggbandage 0.6.0
 
 - **Breaking:** ggbandage draws no rows with one haplotype each:
