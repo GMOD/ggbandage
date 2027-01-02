@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggbandage</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="ggbandage-development-version">ggbandage (development version)<a class="anchor" aria-label="anchor" href="#ggbandage-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="ggbandage-060">ggbandage 0.6.0<a class="anchor" aria-label="anchor" href="#ggbandage-060"></a></h2>
 <ul><li>
 <strong>Breaking:</strong> ggbandage draws no rows with one haplotype each: <code>bandage_walk_rows()</code>, <code>bandage_synteny_rows()</code> and <code>geom_bandage_blocks()</code> are removed. They read from the graph which sequence two haplotypes share, which leaves matches out where haplotypes differ in their number of copies. Align the haplotypes with minimap2 and give the PAF to <a href="https://github.com/GMOD/ggjbrowse" class="external-link">ggjbrowse</a>’s <code>jbrowse_multiway()</code>. <code><a href="../articles/region-pangenomes.html">vignette("region-pangenomes")</a></code> has a script that does this for HPRC haplotypes. The key of <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> gives the length of a walk shaded along itself, and <code><a href="../reference/bandage_walk_steps.html">bandage_walk_steps()</a></code> has each walk’s steps</li>
 <li>
@@ -53,7 +56,7 @@
 <li>
 <code><a href="../reference/bandage_layout.html">bandage_layout()</a></code> draws a wide region of a walk file under <code>transform = list(list(type = "fold", threshold = "auto"))</code> several times faster, and the same figure: it folds the walks as it reads them, where it cut the whole graph first. Names on nodes, a second transform and the tube map still take the cut</li>
 <li>The key shows where fewer haplotypes reach a loop’s full length by a bar half dark and half pale, as the loop is drawn, and says <code>pale: fewer haplotypes this long</code>. Its bar was all pale, which read as a thick link. <code>lengths not to scale</code> appears only where a length is not to scale (bandage-core 46.0.0)</li>
-<li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.10.0 and <code>@jbrowse/bandage-core</code> 46.1.0</li>
+<li>The bundle is built from <code>@gmod/gfa-tabix</code> 14.11.1 and <code>@jbrowse/bandage-core</code> 46.2.0</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="ggbandage-050">ggbandage 0.5.0<a class="anchor" aria-label="anchor" href="#ggbandage-050"></a></h2>

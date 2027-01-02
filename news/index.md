@@ -2,6 +2,8 @@
 
 ## ggbandage (development version)
 
+## ggbandage 0.6.0
+
 - **Breaking:** ggbandage draws no rows with one haplotype each:
   `bandage_walk_rows()`, `bandage_synteny_rows()` and
   `geom_bandage_blocks()` are removed. They read from the graph which
@@ -40,8 +42,8 @@
   `pale: fewer haplotypes this long`. Its bar was all pale, which read
   as a thick link. `lengths not to scale` appears only where a length is
   not to scale (bandage-core 46.0.0)
-- The bundle is built from `@gmod/gfa-tabix` 14.10.0 and
-  `@jbrowse/bandage-core` 46.1.0
+- The bundle is built from `@gmod/gfa-tabix` 14.11.1 and
+  `@jbrowse/bandage-core` 46.2.0
 
 ## ggbandage 0.5.0
 
