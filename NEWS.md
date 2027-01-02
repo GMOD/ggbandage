@@ -32,7 +32,7 @@
   thick link. `lengths not to scale` appears only where a length is not to scale
   (bandage-core 46.0.0)
 - The bundle is built from `@gmod/gfa-tabix` 14.10.0 and `@jbrowse/bandage-core`
-  46.0.0
+  46.1.0
 
 # ggbandage 0.5.0
 
