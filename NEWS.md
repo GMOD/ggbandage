@@ -1,4 +1,4 @@
-# ggbandage (development version)
+# ggbandage 0.6.0
 
 - **Breaking:** ggbandage draws no rows with one haplotype each:
   `bandage_walk_rows()`, `bandage_synteny_rows()` and `geom_bandage_blocks()`
